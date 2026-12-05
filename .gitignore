@@ -1,0 +1,12 @@
+.env
+.venv/
+work/
+__pycache__/
+*.pyc
+jobs/
+# private hackathon materials (personal info) - never publish
+docs/Info.txt
+docs/*.docx
+docs/*.pptx
+# local agent notes (contain local paths)
+CLAUDE.md
