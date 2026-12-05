@@ -6,7 +6,30 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from .config import WORK
+from .config import ROOT, WORK
+
+
+def sanitize_paths(evidence_dir: Path) -> int:
+    """Replace machine-specific absolute paths in evidence files with placeholders."""
+    root = str(ROOT)
+    home = str(Path.home())
+    variants = []
+    for base, tag in ((root, "<repo>"), (home, "<home>")):
+        for v in {base, base.replace("\\", "/"), base.replace("\\", "\\\\"),
+                  "/" + base[0].lower() + base[2:].replace("\\", "/")}:
+            variants.append((v, tag))
+    changed = 0
+    for f in evidence_dir.rglob("*"):
+        if not f.is_file() or f.suffix not in {".json", ".log", ".md", ".txt", ".jsonl"}:
+            continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        new = text
+        for v, tag in sorted(variants, key=lambda x: -len(x[0])):
+            new = new.replace(v, tag)
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+            changed += 1
+    return changed
 
 
 def _load(path: Path):
@@ -128,6 +151,7 @@ def write_report(evidence_dir: str) -> str:
     table, total = _cost_table()
     lines += ["## LLM usage (estimated cost)", "", table, ""]
 
+    sanitize_paths(ev)
     out = ev / "REPORT.md"
     out.write_text("\n".join(lines), encoding="utf-8")
     return str(out)

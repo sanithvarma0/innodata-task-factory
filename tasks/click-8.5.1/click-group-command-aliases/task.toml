@@ -1,0 +1,46 @@
+schema_version = "1.4"
+
+[metadata]
+task_id = "click-group-command-aliases"
+title = "Command aliases for groups"
+summary = "Applications with subcommands often want short or compatibility aliases, such as co for checkout, without registering duplicate Command objects. Built-in aliases let help, completion, and dispatch share one canonical command."
+category = "command_dispatch"
+difficulty = "medium"
+task_type = "feature"
+repo = "https://github.com/pallets/click"
+repo_name = "click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+license = "BSD-3-Clause"
+license_note = "Repository code is BSD-3-Clause (upstream). Generated task files are released under the same license."
+generator = "taskfactory"
+feature_test_files = [
+    "tests/test_tf_group_command_aliases.py",
+]
+fail_to_pass_count = 8
+pass_to_pass_count = 2434
+surface = "command_dispatch"
+public_api = [
+    "click.Group(..., aliases: collections.abc.Mapping[str, str] | None = None, **attrs) -> None",
+    "click.Group.add_alias(self, alias: str, command_name: str) -> None",
+    "click.Group.list_aliases(self, ctx: click.Context) -> dict[str, str]",
+]
+generation_rounds = 2
+mutation_score = 0.75
+upstream_name_clashes = []
+new_public_names = [
+    "add_alias",
+    "list_aliases",
+]
+
+[verifier]
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

@@ -1,0 +1,115 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..a452b1f 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -332,6 +332,7 @@ if t.TYPE_CHECKING:
+     class ChoiceInfoDict(ParamTypeInfoDict, t.Generic[_ValueT_co]):
+         choices: tuple[_ValueT_co, ...]
+         case_sensitive: bool
++        choice_help: te.NotRequired[dict[str, str] | None]
+ else:
+ 
+     class ChoiceInfoDict(ParamTypeInfoDict):
+@@ -352,6 +353,12 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     :param case_sensitive: Set to false to make choices case
+         insensitive. Defaults to true.
++    :param help: Optional mapping or callable that provides shell completion
++        help text for each choice. Mapping keys and callable inputs are the
++        original choice objects.
++
++    .. versionchanged:: 8.6.0
++        Added the ``help`` parameter.
+ 
+     .. versionchanged:: 8.4.0
+         Now generic in the choice value type. Parameterize with the type of
+@@ -371,20 +378,36 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     choices: tuple[_ValueT_co, ...]
+     case_sensitive: bool
++    help: cabc.Mapping[object, str] | t.Callable[[object], str | None] | None
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[_ValueT_co],
++        case_sensitive: bool = True,
++        help: cabc.Mapping[object, str] | t.Callable[[object], str | None] | None = None,
+     ) -> None:
+         self.choices = tuple(choices)
+         self.case_sensitive = case_sensitive
++        self.help = help
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+-        return {
++        info: ChoiceInfoDict[_ValueT_co] = {
+             "choices": self.choices,
+             "case_sensitive": self.case_sensitive,
+             **super().to_info_dict(),
+         }
+ 
++        if isinstance(self.help, cabc.Mapping):
++            info["choice_help"] = {
++                str(choice): help_text
++                for choice in self.choices
++                if (help_text := self.help.get(choice)) is not None
++            }
++        elif self.help is not None:
++            info["choice_help"] = None
++
++        return info
++
+     def _normalized_mapping(
+         self, ctx: Context | None = None
+     ) -> cabc.Mapping[_ValueT_co, str]:
+@@ -489,6 +512,17 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+             len(self.choices),
+         ).format(value=value, choice=choices_str, choices=choices_str)
+ 
++    def _get_choice_help(self, choice: object) -> str | None:
++        help = self.help
++
++        if help is None:
++            return None
++
++        if isinstance(help, cabc.Mapping):
++            return help.get(choice)
++
++        return help(choice)
++
+     def __repr__(self) -> str:
+         return _("Choice({choices})").format(choices=list(self.choices))
+ 
+@@ -505,14 +539,28 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         """
+         from click.shell_completion import CompletionItem
+ 
+-        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]
++        choices = [
++            (choice, self.normalize_choice(choice, ctx)) for choice in self.choices
++        ]
++
+         if self.case_sensitive:
+-            matched = (c for c in str_choices if c.startswith(incomplete))
++            matched = (
++                (choice, normalized)
++                for choice, normalized in choices
++                if normalized.startswith(incomplete)
++            )
+         else:
+             incomplete = incomplete.lower()
+-            matched = (c for c in str_choices if c.lower().startswith(incomplete))
++            matched = (
++                (choice, normalized)
++                for choice, normalized in choices
++                if normalized.lower().startswith(incomplete)
++            )
+ 
+-        return [CompletionItem(c) for c in matched]
++        return [
++            CompletionItem(normalized, help=self._get_choice_help(choice))
++            for choice, normalized in matched
++        ]
+ 
+ 
+ class DateTimeInfoDict(ParamTypeInfoDict):

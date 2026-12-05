@@ -24,6 +24,9 @@ def main() -> None:
     v = sub.add_parser("validate", help="run the Harbor nop/oracle matrix on a task folder")
     v.add_argument("task_root")
 
+    f = sub.add_parser("refresh", help="recompute deterministic metadata (novelty) for packaged tasks")
+    f.add_argument("task_root")
+
     r = sub.add_parser("report", help="write evidence/REPORT.md from collected evidence")
     r.add_argument("evidence_dir")
 
@@ -39,9 +42,17 @@ def main() -> None:
     elif args.cmd == "validate":
         from .pipeline import run_validate
 
+        from .pipeline import collect_harbor_logs
+
         results = run_validate(args.task_root, settings)
+        collect_harbor_logs(args.task_root)
         valid = sum(r["valid"] for r in results)
         print(f"{valid}/{len(results)} tasks valid (nop=0.0, oracle=1.0)")
+    elif args.cmd == "refresh":
+        from .pipeline import refresh_metadata
+
+        for row in refresh_metadata(args.task_root):
+            print(row["task"], "new:", row["new_public_names"], "clashes:", sorted(row["clashes_on_upstream_main"]))
     elif args.cmd == "report":
         from .report import write_report
 

@@ -1,0 +1,161 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFF............................................. [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_mapping_help_is_attached_to_completed_choices ______________
+
+    def test_mapping_help_is_attached_to_completed_choices():
+        from click import Choice
+    
+>       choice = Choice(["start", "stop"], help={"start": "Start the service"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'help'
+
+tests/test_tf_choice_completion_help.py:4: TypeError
+_________ test_callable_help_is_called_for_each_completed_choice_only __________
+
+    def test_callable_help_is_called_for_each_completed_choice_only():
+        from click import Choice
+    
+        seen = []
+    
+        def describe(choice):
+            seen.append(choice)
+            return f"Help for {choice}"
+    
+>       choice = Choice(["alpha", "beta"], help=describe)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'help'
+
+tests/test_tf_choice_completion_help.py:23: TypeError
+______ test_mapping_help_uses_original_choice_object_not_normalized_value ______
+
+    def test_mapping_help_uses_original_choice_object_not_normalized_value():
+        import enum
+    
+        from click import Choice
+    
+        class Color(enum.Enum):
+            RED = 1
+            BLUE = 2
+    
+>       choice = Choice(
+            [Color.RED, Color.BLUE],
+            case_sensitive=False,
+            help={Color.RED: "Primary red"},
+        )
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'help'
+
+tests/test_tf_choice_completion_help.py:40: TypeError
+______________ test_callable_help_receives_original_choice_object ______________
+
+    def test_callable_help_receives_original_choice_object():
+        import enum
+    
+        from click import Choice
+    
+        class Color(enum.Enum):
+            RED = 1
+            BLUE = 2
+    
+        seen = []
+    
+        def describe(choice):
+            seen.append(choice)
+            return "Primary blue"
+    
+>       choice = Choice([Color.RED, Color.BLUE], help=describe)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'help'
+
+tests/test_tf_choice_completion_help.py:66: TypeError
+______________ test_callable_help_exception_propagates_unchanged _______________
+
+    def test_callable_help_exception_propagates_unchanged():
+        import pytest
+    
+        from click import Choice
+    
+        error = RuntimeError()
+    
+        def describe(choice):
+            raise error
+    
+>       choice = Choice(["alpha"], help=describe)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'help'
+
+tests/test_tf_choice_completion_help.py:84: TypeError
+_ test_to_info_dict_includes_stringified_mapping_help_for_configured_choices_only _
+
+    def test_to_info_dict_includes_stringified_mapping_help_for_configured_choices_only():
+        from click import Choice
+    
+>       choice = Choice([1, 2, 3], help={1: "one", 3: "three", 4: "four"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'help'
+
+tests/test_tf_choice_completion_help.py:95: TypeError
+________ test_to_info_dict_mapping_omits_missing_and_none_help_entries _________
+
+    def test_to_info_dict_mapping_omits_missing_and_none_help_entries():
+        from click import Choice
+    
+>       choice = Choice(["a", "b", "c"], help={"a": "letter a", "b": None})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'help'
+
+tests/test_tf_choice_completion_help.py:103: TypeError
+___________ test_to_info_dict_choice_help_is_none_for_callable_help ____________
+
+    def test_to_info_dict_choice_help_is_none_for_callable_help():
+        from click import Choice
+    
+>       choice = Choice(["alpha"], help=lambda choice: "Alpha")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'help'
+
+tests/test_tf_choice_completion_help.py:111: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_tf_choice_completion_help.py::test_mapping_help_is_attached_to_completed_choices
+FAILED tests/test_tf_choice_completion_help.py::test_callable_help_is_called_for_each_completed_choice_only
+FAILED tests/test_tf_choice_completion_help.py::test_mapping_help_uses_original_choice_object_not_normalized_value
+FAILED tests/test_tf_choice_completion_help.py::test_callable_help_receives_original_choice_object
+FAILED tests/test_tf_choice_completion_help.py::test_callable_help_exception_propagates_unchanged
+FAILED tests/test_tf_choice_completion_help.py::test_to_info_dict_includes_stringified_mapping_help_for_configured_choices_only
+FAILED tests/test_tf_choice_completion_help.py::test_to_info_dict_mapping_omits_missing_and_none_help_entries
+FAILED tests/test_tf_choice_completion_help.py::test_to_info_dict_choice_help_is_none_for_callable_help
+8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.13s
+test runner exit code: 1

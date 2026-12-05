@@ -1,0 +1,18 @@
+{
+  "reward": 0.0,
+  "report_found": true,
+  "fail_to_pass_total": 8,
+  "fail_to_pass_passed": 0,
+  "fail_to_pass_failing": [
+    "tests/test_tf_group_command_aliases.py::test_add_alias_registers_alias_for_existing_command",
+    "tests/test_tf_group_command_aliases.py::test_add_alias_rejects_existing_command_name",
+    "tests/test_tf_group_command_aliases.py::test_add_alias_rejects_unknown_target_command",
+    "tests/test_tf_group_command_aliases.py::test_group_alias_dispatch_passes_remaining_arguments_unchanged",
+    "tests/test_tf_group_command_aliases.py::test_group_alias_sets_invoked_subcommand_to_canonical_name",
+    "tests/test_tf_group_command_aliases.py::test_list_commands_and_help_do_not_include_aliases",
+    "tests/test_tf_group_command_aliases.py::test_real_command_added_after_alias_takes_precedence",
+    "tests/test_tf_group_command_aliases.py::test_shell_completion_includes_alias_with_alias_help"
+  ],
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_failed": []
+}

@@ -1,0 +1,43 @@
+schema_version = "1.4"
+
+[metadata]
+task_id = "click-context-aware-default-factory"
+title = "Context-aware parameter default factories"
+summary = "Some defaults depend on the current Context, such as ctx.obj, ctx.params already processed, or ctx.info_name. A context-aware default factory avoids eager global state and awkward callbacks."
+category = "value_sources"
+difficulty = "medium"
+task_type = "feature"
+repo = "https://github.com/pallets/click"
+repo_name = "click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+license = "BSD-3-Clause"
+license_note = "Repository code is BSD-3-Clause (upstream). Generated task files are released under the same license."
+generator = "taskfactory"
+feature_test_files = [
+    "tests/test_tf_context_aware_default_factory.py",
+]
+fail_to_pass_count = 11
+pass_to_pass_count = 2434
+surface = "value_sources"
+public_api = [
+    "click.Parameter(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None",
+    "click.Option(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None",
+    "click.Argument(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None",
+]
+generation_rounds = 2
+mutation_score = 0.583
+upstream_name_clashes = []
+new_public_names = []
+
+[verifier]
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

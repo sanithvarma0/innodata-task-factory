@@ -1,0 +1,211 @@
+{
+  "task_id": "click-mutually-exclusive-options",
+  "task_dir": "tasks\\click-8.5.1\\click-mutually-exclusive-options",
+  "idea": {
+    "slug": "mutually-exclusive-options",
+    "title": "Declarative mutually exclusive options",
+    "surface": "option_constraints",
+    "user_story": "CLI authors commonly need to reject combinations such as --json with --yaml or --verbose with --quiet. Declaring that relationship on options is clearer and more reusable than writing callbacks that inspect ctx.params.",
+    "public_api": [
+      "click.Option(..., mutually_exclusive: collections.abc.Sequence[str] | None = None, **attrs) -> None",
+      "click.option(*param_decls: str, cls: type[click.Option] | None = None, mutually_exclusive: collections.abc.Sequence[str] | None = None, **attrs) -> Callable[[FC], FC]"
+    ],
+    "behaviour_rules": [
+      "mutually_exclusive entries may refer to another option by internal parameter name, such as 'quiet', or by one of its option declarations, such as '--quiet' or '-q'.",
+      "Defaults and default_map values do not make an option count as provided for this check.",
+      "Values from the command line, environment variables, and prompts count as provided for this check, including explicit false values from flag pairs such as --no-color.",
+      "If this option and a mutually exclusive option are both provided, parsing raises UsageError with the exact message \"Options '<first>' and '<second>' are mutually exclusive.\" where each name uses the option's primary long declaration when available, otherwise its first declaration.",
+      "If more than two conflicting options are provided, the error reports the first conflicting pair in command parameter declaration order.",
+      "The relationship is symmetric: declaring mutually_exclusive=['bar'] on --foo is enough to reject --foo together with --bar; --bar does not need to declare the inverse.",
+      "If an entry cannot be matched to any option on the command, Command construction raises TypeError with the exact message \"Option '<option>' declares unknown mutually exclusive option '<entry>'.\""
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "reference_tests": [
+      "tests/test_options.py",
+      "tests/test_basic.py"
+    ],
+    "difficulty": "hard",
+    "why_new": "Click provides callbacks and ParameterSource inspection, but no declarative public API for option relationship validation.",
+    "nearest_similarity": 0.455
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_mutually_exclusive_options.py::test_defaults_and_default_map_do_not_count_as_provided",
+        "tests/test_tf_mutually_exclusive_options.py::test_environment_values_count_as_provided",
+        "tests/test_tf_mutually_exclusive_options.py::test_explicit_false_from_flag_pair_counts_as_provided",
+        "tests/test_tf_mutually_exclusive_options.py::test_more_than_two_conflicts_report_first_pair_in_declaration_order",
+        "tests/test_tf_mutually_exclusive_options.py::test_mutually_exclusive_entry_can_use_short_declaration",
+        "tests/test_tf_mutually_exclusive_options.py::test_mutually_exclusive_is_symmetric_by_internal_name",
+        "tests/test_tf_mutually_exclusive_options.py::test_prompted_values_count_as_provided",
+        "tests/test_tf_mutually_exclusive_options.py::test_unknown_mutually_exclusive_entry_raises_type_error"
+      ],
+      "stats": {
+        "feature_tests": 8,
+        "fail_to_pass": 8,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 8,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/core.py",
+        "line": 1086,
+        "operator": "return->None",
+        "before": "return declaration",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M02",
+        "file": "src/click/core.py",
+        "line": 1089,
+        "operator": "return->None",
+        "before": "return declarations[0]",
+        "after": "return None",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M03",
+        "file": "src/click/core.py",
+        "line": 1107,
+        "operator": "or->and",
+        "before": "other = by_name.get(entry) or by_decl.get(entry)",
+        "after": "other = by_name.get(entry) and by_decl.get(entry)",
+        "status": "killed",
+        "failing_tests": 7
+      },
+      {
+        "id": "M04",
+        "file": "src/click/core.py",
+        "line": 1115,
+        "operator": "drop-not",
+        "before": "if other is not option:",
+        "after": "if other is option:",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M05",
+        "file": "src/click/core.py",
+        "line": 1132,
+        "operator": "ge->gt",
+        "before": "if first_source is None or first_source >= ParameterSource.DEFAULT_MAP:",
+        "after": "if first_source is None or first_source > ParameterSource.DEFAULT_MAP:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M06",
+        "file": "src/click/core.py",
+        "line": 1132,
+        "operator": "or->and",
+        "before": "if first_source is None or first_source >= ParameterSource.DEFAULT_MAP:",
+        "after": "if first_source is None and first_source >= ParameterSource.DEFAULT_MAP:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M07",
+        "file": "src/click/core.py",
+        "line": 1139,
+        "operator": "is-none->is-not-none",
+        "before": "second_source is None",
+        "after": "second_source is not None",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M08",
+        "file": "src/click/core.py",
+        "line": 1140,
+        "operator": "or->and",
+        "before": "or second_source >= ParameterSource.DEFAULT_MAP",
+        "after": "and second_source >= ParameterSource.DEFAULT_MAP",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M09",
+        "file": "src/click/core.py",
+        "line": 1142,
+        "operator": "drop-not",
+        "before": "second not in relationships.get(first, set())",
+        "after": "second in relationships.get(first, set())",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M10",
+        "file": "src/click/core.py",
+        "line": 1143,
+        "operator": "and->or",
+        "before": "and first not in relationships.get(second, set())",
+        "after": "or first not in relationships.get(second, set())",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M11",
+        "file": "src/click/core.py",
+        "line": 1150,
+        "operator": "and->or",
+        "before": "f\"{self._mutually_exclusive_display_name(first)!r} and \"",
+        "after": "f\"{self._mutually_exclusive_display_name(first)!r} or \"",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M12",
+        "file": "src/click/decorators.py",
+        "line": 377,
+        "operator": "drop-not",
+        "before": "if mutually_exclusive is not None:",
+        "after": "if mutually_exclusive is None:",
+        "status": "killed",
+        "failing_tests": 6
+      }
+    ],
+    "total": 12,
+    "killed": 10,
+    "score": 0.833
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 1.0,
+    "feature_passed": 8,
+    "feature_total": 8,
+    "regressions": 0,
+    "edit_retries": 2
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [],
+    "already_defined_at_base": [],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation validates references when a Command is constructed, then repeats that resolution during parsing so commands whose params are mutated later still behave consistently. Conflict detection uses ParameterSource ordering, so command line, environment, and prompt sources count while DEFAULT_MAP and DEFAULT do not. The reported pair is selected by scanning option parameters in declaration order and treating relationships symmetrically."
+}

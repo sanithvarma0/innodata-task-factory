@@ -1,0 +1,237 @@
+{
+  "task_id": "click-custom-error-prefix",
+  "task_dir": "tasks\\click-8.5.1\\click-custom-error-prefix",
+  "idea": {
+    "slug": "custom-error-prefix",
+    "title": "Customizable error message prefix",
+    "surface": "error_reporting",
+    "user_story": "Some applications want errors to use project-specific language, localization, or severity labels such as Fatal instead of Error. A context setting provides that control without replacing exception handling.",
+    "public_api": [
+      "click.Context(..., error_prefix: str | None = None, **attrs) -> None",
+      "click.ClickException.show(self, file: IO[Any] | None = None, prefix: str | None = None) -> None",
+      "click.UsageError.show(self, file: IO[Any] | None = None, prefix: str | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "With error_prefix=None and prefix=None, all existing exception output is unchanged and uses 'Error'.",
+      "For UsageError and subclasses with a Context whose error_prefix is a non-empty string, standalone Command.main output uses that prefix after the usage block, for example 'Fatal: Missing option ...'.",
+      "Passing prefix to ClickException.show or UsageError.show overrides both the default and ctx.error_prefix.",
+      "If the selected prefix is an empty string, the message is written without a prefix or colon, followed by a newline.",
+      "ClickException.show(prefix='Fatal') writes 'Fatal: <message>\\n' for non-usage exceptions such as FileError.",
+      "NoArgsIsHelpError continues to show the help page and does not add an error prefix.",
+      "Context.to_info_dict includes 'error_prefix' with the effective value stored on the context."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/exceptions.py"
+    ],
+    "reference_tests": [
+      "tests/test_exceptions/test_FileError.py",
+      "tests/test_basic.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click hardcodes the translated 'Error' label in exception display and has no supported context-level customization.",
+    "nearest_similarity": 0.401
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": false,
+      "problem": "These PRE-EXISTING tests pass at the base commit but FAIL with your patch (the implementation must stay backward compatible):\nFailing tests:\n- tests/test_info_dict.py::test_context: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n_________________________________ test_context _________________________________\n\n    def test_context():\n        ctx = click.Context(HELLO_COMMAND[0])\n        out = ctx.to_info_dict()\n>       assert out == {\n            \"command\": HELLO_COMMAND[1],\n            \"info_name\": None,\n            \"allow_extra_args\": False,\n            \"allow_interspersed_args\": True,\n            \"ignore_unknown_options\": False,\n            \"auto_envvar_prefix\": None,\n        }\nE       AssertionError: assert {'allow_extra...se, ...}, ...} == {'allow_extra...se, ...}, ...}\nE         \nE         Omitting 6 identical items, use -vv to show\nE         Left contains 1 more item:\nE         {'error_prefix': None}\nE         Use -v to get more diff\n\ntests/test_info_dict.py:262: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_info_dict.py::test_context - AssertionError: assert {'allow...\n1 failed, 2442 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.71s",
+      "f2p": [
+        "tests/test_tf_custom_error_prefix.py::test_child_context_inherits_parent_error_prefix_for_subcommand",
+        "tests/test_tf_custom_error_prefix.py::test_click_exception_show_custom_prefix_for_file_error",
+        "tests/test_tf_custom_error_prefix.py::test_click_exception_show_empty_prefix_omits_prefix_and_colon",
+        "tests/test_tf_custom_error_prefix.py::test_click_exception_show_prefix_none_keeps_default_label",
+        "tests/test_tf_custom_error_prefix.py::test_context_to_info_dict_includes_error_prefix",
+        "tests/test_tf_custom_error_prefix.py::test_no_args_is_help_does_not_add_error_prefix",
+        "tests/test_tf_custom_error_prefix.py::test_standalone_usage_error_empty_context_prefix_omits_prefix",
+        "tests/test_tf_custom_error_prefix.py::test_standalone_usage_error_uses_context_error_prefix",
+        "tests/test_tf_custom_error_prefix.py::test_usage_error_show_prefix_argument_overrides_context_prefix"
+      ],
+      "stats": {
+        "feature_tests": 9,
+        "fail_to_pass": 9,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 1,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 1,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_custom_error_prefix.py::test_child_context_inherits_parent_error_prefix_for_subcommand",
+        "tests/test_tf_custom_error_prefix.py::test_click_exception_show_custom_prefix_for_file_error",
+        "tests/test_tf_custom_error_prefix.py::test_click_exception_show_empty_prefix_omits_prefix_and_colon",
+        "tests/test_tf_custom_error_prefix.py::test_click_exception_show_prefix_none_keeps_default_label",
+        "tests/test_tf_custom_error_prefix.py::test_context_to_info_dict_includes_empty_error_prefix",
+        "tests/test_tf_custom_error_prefix.py::test_context_to_info_dict_includes_non_none_error_prefix",
+        "tests/test_tf_custom_error_prefix.py::test_no_args_is_help_does_not_add_error_prefix",
+        "tests/test_tf_custom_error_prefix.py::test_standalone_usage_error_empty_context_prefix_omits_prefix",
+        "tests/test_tf_custom_error_prefix.py::test_standalone_usage_error_uses_context_error_prefix",
+        "tests/test_tf_custom_error_prefix.py::test_usage_error_show_prefix_argument_overrides_context_prefix"
+      ],
+      "stats": {
+        "feature_tests": 10,
+        "fail_to_pass": 10,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 10,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": false,
+      "issues": [
+        "The hidden checks assert that standalone missing-option invocations exit with code 2, but the instruction only specifies the output and does not explicitly require preserving or producing exit code 2.",
+        "The hidden check for no_args_is_help asserts exit code 2, but the instruction only says the help page is shown without an error prefix and does not explicitly state the exit code."
+      ],
+      "clarity_score": 4
+    },
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": true,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/core.py",
+        "line": 515,
+        "operator": "and->or",
+        "before": "if error_prefix is None and parent is not None:",
+        "after": "if error_prefix is None or parent is not None:",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M02",
+        "file": "src/click/core.py",
+        "line": 515,
+        "operator": "drop-not",
+        "before": "if error_prefix is None and parent is not None:",
+        "after": "if error_prefix is None and parent is None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M03",
+        "file": "src/click/core.py",
+        "line": 564,
+        "operator": "drop-not",
+        "before": "if self.error_prefix is not None:",
+        "after": "if self.error_prefix is None:",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M04",
+        "file": "src/click/core.py",
+        "line": 564,
+        "operator": "is-not-none->is-none",
+        "before": "if self.error_prefix is not None:",
+        "after": "if self.error_prefix is None:",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M05",
+        "file": "src/click/core.py",
+        "line": 567,
+        "operator": "return->None",
+        "before": "return info_dict",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M06",
+        "file": "src/click/exceptions.py",
+        "line": 36,
+        "operator": "is-none->is-not-none",
+        "before": "if prefix is None:",
+        "after": "if prefix is not None:",
+        "status": "killed",
+        "failing_tests": 7
+      },
+      {
+        "id": "M07",
+        "file": "src/click/exceptions.py",
+        "line": 37,
+        "operator": "return->None",
+        "before": "return _(\"Error: {message}\").format(message=message)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M08",
+        "file": "src/click/exceptions.py",
+        "line": 39,
+        "operator": "eq->ne",
+        "before": "if prefix == \"\":",
+        "after": "if prefix != \"\":",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M09",
+        "file": "src/click/exceptions.py",
+        "line": 40,
+        "operator": "return->None",
+        "before": "return message",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M10",
+        "file": "src/click/exceptions.py",
+        "line": 42,
+        "operator": "return->None",
+        "before": "return f\"{prefix}: {message}\"",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M11",
+        "file": "src/click/exceptions.py",
+        "line": 122,
+        "operator": "is-none->is-not-none",
+        "before": "if prefix is None:",
+        "after": "if prefix is not None:",
+        "status": "killed",
+        "failing_tests": 4
+      }
+    ],
+    "total": 11,
+    "killed": 10,
+    "score": 0.909
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 0.0,
+    "error": "edits never applied",
+    "edit_retries": 3
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [],
+    "already_defined_at_base": [
+      "ClickException",
+      "show"
+    ],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation keeps default output on the existing translation path when no custom prefix is selected, while custom prefixes are emitted literally. Usage errors read the prefix from their attached context unless an explicit show(prefix=...) override is provided; non-usage ClickException instances only use the explicit prefix because they do not carry a context. Child contexts inherit the effective parent prefix to make group-level context_settings apply to subcommands, and the info dict only adds the new key for explicit non-None values to preserve existing exact default introspection output."
+}

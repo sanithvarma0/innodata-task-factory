@@ -1,0 +1,285 @@
+[
+  {
+    "slug": "duration-param-type",
+    "title": "Built-in duration parameter type",
+    "surface": "param_type",
+    "user_story": "CLI authors often need options such as --timeout or --interval to accept human-readable durations. A built-in type avoids every project reimplementing parsing for values like 30s, 5m, or 1h30m.",
+    "public_api": [
+      "class click.Duration(click.ParamType[datetime.timedelta]): def __init__(self, allow_negative: bool = False) -> None",
+      "click.DURATION: click.Duration"
+    ],
+    "behaviour_rules": [
+      "Duration.convert returns datetime.timedelta values unchanged.",
+      "Duration.convert accepts int and float inputs as a number of seconds and returns datetime.timedelta(seconds=value).",
+      "String inputs may be a bare integer or decimal number of seconds, or one or more number/unit parts using units d, h, m, s, ms, and us; whitespace may appear between parts but not between a number and its unit.",
+      "Multiple parts are added together, duplicate units are allowed, and order is not significant: '1h 30m', '30m1h', and '90m' all produce the same timedelta.",
+      "A leading '-' is accepted only when allow_negative=True; otherwise conversion fails with BadParameter whose message contains 'negative durations are not allowed'.",
+      "An empty string, unknown unit, missing number, or trailing junk fails with BadParameter whose message contains \"'<value>' is not a valid duration. Use numbers with units: d, h, m, s, ms, us.\"",
+      "Duration.name is 'duration' and Duration.get_metavar returns 'DURATION'."
+    ],
+    "files_to_modify": [
+      "src/click/types.py",
+      "src/click/__init__.py"
+    ],
+    "reference_tests": [
+      "tests/test_types/test_ParamType.py",
+      "tests/test_options.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click 8.5.1 has DateTime and numeric ranges, but no built-in ParamType for datetime.timedelta or human-readable duration strings."
+  },
+  {
+    "slug": "mutually-exclusive-options",
+    "title": "Declarative mutually exclusive options",
+    "surface": "option_constraints",
+    "user_story": "CLI authors commonly need to reject combinations such as --json with --yaml or --verbose with --quiet. Declaring that relationship on options is clearer and more reusable than writing callbacks that inspect ctx.params.",
+    "public_api": [
+      "click.Option(..., mutually_exclusive: collections.abc.Sequence[str] | None = None, **attrs) -> None",
+      "click.option(*param_decls: str, cls: type[click.Option] | None = None, mutually_exclusive: collections.abc.Sequence[str] | None = None, **attrs) -> Callable[[FC], FC]"
+    ],
+    "behaviour_rules": [
+      "mutually_exclusive entries may refer to another option by internal parameter name, such as 'quiet', or by one of its option declarations, such as '--quiet' or '-q'.",
+      "Defaults and default_map values do not make an option count as provided for this check.",
+      "Values from the command line, environment variables, and prompts count as provided for this check, including explicit false values from flag pairs such as --no-color.",
+      "If this option and a mutually exclusive option are both provided, parsing raises UsageError with the exact message \"Options '<first>' and '<second>' are mutually exclusive.\" where each name uses the option's primary long declaration when available, otherwise its first declaration.",
+      "If more than two conflicting options are provided, the error reports the first conflicting pair in command parameter declaration order.",
+      "The relationship is symmetric: declaring mutually_exclusive=['bar'] on --foo is enough to reject --foo together with --bar; --bar does not need to declare the inverse.",
+      "If an entry cannot be matched to any option on the command, Command construction raises TypeError with the exact message \"Option '<option>' declares unknown mutually exclusive option '<entry>'.\""
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "reference_tests": [
+      "tests/test_options.py",
+      "tests/test_basic.py"
+    ],
+    "difficulty": "hard",
+    "why_new": "Click provides callbacks and ParameterSource inspection, but no declarative public API for option relationship validation."
+  },
+  {
+    "slug": "group-command-aliases",
+    "title": "Command aliases for groups",
+    "surface": "command_dispatch",
+    "user_story": "Applications with subcommands often want short or compatibility aliases, such as co for checkout, without registering duplicate Command objects. Built-in aliases let help, completion, and dispatch share one canonical command.",
+    "public_api": [
+      "click.Group(..., aliases: collections.abc.Mapping[str, str] | None = None, **attrs) -> None",
+      "click.Group.add_alias(self, alias: str, command_name: str) -> None",
+      "click.Group.list_aliases(self, ctx: click.Context) -> dict[str, str]"
+    ],
+    "behaviour_rules": [
+      "Invoking a group with an alias dispatches to the aliased command and passes through all remaining arguments unchanged.",
+      "ctx.invoked_subcommand is set to the canonical command name, not the alias token used on the command line.",
+      "A real command name always takes precedence over an alias with the same spelling.",
+      "Group.add_alias raises ValueError with the exact message \"Alias '<alias>' conflicts with an existing command.\" if the alias already names a command.",
+      "Group.add_alias raises ValueError with the exact message \"Alias '<alias>' points to unknown command '<command_name>'.\" if the target command is not registered at the time the alias is added.",
+      "Group.list_commands does not include aliases, so the normal Commands help section is unchanged unless a project explicitly documents aliases itself.",
+      "Shell completion for a group includes aliases that match the incomplete word, using CompletionItem.help equal to \"Alias for '<command_name>'\"."
+    ],
+    "files_to_modify": [
+      "src/click/core.py"
+    ],
+    "reference_tests": [
+      "tests/test_commands.py",
+      "tests/test_shell_completion.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click groups can register multiple commands manually, but there is no first-class alias mapping that preserves a canonical command identity."
+  },
+  {
+    "slug": "option-help-groups",
+    "title": "Group options into named help sections",
+    "surface": "help_formatting",
+    "user_story": "Commands with many options are easier to scan when related options appear under headings such as Authentication, Output, or Network. Authors currently must subclass Command or format help manually.",
+    "public_api": [
+      "click.Option(..., help_group: str | None = None, **attrs) -> None",
+      "click.Command(..., option_groups: collections.abc.Sequence[str] | None = None, **attrs) -> None"
+    ],
+    "behaviour_rules": [
+      "When no visible option has help_group set, help output is byte-for-byte unchanged.",
+      "Visible options with help_group=None are rendered in the standard 'Options' section.",
+      "Visible options with the same non-empty help_group are rendered together in a section whose heading is exactly that string.",
+      "Sections are ordered as: 'Options' for ungrouped options if any exist, then groups named by Command.option_groups in that order, then any remaining groups in first appearance order.",
+      "Options within each section preserve normal command parameter declaration order.",
+      "Hidden options are ignored and do not cause their help_group section to be created.",
+      "The automatically generated help option is ungrouped unless the command overrides it with an explicit help option that has help_group set."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "reference_tests": [
+      "tests/test_formatting.py",
+      "tests/test_options.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click formats all options in a single Options section and has no public option grouping API."
+  },
+  {
+    "slug": "context-aware-default-factory",
+    "title": "Context-aware parameter default factories",
+    "surface": "value_sources",
+    "user_story": "Some defaults depend on the current Context, such as ctx.obj, ctx.params already processed, or ctx.info_name. A context-aware default factory avoids eager global state and awkward callbacks.",
+    "public_api": [
+      "click.Parameter(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None",
+      "click.Option(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None",
+      "click.Argument(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None"
+    ],
+    "behaviour_rules": [
+      "Passing both default_factory and a user-supplied default raises TypeError with the exact message 'default and default_factory are mutually exclusive'.",
+      "When no command-line, environment, prompt, or default_map value is available, get_default(ctx, call=True) calls default_factory(ctx) and uses its return value.",
+      "get_default(ctx, call=False) returns the default_factory callable itself without calling it.",
+      "A default_map value takes precedence over default_factory and prevents the factory from being called.",
+      "A value produced by default_factory has ParameterSource.DEFAULT.",
+      "Exceptions raised by default_factory propagate unchanged.",
+      "Parameter.to_info_dict includes 'default_is_factory': True when default_factory is set, and 'default_is_factory': False otherwise."
+    ],
+    "files_to_modify": [
+      "src/click/core.py"
+    ],
+    "reference_tests": [
+      "tests/test_defaults.py",
+      "tests/test_context.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click supports constant defaults and zero-argument callable defaults, but callable defaults cannot receive the current Context."
+  },
+  {
+    "slug": "result-json-helper",
+    "title": "JSON parsing helper on test results",
+    "surface": "testing_utils",
+    "user_story": "Many CLIs output JSON, and tests repeatedly call json.loads(result.output or result.stdout). A Result helper makes JSON assertions clearer while preserving the raw captured streams.",
+    "public_api": [
+      "click.testing.Result.json(self, *, stream: Literal['stdout', 'stderr', 'output'] = 'stdout', **loads_kwargs: Any) -> Any"
+    ],
+    "behaviour_rules": [
+      "Result.json(stream='stdout') parses Result.stdout with json.loads and returns the decoded value.",
+      "Result.json(stream='stderr') parses Result.stderr, and Result.json(stream='output') parses Result.output.",
+      "Leading and trailing whitespace are handled by json.loads normally and are not stripped manually.",
+      "Any **loads_kwargs are forwarded unchanged to json.loads, for example parse_float=decimal.Decimal.",
+      "Invalid JSON raises json.JSONDecodeError from json.loads unchanged.",
+      "An unknown stream value raises ValueError with the exact message \"stream must be 'stdout', 'stderr', or 'output'\".",
+      "Calling Result.json does not modify stdout_bytes, stderr_bytes, output_bytes, or any decoded string properties."
+    ],
+    "files_to_modify": [
+      "src/click/testing.py"
+    ],
+    "reference_tests": [
+      "tests/test_testing.py"
+    ],
+    "difficulty": "easy",
+    "why_new": "Click's Result exposes decoded stream strings but has no convenience API for structured JSON output."
+  },
+  {
+    "slug": "custom-confirm-choices",
+    "title": "Custom yes and no choices for confirm",
+    "surface": "terminal_ui",
+    "user_story": "Localized CLIs or domain-specific tools may need confirmation prompts that accept choices other than y/yes and n/no. Letting authors configure accepted tokens avoids replacing confirm entirely.",
+    "public_api": [
+      "click.confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, yes_choices: collections.abc.Sequence[str] = ('y', 'yes'), no_choices: collections.abc.Sequence[str] = ('n', 'no')) -> bool"
+    ],
+    "behaviour_rules": [
+      "Input is stripped and compared case-insensitively against yes_choices and no_choices.",
+      "The first item of yes_choices and no_choices is used to render the default marker when show_default=True.",
+      "With default=True and yes_choices=('oui',), no_choices=('non',), the prompt marker is '[OUI/non]'; with default=False it is '[oui/NON]'; with default=None it is '[oui/non]'.",
+      "Pressing enter returns the default when default is True or False, and repeats the prompt when default is None.",
+      "If yes_choices or no_choices is empty, confirm raises ValueError with the exact message 'yes_choices and no_choices must not be empty'.",
+      "If any normalized token appears in both yes_choices and no_choices, confirm raises ValueError with the exact message 'yes_choices and no_choices must not overlap'.",
+      "abort=True still raises Abort when the final answer is negative, regardless of which no choice token was entered."
+    ],
+    "files_to_modify": [
+      "src/click/termui.py"
+    ],
+    "reference_tests": [
+      "tests/test_utils/test_confirm.py",
+      "tests/test_termui.py"
+    ],
+    "difficulty": "easy",
+    "why_new": "Click.confirm has fixed English yes/no tokens and no public way to customize accepted answers."
+  },
+  {
+    "slug": "choice-completion-help",
+    "title": "Per-choice shell completion help",
+    "surface": "shell_completion",
+    "user_story": "Choice values are often terse identifiers, and shell completion is more useful when each value can show a short description. Authors currently need to replace shell_complete manually to provide help text.",
+    "public_api": [
+      "click.Choice(choices: Iterable[_ValueT], case_sensitive: bool = True, help: Mapping[object, str] | Callable[[object], str | None] | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "Choice conversion, normalization, error messages, and metavar formatting are unchanged when help is None.",
+      "When help is a mapping, Choice.shell_complete sets CompletionItem.help to help.get(original_choice) for each completed choice.",
+      "When help is a callable, Choice.shell_complete calls help(original_choice) for each completed choice and uses the returned string or None as CompletionItem.help.",
+      "The original choice object is used for mapping lookup and callable input, not the normalized display string.",
+      "Missing mapping entries produce CompletionItem.help=None.",
+      "Exceptions raised by a help callable propagate unchanged.",
+      "Choice.to_info_dict includes a 'choice_help' key whose value is a dict of stringified choices to help strings when help is a mapping, otherwise None."
+    ],
+    "files_to_modify": [
+      "src/click/types.py"
+    ],
+    "reference_tests": [
+      "tests/test_types/test_Choice.py",
+      "tests/test_shell_completion.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click's Choice shell completion returns values only; descriptions require a custom shell_complete implementation."
+  },
+  {
+    "slug": "custom-error-prefix",
+    "title": "Customizable error message prefix",
+    "surface": "error_reporting",
+    "user_story": "Some applications want errors to use project-specific language, localization, or severity labels such as Fatal instead of Error. A context setting provides that control without replacing exception handling.",
+    "public_api": [
+      "click.Context(..., error_prefix: str | None = None, **attrs) -> None",
+      "click.ClickException.show(self, file: IO[Any] | None = None, prefix: str | None = None) -> None",
+      "click.UsageError.show(self, file: IO[Any] | None = None, prefix: str | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "With error_prefix=None and prefix=None, all existing exception output is unchanged and uses 'Error'.",
+      "For UsageError and subclasses with a Context whose error_prefix is a non-empty string, standalone Command.main output uses that prefix after the usage block, for example 'Fatal: Missing option ...'.",
+      "Passing prefix to ClickException.show or UsageError.show overrides both the default and ctx.error_prefix.",
+      "If the selected prefix is an empty string, the message is written without a prefix or colon, followed by a newline.",
+      "ClickException.show(prefix='Fatal') writes 'Fatal: <message>\\n' for non-usage exceptions such as FileError.",
+      "NoArgsIsHelpError continues to show the help page and does not add an error prefix.",
+      "Context.to_info_dict includes 'error_prefix' with the effective value stored on the context."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/exceptions.py"
+    ],
+    "reference_tests": [
+      "tests/test_exceptions/test_FileError.py",
+      "tests/test_basic.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click hardcodes the translated 'Error' label in exception display and has no supported context-level customization."
+  },
+  {
+    "slug": "close-callback-priority",
+    "title": "Prioritized context close callbacks",
+    "surface": "context_lifecycle",
+    "user_story": "Extensions that register resources on a Context sometimes need one cleanup to run before or after another. Priorities provide deterministic teardown ordering while preserving today's LIFO behavior by default.",
+    "public_api": [
+      "click.Context.call_on_close(self, f: Callable[..., Any], *, priority: int = 0) -> Callable[..., Any]",
+      "click.Context.with_resource(self, context_manager: AbstractContextManager[V], *, priority: int = 0) -> V"
+    ],
+    "behaviour_rules": [
+      "When every callback has priority=0, close order is unchanged: callbacks and resources close in last-in, first-out order.",
+      "Callbacks with a higher priority number run before callbacks with a lower priority number.",
+      "Callbacks with the same priority run in last-in, first-out order.",
+      "with_resource registers the context manager's __exit__ callback using the given priority and returns __enter__'s value as before.",
+      "priority must be an int; otherwise call_on_close and with_resource raise TypeError with the exact message 'priority must be an int'.",
+      "Return values from close callbacks are ignored, as before.",
+      "If a close callback raises, remaining callbacks are still attempted using the same ordering rules, and the close operation propagates an exception according to contextlib.ExitStack semantics."
+    ],
+    "files_to_modify": [
+      "src/click/core.py"
+    ],
+    "reference_tests": [
+      "tests/test_context.py",
+      "tests/test_stream_lifecycle.py"
+    ],
+    "difficulty": "hard",
+    "why_new": "Click exposes call_on_close and with_resource but all teardown is currently ordered only by registration time with no public priority control."
+  }
+]

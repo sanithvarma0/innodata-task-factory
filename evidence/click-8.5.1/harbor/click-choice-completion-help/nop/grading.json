@@ -1,0 +1,18 @@
+{
+  "reward": 0.0,
+  "report_found": true,
+  "fail_to_pass_total": 8,
+  "fail_to_pass_passed": 0,
+  "fail_to_pass_failing": [
+    "tests/test_tf_choice_completion_help.py::test_callable_help_exception_propagates_unchanged",
+    "tests/test_tf_choice_completion_help.py::test_callable_help_is_called_for_each_completed_choice_only",
+    "tests/test_tf_choice_completion_help.py::test_callable_help_receives_original_choice_object",
+    "tests/test_tf_choice_completion_help.py::test_mapping_help_is_attached_to_completed_choices",
+    "tests/test_tf_choice_completion_help.py::test_mapping_help_uses_original_choice_object_not_normalized_value",
+    "tests/test_tf_choice_completion_help.py::test_to_info_dict_choice_help_is_none_for_callable_help",
+    "tests/test_tf_choice_completion_help.py::test_to_info_dict_includes_stringified_mapping_help_for_configured_choices_only",
+    "tests/test_tf_choice_completion_help.py::test_to_info_dict_mapping_omits_missing_and_none_help_entries"
+  ],
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_failed": []
+}

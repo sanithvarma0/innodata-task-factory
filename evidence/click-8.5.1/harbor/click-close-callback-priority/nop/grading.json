@@ -1,0 +1,20 @@
+{
+  "reward": 0.0,
+  "report_found": true,
+  "fail_to_pass_total": 10,
+  "fail_to_pass_passed": 0,
+  "fail_to_pass_failing": [
+    "tests/test_tf_close_callback_priority.py::test_call_on_close_rejects_bool_priority",
+    "tests/test_tf_close_callback_priority.py::test_call_on_close_rejects_non_int_priority",
+    "tests/test_tf_close_callback_priority.py::test_callback_return_values_are_ignored",
+    "tests/test_tf_close_callback_priority.py::test_default_priority_zero_preserves_lifo_order",
+    "tests/test_tf_close_callback_priority.py::test_higher_priority_callbacks_run_first",
+    "tests/test_tf_close_callback_priority.py::test_priority_applies_to_cli_context_teardown",
+    "tests/test_tf_close_callback_priority.py::test_raising_callback_still_allows_remaining_callbacks_in_priority_order",
+    "tests/test_tf_close_callback_priority.py::test_same_priority_uses_lifo_order",
+    "tests/test_tf_close_callback_priority.py::test_with_resource_rejects_non_int_priority_before_entering",
+    "tests/test_tf_close_callback_priority.py::test_with_resource_uses_priority_and_returns_enter_value"
+  ],
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_failed": []
+}

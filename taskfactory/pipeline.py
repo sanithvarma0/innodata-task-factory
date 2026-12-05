@@ -58,9 +58,8 @@ def finish_task(gen: Generated, repo: Repo, image: str, llm: LLM, settings: Sett
     slug = idea["slug"]
     task_id = f"{repo.profile.name}-{slug}"
     # novelty: new public names must not exist on upstream main
-    novelty = {name: repo.upstream_grep(f"def {name}(") + repo.upstream_grep(f"class {name}")
-               for name in added_public_names(gen.patch)}
-    clashes = {k: v for k, v in novelty.items() if v}
+    novelty = repo.novelty(added_public_names(gen.patch))
+    clashes = novelty["clashes_on_upstream_main"]
 
     instruction, review_log = review_and_fix(llm, settings, gen.instruction, gen.test_file, slug)
     log(f"  [{slug}] review: {[r.get('aligned') for r in review_log]}")
@@ -103,7 +102,7 @@ def finish_task(gen: Generated, repo: Repo, image: str, llm: LLM, settings: Sett
         "instruction_revised": instruction != gen.instruction,
         "mutation": mutation,
         "calibration": calib,
-        "novelty_check": {"new_public_names": sorted(novelty), "clashes_on_upstream_main": clashes},
+        "novelty_check": novelty,
         "generator_notes": gen.notes,
     }
     write_json(evidence / "tasks" / f"{task_id}.json", record)
@@ -196,6 +195,7 @@ def run_generate(profile_path: str, count: int, out: str | None, candidates: int
         log(f"running Harbor validation matrix on {len(task_dirs)} tasks")
         harbor_results = validate_all(task_dirs, ROOT / "work" / "jobs", parallel=settings.parallel, log=log)
         write_json(evidence / "harbor_validation.json", harbor_results)
+        collect_harbor_logs(str(out_dir))
 
     summary = {
         "profile": profile.name, "base_ref": profile.base_ref, "base_commit": repo.base_commit,
@@ -217,3 +217,56 @@ def run_validate(task_root: str, settings: Settings) -> list[dict]:
     results = validate_all(task_dirs, ROOT / "work" / "jobs", parallel=settings.parallel, log=log)
     write_json(evidence / "harbor_validation.json", results)
     return results
+
+
+def refresh_metadata(task_root: str) -> list[dict]:
+    """Recompute deterministic checks (novelty) for packaged tasks without any LLM calls."""
+    import tomllib
+
+    import tomli_w
+
+    root = Path(task_root)
+    out = []
+    for task_dir in sorted(p for p in root.iterdir() if (p / "task.toml").exists()):
+        config = tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8"))
+        meta = config["metadata"]
+        profile = Profile.load(ROOT / "profiles" / f"{meta['repo_name']}.toml")
+        repo = Repo(profile).ensure()
+        patch = (task_dir / "solution" / "solution.patch").read_text(encoding="utf-8")
+        novelty = repo.novelty(added_public_names(patch))
+        meta["upstream_name_clashes"] = sorted(novelty["clashes_on_upstream_main"])
+        meta["new_public_names"] = novelty["new_public_names"]
+        (task_dir / "task.toml").write_text(tomli_w.dumps(config), encoding="utf-8", newline="\n")
+        rec_path = ROOT / "evidence" / root.name / "tasks" / f"{task_dir.name}.json"
+        if rec_path.exists():
+            rec = json.loads(rec_path.read_text(encoding="utf-8"))
+            rec["novelty_check"] = novelty
+            write_json(rec_path, rec)
+        out.append({"task": task_dir.name, **novelty})
+    return out
+
+
+def collect_harbor_logs(task_root: str) -> None:
+    """Copy the small, human-readable Harbor artefacts into evidence/<root>/harbor/."""
+    import shutil
+
+    root = Path(task_root)
+    dest_root = ROOT / "evidence" / root.name / "harbor"
+    for task_dir in sorted(p for p in root.iterdir() if (p / "task.toml").exists()):
+        for agent in ("nop", "oracle"):
+            src = ROOT / "work" / "jobs" / task_dir.name / agent
+            if not src.exists():
+                continue
+            dest = dest_root / task_dir.name / agent
+            dest.mkdir(parents=True, exist_ok=True)
+            for f in src.glob("*/result.json"):
+                shutil.copy(f, dest / "job_result.json")
+            for trial in src.glob("*/*/"):
+                for name in ("result.json",):
+                    if (trial / name).exists():
+                        shutil.copy(trial / name, dest / "trial_result.json")
+                for name in ("grading.json", "reward.txt", "test_output.log"):
+                    if (trial / "verifier" / name).exists():
+                        shutil.copy(trial / "verifier" / name, dest / name)
+            if (src / "harbor_stdout.log").exists():
+                shutil.copy(src / "harbor_stdout.log", dest / "harbor_stdout.log")

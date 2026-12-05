@@ -1,0 +1,178 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..1b30a79 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,8 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import DURATION as DURATION
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..ee05c39 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,12 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+-from datetime import datetime
++from datetime import datetime, timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -590,6 +591,136 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
+ 
+ 
++class Duration(ParamType[timedelta]):
++    """The Duration type converts human-readable duration values into
++    :class:`datetime.timedelta` objects.
++
++    Strings may be bare seconds, or a sequence of number/unit parts using
++    ``d``, ``h``, ``m``, ``s``, ``ms``, and ``us``.
++
++    :param allow_negative: Allow values with a leading ``-``.
++    """
++
++    name = "duration"
++
++    _number_pattern: t.ClassVar[str] = r"(?:\d+(?:\.\d+)?|\.\d+)"
++    _number_re: t.ClassVar[re.Pattern[str]] = re.compile(f"{_number_pattern}$")
++    _part_re: t.ClassVar[re.Pattern[str]] = re.compile(
++        rf"(?P<number>{_number_pattern})(?P<unit>ms|us|d|h|m|s)"
++    )
++    _unit_parameters: t.ClassVar[dict[str, str]] = {
++        "d": "days",
++        "h": "hours",
++        "m": "minutes",
++        "s": "seconds",
++        "ms": "milliseconds",
++        "us": "microseconds",
++    }
++
++    allow_negative: bool
++
++    def __init__(self, allow_negative: bool = False) -> None:
++        self.allow_negative = allow_negative
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "DURATION"
++
++    def _fail_invalid_duration(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> t.NoReturn:
++        self.fail(
++            _(
++                "{value!r} is not a valid duration. Use numbers with units: d, h, m, s, ms, us."
++            ).format(value=value),
++            param,
++            ctx,
++        )
++
++    def _fail_negative_not_allowed(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> t.NoReturn:
++        self.fail(
++            _(
++                "{value!r} is not a valid duration: negative durations are not allowed."
++            ).format(value=value),
++            param,
++            ctx,
++        )
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return value
++
++        if isinstance(value, (int, float)):
++            if value < 0 and not self.allow_negative:
++                self._fail_negative_not_allowed(value, param, ctx)
++
++            try:
++                return timedelta(seconds=value)
++            except (OverflowError, ValueError):
++                self._fail_invalid_duration(value, param, ctx)
++
++        if not isinstance(value, str):
++            self._fail_invalid_duration(value, param, ctx)
++
++        raw_value = value
++        value = value.strip()
++
++        if not value:
++            self._fail_invalid_duration(raw_value, param, ctx)
++
++        negative = value.startswith("-")
++
++        if negative:
++            if not self.allow_negative:
++                self._fail_negative_not_allowed(raw_value, param, ctx)
++
++            value = value[1:]
++
++            if not value or value[:1].isspace():
++                self._fail_invalid_duration(raw_value, param, ctx)
++
++        bare_match = self._number_re.fullmatch(value)
++
++        if bare_match is not None:
++            try:
++                rv = timedelta(seconds=float(value))
++            except (OverflowError, ValueError):
++                self._fail_invalid_duration(raw_value, param, ctx)
++
++            return -rv if negative else rv
++
++        pos = 0
++        rv = timedelta()
++
++        while pos < len(value):
++            if value[pos].isspace():
++                pos += 1
++                continue
++
++            part_match = self._part_re.match(value, pos)
++
++            if part_match is None:
++                self._fail_invalid_duration(raw_value, param, ctx)
++
++            unit = part_match.group("unit")
++            parameter = self._unit_parameters[unit]
++
++            try:
++                rv += timedelta(**{parameter: float(part_match.group("number"))})
++            except (OverflowError, ValueError):
++                self._fail_invalid_duration(raw_value, param, ctx)
++
++            pos = part_match.end()
++
++        return -rv if negative else rv
++
++    def __repr__(self) -> str:
++        return "DURATION"
++
++
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):
+@@ -1426,6 +1557,9 @@ FLOAT: t.Final[FloatParamType] = FloatParamType()
+ #: also be selected by using ``bool`` as a type.
+ BOOL: t.Final[BoolParamType] = BoolParamType()
+ 
++#: A duration parameter.
++DURATION: t.Final[Duration] = Duration()
++
+ #: A UUID parameter.
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 

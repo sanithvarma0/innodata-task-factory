@@ -1,0 +1,69 @@
+[03:10:56] === taskfactory: click @ 8.5.1, target 8 tasks ===
+[03:11:11] baseline 8.5.1 (cf19179e8e2f): {'passed': 2434, 'xfailed': 1, 'skipped': 24} green=True
+[03:11:11] existing tasks: 0
+[03:11:19] wave 1: 10 candidate ideas, 10 pass the diversity filter
+[03:11:19] generating 8: ['duration-param-type', 'group-command-aliases', 'option-help-groups', 'context-aware-default-factory', 'choice-completion-help', 'custom-error-prefix', 'mutually-exclusive-options', 'close-callback-priority']
+[03:12:00]   [duration-param-type] round 0: OK {'feature_tests': 13, 'fail_to_pass': 13, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 0, 'existing_passing': 2434}
+[03:12:03]   [duration-param-type] review: [True]
+[03:12:49]   [duration-param-type] mutation score 0.833 (10/12)
+[03:13:22]   [group-command-aliases] round 0: retry {'feature_tests': 8, 'fail_to_pass': 4, 'pass_at_base': 0, 'failing_with_patch': 4, 'regressions': 0, 'existing_passing': 2434}
+[03:13:23]   [option-help-groups] round 0: retry {'feature_tests': 8, 'fail_to_pass': 5, 'pass_at_base': 0, 'failing_with_patch': 3, 'regressions': 0, 'existing_passing': 2434}
+[03:13:38]   [context-aware-default-factory] round 0: retry {'feature_tests': 10, 'fail_to_pass': 10, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 7, 'existing_passing': 2434}
+[03:14:52]   [option-help-groups] round 1: OK {'feature_tests': 9, 'fail_to_pass': 9, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 0, 'existing_passing': 2434}
+[03:14:53]   [duration-param-type] blind solve (gpt-5.4-mini): reward=0.0
+[03:14:53] TASK OK click-duration-param-type
+[03:15:01]   [option-help-groups] review: [True]
+[03:15:10]   [group-command-aliases] round 1: OK {'feature_tests': 8, 'fail_to_pass': 8, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 0, 'existing_passing': 2434}
+[03:15:17]   [group-command-aliases] review: [True]
+[03:15:23]   [context-aware-default-factory] round 1: OK {'feature_tests': 11, 'fail_to_pass': 11, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 0, 'existing_passing': 2434}
+[03:15:32]   [context-aware-default-factory] review: [True]
+[03:15:46]   [option-help-groups] mutation score 0.818 (9/11)
+[03:16:05]   [group-command-aliases] mutation score 0.75 (9/12)
+[03:16:21]   [context-aware-default-factory] mutation score 0.583 (7/12)
+[03:16:51]   [option-help-groups] blind solve (gpt-5.4-mini): reward=1.0
+[03:17:10]   [group-command-aliases] blind solve (gpt-5.4-mini): reward=1.0
+[03:17:10] TASK OK click-group-command-aliases
+[03:17:10] TASK OK click-option-help-groups
+[03:17:48]   [choice-completion-help] round 0: retry {'feature_tests': 7, 'fail_to_pass': 7, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 1, 'existing_passing': 2434}
+[03:18:51]   [custom-error-prefix] round 0: retry {'feature_tests': 9, 'fail_to_pass': 9, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 1, 'existing_passing': 2434}
+[03:19:11]   [choice-completion-help] round 1: OK {'feature_tests': 8, 'fail_to_pass': 8, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 0, 'existing_passing': 2434}
+[03:19:19]   [choice-completion-help] review: [True]
+[03:19:25]   [context-aware-default-factory] blind solve (gpt-5.4-mini): reward=0.0
+[03:19:25] TASK OK click-context-aware-default-factory
+[03:19:51]   [mutually-exclusive-options] round 0: OK {'feature_tests': 8, 'fail_to_pass': 8, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 0, 'existing_passing': 2434}
+[03:19:53]   [choice-completion-help] mutation score 1.0 (9/9)
+[03:20:00]   [mutually-exclusive-options] review: [True]
+[03:20:27]   [custom-error-prefix] round 1: OK {'feature_tests': 10, 'fail_to_pass': 10, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 0, 'existing_passing': 2434}
+[03:20:48]   [mutually-exclusive-options] mutation score 0.833 (10/12)
+[03:20:51]   [close-callback-priority] round 0: edit failed
+[03:20:58]   [custom-error-prefix] review: [False, True]
+[03:21:24]   [choice-completion-help] blind solve (gpt-5.4-mini): reward=1.0
+[03:21:24] TASK OK click-choice-completion-help
+[03:21:40]   [custom-error-prefix] mutation score 0.909 (10/11)
+[03:22:34]   [close-callback-priority] round 1: OK {'feature_tests': 10, 'fail_to_pass': 10, 'pass_at_base': 0, 'failing_with_patch': 0, 'regressions': 0, 'existing_passing': 2434}
+[03:22:41]   [close-callback-priority] review: [True]
+[03:23:08]   [close-callback-priority] mutation score 1.0 (6/6)
+[03:23:20]   [custom-error-prefix] blind solve (gpt-5.4-mini): reward=0.0
+[03:23:20] TASK OK click-custom-error-prefix
+[03:24:30]   [close-callback-priority] blind solve (gpt-5.4-mini): reward=1.0
+[03:27:22]   [mutually-exclusive-options] blind solve (gpt-5.4-mini): reward=1.0
+[03:27:22] TASK OK click-mutually-exclusive-options
+[03:27:22] TASK OK click-close-callback-priority
+[03:27:22] running Harbor validation matrix on 8 tasks
+[03:31:37]   harbor click-custom-error-prefix: nop=0.0 oracle=1.0 -> VALID
+[03:31:37]   harbor click-close-callback-priority: nop=0.0 oracle=1.0 -> VALID
+[03:31:38]   harbor click-context-aware-default-factory: nop=0.0 oracle=1.0 -> VALID
+[03:31:38]   harbor click-choice-completion-help: nop=0.0 oracle=1.0 -> VALID
+[03:35:46]   harbor click-group-command-aliases: nop=0.0 oracle=1.0 -> VALID
+[03:35:46]   harbor click-mutually-exclusive-options: nop=0.0 oracle=1.0 -> VALID
+[03:35:46]   harbor click-duration-param-type: nop=0.0 oracle=1.0 -> VALID
+[03:35:46]   harbor click-option-help-groups: nop=0.0 oracle=1.0 -> VALID
+[03:35:46] === done: {"profile": "click", "base_ref": "8.5.1", "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1", "target": 8, "tasks_on_disk": ["click-choice-completion-help", "click-close-callback-priority", "click-context-aware-default-factory", "click-custom-error-prefix", "click-duration-param-type", "click-group-command-aliases", "click-mutually-exclusive-options", "click-option-help-groups"], "generated_this_run": ["click-duration-param-type", "click-group-command-aliases", "click-option-help-groups", "click-context-aware-default-factory", "click-choice-completion-help", "click-custom-error-prefix", "click-mutually-exclusive-options", "click-close-callback-priority"], "failed_this_run": [], "harbor_valid": 8, "llm_cost_usd_total": 7.925, "seconds": 1490.4}
+[03:40:58]   harbor click-choice-completion-help: nop=0.0 oracle=1.0 -> VALID
+[03:40:59]   harbor click-close-callback-priority: nop=0.0 oracle=1.0 -> VALID
+[03:41:00]   harbor click-context-aware-default-factory: nop=0.0 oracle=1.0 -> VALID
+[03:41:02]   harbor click-custom-error-prefix: nop=0.0 oracle=1.0 -> VALID
+[03:45:10]   harbor click-duration-param-type: nop=0.0 oracle=1.0 -> VALID
+[03:45:10]   harbor click-option-help-groups: nop=0.0 oracle=1.0 -> VALID
+[03:45:10]   harbor click-mutually-exclusive-options: nop=0.0 oracle=1.0 -> VALID
+[03:45:10]   harbor click-group-command-aliases: nop=0.0 oracle=1.0 -> VALID

@@ -1,0 +1,13 @@
+[
+  "tests/test_tf_context_aware_default_factory.py::test_argument_default_factory_makes_argument_optional",
+  "tests/test_tf_context_aware_default_factory.py::test_command_line_value_prevents_factory_and_sets_source",
+  "tests/test_tf_context_aware_default_factory.py::test_default_and_default_factory_are_mutually_exclusive",
+  "tests/test_tf_context_aware_default_factory.py::test_default_map_prevents_factory_and_sets_source",
+  "tests/test_tf_context_aware_default_factory.py::test_environment_value_prevents_factory_and_sets_source",
+  "tests/test_tf_context_aware_default_factory.py::test_factory_exception_propagates_unchanged",
+  "tests/test_tf_context_aware_default_factory.py::test_factory_value_has_default_parameter_source",
+  "tests/test_tf_context_aware_default_factory.py::test_get_default_call_false_returns_factory_without_calling_it",
+  "tests/test_tf_context_aware_default_factory.py::test_option_default_factory_receives_context_and_processed_params",
+  "tests/test_tf_context_aware_default_factory.py::test_prompt_value_prevents_factory",
+  "tests/test_tf_context_aware_default_factory.py::test_to_info_dict_reports_default_is_factory"
+]

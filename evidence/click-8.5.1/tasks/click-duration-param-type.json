@@ -1,0 +1,221 @@
+{
+  "task_id": "click-duration-param-type",
+  "task_dir": "tasks\\click-8.5.1\\click-duration-param-type",
+  "idea": {
+    "slug": "duration-param-type",
+    "title": "Built-in duration parameter type",
+    "surface": "param_type",
+    "user_story": "CLI authors often need options such as --timeout or --interval to accept human-readable durations. A built-in type avoids every project reimplementing parsing for values like 30s, 5m, or 1h30m.",
+    "public_api": [
+      "class click.Duration(click.ParamType[datetime.timedelta]): def __init__(self, allow_negative: bool = False) -> None",
+      "click.DURATION: click.Duration"
+    ],
+    "behaviour_rules": [
+      "Duration.convert returns datetime.timedelta values unchanged.",
+      "Duration.convert accepts int and float inputs as a number of seconds and returns datetime.timedelta(seconds=value).",
+      "String inputs may be a bare integer or decimal number of seconds, or one or more number/unit parts using units d, h, m, s, ms, and us; whitespace may appear between parts but not between a number and its unit.",
+      "Multiple parts are added together, duplicate units are allowed, and order is not significant: '1h 30m', '30m1h', and '90m' all produce the same timedelta.",
+      "A leading '-' is accepted only when allow_negative=True; otherwise conversion fails with BadParameter whose message contains 'negative durations are not allowed'.",
+      "An empty string, unknown unit, missing number, or trailing junk fails with BadParameter whose message contains \"'<value>' is not a valid duration. Use numbers with units: d, h, m, s, ms, us.\"",
+      "Duration.name is 'duration' and Duration.get_metavar returns 'DURATION'."
+    ],
+    "files_to_modify": [
+      "src/click/types.py",
+      "src/click/__init__.py"
+    ],
+    "reference_tests": [
+      "tests/test_types/test_ParamType.py",
+      "tests/test_options.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click 8.5.1 has DateTime and numeric ranges, but no built-in ParamType for datetime.timedelta or human-readable duration strings.",
+    "nearest_similarity": 0.0
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_duration_param_type.py::test_duration_accepts_numeric_seconds",
+        "tests/test_tf_duration_param_type.py::test_duration_allows_negative_when_configured",
+        "tests/test_tf_duration_param_type.py::test_duration_cli_option_and_help_use_duration_metavar",
+        "tests/test_tf_duration_param_type.py::test_duration_parses_all_units_decimals_and_duplicate_units",
+        "tests/test_tf_duration_param_type.py::test_duration_parses_equivalent_part_forms",
+        "tests/test_tf_duration_param_type.py::test_duration_public_api_and_metadata",
+        "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1 h]",
+        "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1s junk]",
+        "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1x]",
+        "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[]",
+        "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[h]",
+        "tests/test_tf_duration_param_type.py::test_duration_rejects_negative_by_default",
+        "tests/test_tf_duration_param_type.py::test_duration_returns_timedelta_unchanged"
+      ],
+      "stats": {
+        "feature_tests": 13,
+        "fail_to_pass": 13,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 13,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/types.py",
+        "line": 622,
+        "operator": "false->true",
+        "before": "def __init__(self, allow_negative: bool = False) -> None:",
+        "after": "def __init__(self, allow_negative: bool = True) -> None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M02",
+        "file": "src/click/types.py",
+        "line": 626,
+        "operator": "return->None",
+        "before": "return \"DURATION\"",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M03",
+        "file": "src/click/types.py",
+        "line": 657,
+        "operator": "lt->le",
+        "before": "if value < 0 and not self.allow_negative:",
+        "after": "if value <= 0 and not self.allow_negative:",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M04",
+        "file": "src/click/types.py",
+        "line": 661,
+        "operator": "return->None",
+        "before": "return timedelta(seconds=value)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M05",
+        "file": "src/click/types.py",
+        "line": 665,
+        "operator": "drop-not",
+        "before": "if not isinstance(value, str):",
+        "after": "if isinstance(value, str):",
+        "status": "killed",
+        "failing_tests": 5
+      },
+      {
+        "id": "M06",
+        "file": "src/click/types.py",
+        "line": 677,
+        "operator": "drop-not",
+        "before": "if not self.allow_negative:",
+        "after": "if self.allow_negative:",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M07",
+        "file": "src/click/types.py",
+        "line": 682,
+        "operator": "or->and",
+        "before": "if not value or value[:1].isspace():",
+        "after": "if not value and value[:1].isspace():",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M08",
+        "file": "src/click/types.py",
+        "line": 682,
+        "operator": "drop-not",
+        "before": "if not value or value[:1].isspace():",
+        "after": "if value or value[:1].isspace():",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M09",
+        "file": "src/click/types.py",
+        "line": 687,
+        "operator": "is-not-none->is-none",
+        "before": "if bare_match is not None:",
+        "after": "if bare_match is None:",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M10",
+        "file": "src/click/types.py",
+        "line": 698,
+        "operator": "lt->le",
+        "before": "while pos < len(value):",
+        "after": "while pos <= len(value):",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M11",
+        "file": "src/click/types.py",
+        "line": 700,
+        "operator": "int+1",
+        "before": "pos += 1",
+        "after": "pos += 2",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M12",
+        "file": "src/click/types.py",
+        "line": 718,
+        "operator": "return->None",
+        "before": "return -rv if negative else rv",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 4
+      }
+    ],
+    "total": 12,
+    "killed": 10,
+    "score": 0.833
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 0.0,
+    "feature_passed": 13,
+    "feature_total": 13,
+    "regressions": 1,
+    "edit_retries": 1
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [
+      "Duration"
+    ],
+    "already_defined_at_base": [
+      "convert",
+      "get_metavar"
+    ],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation adds a focused ParamType next to DateTime, using a small regex tokenizer so adjacent parts such as `30m1h` and whitespace-separated parts share the same code path while still rejecting whitespace between a number and unit. Negative handling is applied consistently to strings and numeric seconds, while timedelta inputs are returned unchanged as required."
+}

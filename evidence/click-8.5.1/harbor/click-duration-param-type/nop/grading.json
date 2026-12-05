@@ -1,0 +1,23 @@
+{
+  "reward": 0.0,
+  "report_found": true,
+  "fail_to_pass_total": 13,
+  "fail_to_pass_passed": 0,
+  "fail_to_pass_failing": [
+    "tests/test_tf_duration_param_type.py::test_duration_accepts_numeric_seconds",
+    "tests/test_tf_duration_param_type.py::test_duration_allows_negative_when_configured",
+    "tests/test_tf_duration_param_type.py::test_duration_cli_option_and_help_use_duration_metavar",
+    "tests/test_tf_duration_param_type.py::test_duration_parses_all_units_decimals_and_duplicate_units",
+    "tests/test_tf_duration_param_type.py::test_duration_parses_equivalent_part_forms",
+    "tests/test_tf_duration_param_type.py::test_duration_public_api_and_metadata",
+    "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1 h]",
+    "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1s junk]",
+    "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1x]",
+    "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[]",
+    "tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[h]",
+    "tests/test_tf_duration_param_type.py::test_duration_rejects_negative_by_default",
+    "tests/test_tf_duration_param_type.py::test_duration_returns_timedelta_unchanged"
+  ],
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_failed": []
+}

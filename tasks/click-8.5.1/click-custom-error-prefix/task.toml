@@ -1,0 +1,43 @@
+schema_version = "1.4"
+
+[metadata]
+task_id = "click-custom-error-prefix"
+title = "Customizable error message prefix"
+summary = "Some applications want errors to use project-specific language, localization, or severity labels such as Fatal instead of Error. A context setting provides that control without replacing exception handling."
+category = "error_reporting"
+difficulty = "medium"
+task_type = "feature"
+repo = "https://github.com/pallets/click"
+repo_name = "click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+license = "BSD-3-Clause"
+license_note = "Repository code is BSD-3-Clause (upstream). Generated task files are released under the same license."
+generator = "taskfactory"
+feature_test_files = [
+    "tests/test_tf_custom_error_prefix.py",
+]
+fail_to_pass_count = 10
+pass_to_pass_count = 2434
+surface = "error_reporting"
+public_api = [
+    "click.Context(..., error_prefix: str | None = None, **attrs) -> None",
+    "click.ClickException.show(self, file: IO[Any] | None = None, prefix: str | None = None) -> None",
+    "click.UsageError.show(self, file: IO[Any] | None = None, prefix: str | None = None) -> None",
+]
+generation_rounds = 2
+mutation_score = 0.909
+upstream_name_clashes = []
+new_public_names = []
+
+[verifier]
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

@@ -1,0 +1,170 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..a990973 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1076,6 +1076,82 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self._validate_mutually_exclusive_options()
++
++    def _mutually_exclusive_display_name(self, option: Option) -> str:
++        declarations = [*option.opts, *option.secondary_opts]
++
++        for declaration in declarations:
++            if declaration.startswith("--"):
++                return declaration
++
++        if declarations:
++            return declarations[0]
++
++        return option.name
++
++    def _mutually_exclusive_options(
++        self,
++    ) -> tuple[list[Option], dict[Option, set[Option]]]:
++        options = [param for param in self.params if isinstance(param, Option)]
++        by_name = {option.name: option for option in options}
++        by_decl = {
++            declaration: option
++            for option in options
++            for declaration in [*option.opts, *option.secondary_opts]
++        }
++        relationships: dict[Option, set[Option]] = {}
++
++        for option in options:
++            for entry in option.mutually_exclusive:
++                other = by_name.get(entry) or by_decl.get(entry)
++
++                if other is None:
++                    raise TypeError(
++                        f"Option {option.name!r} declares unknown mutually "
++                        f"exclusive option {entry!r}."
++                    )
++
++                if other is not option:
++                    relationships.setdefault(option, set()).add(other)
++
++        return options, relationships
++
++    def _validate_mutually_exclusive_options(self) -> None:
++        self._mutually_exclusive_options()
++
++    def _check_mutually_exclusive_options(self, ctx: Context) -> None:
++        if ctx.resilient_parsing:
++            return
++
++        options, relationships = self._mutually_exclusive_options()
++
++        for index, first in enumerate(options):
++            first_source = ctx.get_parameter_source(first.name)
++
++            if first_source is None or first_source >= ParameterSource.DEFAULT_MAP:
++                continue
++
++            for second in options[index + 1 :]:
++                second_source = ctx.get_parameter_source(second.name)
++
++                if (
++                    second_source is None
++                    or second_source >= ParameterSource.DEFAULT_MAP
++                    or (
++                        second not in relationships.get(first, set())
++                        and first not in relationships.get(second, set())
++                    )
++                ):
++                    continue
++
++                raise UsageError(
++                    "Options "
++                    f"{self._mutually_exclusive_display_name(first)!r} and "
++                    f"{self._mutually_exclusive_display_name(second)!r} "
++                    "are mutually exclusive.",
++                    ctx,
++                )
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1384,6 +1460,8 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        self._check_mutually_exclusive_options(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2904,6 +2982,9 @@ class Option(Parameter):
+     :param show_envvar: Controls if an environment variable should be
+         shown on the help page and error messages.
+         Normally, environment variables are not shown.
++    :param mutually_exclusive: Other options on the same command that cannot
++        be provided together with this option. Entries may be option parameter
++        names or option declarations.
+     :param prompt: If set to ``True`` or a non empty string then the
+         user will be prompted for input. If set to ``True`` the prompt
+         will be the option name capitalized. A deprecated option cannot be
+@@ -2979,6 +3060,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    mutually_exclusive: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3081,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        mutually_exclusive: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3092,7 @@ class Option(Parameter):
+             help=help,
+             **attrs,
+         )
++        self.mutually_exclusive = tuple(mutually_exclusive or ())
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..9523ddf 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import collections.abc as cabc
+ import inspect
+ import typing as t
+ from functools import update_wrapper
+@@ -350,7 +351,10 @@ def argument(
+ 
+ 
+ def option(
+-    *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any
++    *param_decls: str,
++    cls: type[Option] | None = None,
++    mutually_exclusive: cabc.Sequence[str] | None = None,
++    **attrs: t.Any,
+ ) -> t.Callable[[FC], FC]:
+     """Attaches an option to the command.  All positional arguments are
+     passed as parameter declarations to :class:`Option`; all keyword
+@@ -363,10 +367,16 @@ def option(
+ 
+     :param cls: the option class to instantiate.  This defaults to
+                 :class:`Option`.
++    :param mutually_exclusive: Other options on the same command that cannot
++        be provided together with this option. Entries may be option parameter
++        names or option declarations.
+     :param param_decls: Passed as positional arguments to the constructor of
+         ``cls``.
+     :param attrs: Passed as keyword arguments to the constructor of ``cls``.
+     """
++    if mutually_exclusive is not None:
++        attrs["mutually_exclusive"] = mutually_exclusive
++
+     if cls is None:
+         cls = Option
+ 

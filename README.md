@@ -35,6 +35,27 @@ caught, and the instruction must specify everything the tests check. The officia
   9. evidence/<repo>-<ref>/REPORT.md
 ```
 
+## Results (click 8.5.1, `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`)
+
+8 tasks generated in one unattended run (25 min, about $8 of API usage). No idea was rejected, and
+**all 8 are valid in Harbor** (nop = 0.0, oracle = 1.0). Full details: [`evidence/click-8.5.1/REPORT.md`](evidence/click-8.5.1/REPORT.md).
+
+| Task | Behaviour surface | Feature tests | Mutants killed | Blind solve* |
+|---|---|---:|---:|---:|
+| `click-duration-param-type`: `click.Duration` type (`1h30m` → timedelta) | param_type | 13 | 10/12 | 0.0 |
+| `click-mutually-exclusive-options`: `mutually_exclusive=[...]` on options | option_constraints | 8 | 10/12 | 1.0 |
+| `click-group-command-aliases`: command aliases for groups | command_dispatch | 8 | 9/12 | 1.0 |
+| `click-option-help-groups`: named sections in `--help` | help_formatting | 9 | 9/11 | 1.0 |
+| `click-context-aware-default-factory`: defaults computed from the Context | value_sources | 11 | 7/12 | 0.0 |
+| `click-choice-completion-help`: per-choice help in shell completion | shell_completion | 8 | 9/9 | 1.0 |
+| `click-custom-error-prefix`: configurable `Error:` prefix | error_reporting | 10 | 10/11 | 0.0 |
+| `click-close-callback-priority`: ordered context close callbacks | context_lifecycle | 10 | 6/6 | 1.0 |
+
+Each task also keeps all **2,434** upstream tests as `pass_to_pass` regression checks.
+\*Blind solve: reward `gpt-5.4-mini` earned from the instruction alone in one attempt. It
+indicates difficulty and is not a filter. For example, on `duration` it passed 13/13 feature
+tests but broke one existing test, so the spec's reward rule gives 0.0.
+
 ## Output: one Harbor task package
 
 ```
@@ -115,3 +136,9 @@ Runs are **resumable and reproducible**: every LLM response is cached in
 | `tasks/click-8.5.1/` | generated sample task packages |
 | `evidence/click-8.5.1/` | validation evidence: `REPORT.md`, Harbor results, per-task JSON, logs |
 | `docs/TECHNICAL.md` | design decisions, assumptions, models, variation strategy |
+
+## Tests for the factory itself
+
+```bash
+python -m pytest tests -q    # reward rule, patch parsing, mutation operators, edit application
+```

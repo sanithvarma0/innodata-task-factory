@@ -1,0 +1,20 @@
+{
+  "reward": 0.0,
+  "report_found": true,
+  "fail_to_pass_total": 10,
+  "fail_to_pass_passed": 0,
+  "fail_to_pass_failing": [
+    "tests/test_tf_custom_error_prefix.py::test_child_context_inherits_parent_error_prefix_for_subcommand",
+    "tests/test_tf_custom_error_prefix.py::test_click_exception_show_custom_prefix_for_file_error",
+    "tests/test_tf_custom_error_prefix.py::test_click_exception_show_empty_prefix_omits_prefix_and_colon",
+    "tests/test_tf_custom_error_prefix.py::test_click_exception_show_prefix_none_keeps_default_label",
+    "tests/test_tf_custom_error_prefix.py::test_context_to_info_dict_includes_empty_error_prefix",
+    "tests/test_tf_custom_error_prefix.py::test_context_to_info_dict_includes_non_none_error_prefix",
+    "tests/test_tf_custom_error_prefix.py::test_no_args_is_help_does_not_add_error_prefix",
+    "tests/test_tf_custom_error_prefix.py::test_standalone_usage_error_empty_context_prefix_omits_prefix",
+    "tests/test_tf_custom_error_prefix.py::test_standalone_usage_error_uses_context_error_prefix",
+    "tests/test_tf_custom_error_prefix.py::test_usage_error_show_prefix_argument_overrides_context_prefix"
+  ],
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_failed": []
+}

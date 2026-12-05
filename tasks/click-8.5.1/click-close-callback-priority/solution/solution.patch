@@ -1,0 +1,101 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..10abc9a 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -340,6 +340,7 @@ class Context:
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+     _param_default_explicit: dict[str, bool]
++    _exit_stacks: dict[int, ExitStack]
+     _exit_stack: ExitStack
+ 
+     def __init__(
+@@ -515,7 +516,8 @@ class Context:
+         # tie-break feature-switch groups where multiple options share a parameter name
+         # and both fall back to their default value.
+         self._param_default_explicit = {}
+-        self._exit_stack = ExitStack()
++        self._exit_stacks = {0: ExitStack()}
++        self._exit_stack = self._exit_stacks[0]
+ 
+     @property
+     def protected_args(self) -> list[str]:
+@@ -649,7 +651,22 @@ class Context:
+             width=self.terminal_width, max_width=self.max_content_width
+         )
+ 
+-    def with_resource(self, context_manager: AbstractContextManager[V]) -> V:
++    def _check_close_priority(self, priority: int) -> None:
++        if type(priority) is not int:
++            raise TypeError("priority must be an int")
++
++    def _exit_stack_for_priority(self, priority: int) -> ExitStack:
++        self._check_close_priority(priority)
++        stack = self._exit_stacks.get(priority)
++
++        if stack is None:
++            stack = self._exit_stacks[priority] = ExitStack()
++
++        return stack
++
++    def with_resource(
++        self, context_manager: AbstractContextManager[V], *, priority: int = 0
++    ) -> V:
+         """Register a resource as if it were used in a ``with``
+         statement. The resource will be cleaned up when the context is
+         popped.
+@@ -672,13 +689,19 @@ class Context:
+                 ctx.obj = ctx.with_resource(connect_db(name))
+ 
+         :param context_manager: The context manager to enter.
++        :param priority: Higher priority resources are cleaned up first.
+         :return: Whatever ``context_manager.__enter__()`` returns.
+ 
++        .. versionchanged:: 8.6
++            Added the ``priority`` parameter.
++
+         .. versionadded:: 8.0
+         """
+-        return self._exit_stack.enter_context(context_manager)
++        return self._exit_stack_for_priority(priority).enter_context(context_manager)
+ 
+-    def call_on_close(self, f: t.Callable[..., t.Any]) -> t.Callable[..., t.Any]:
++    def call_on_close(
++        self, f: t.Callable[..., t.Any], *, priority: int = 0
++    ) -> t.Callable[..., t.Any]:
+         """Register a function to be called when the context tears down.
+ 
+         This can be used to close resources opened during the script
+@@ -687,8 +710,12 @@ class Context:
+         registered with :meth:`with_resource` instead.
+ 
+         :param f: The function to execute on teardown.
++        :param priority: Higher priority callbacks are called first.
++
++        .. versionchanged:: 8.6
++            Added the ``priority`` parameter.
+         """
+-        return self._exit_stack.callback(f)
++        return self._exit_stack_for_priority(priority).callback(f)
+ 
+     def close(self) -> None:
+         """Invoke all close callbacks registered with
+@@ -709,9 +736,15 @@ class Context:
+ 
+         :return: Whatever ``exit_stack.__exit__()`` returns.
+         """
+-        exit_result = self._exit_stack.__exit__(exc_type, exc_value, tb)
+-        # In case the context is reused, create a new exit stack.
+-        self._exit_stack = ExitStack()
++        exit_stack = ExitStack()
++
++        for priority in sorted(self._exit_stacks):
++            exit_stack.push(self._exit_stacks[priority].__exit__)
++
++        exit_result = exit_stack.__exit__(exc_type, exc_value, tb)
++        # In case the context is reused, create new exit stacks.
++        self._exit_stacks = {0: ExitStack()}
++        self._exit_stack = self._exit_stacks[0]
+ 
+         return exit_result
+ 

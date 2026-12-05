@@ -1,0 +1,233 @@
+{
+  "task_id": "click-group-command-aliases",
+  "task_dir": "tasks\\click-8.5.1\\click-group-command-aliases",
+  "idea": {
+    "slug": "group-command-aliases",
+    "title": "Command aliases for groups",
+    "surface": "command_dispatch",
+    "user_story": "Applications with subcommands often want short or compatibility aliases, such as co for checkout, without registering duplicate Command objects. Built-in aliases let help, completion, and dispatch share one canonical command.",
+    "public_api": [
+      "click.Group(..., aliases: collections.abc.Mapping[str, str] | None = None, **attrs) -> None",
+      "click.Group.add_alias(self, alias: str, command_name: str) -> None",
+      "click.Group.list_aliases(self, ctx: click.Context) -> dict[str, str]"
+    ],
+    "behaviour_rules": [
+      "Invoking a group with an alias dispatches to the aliased command and passes through all remaining arguments unchanged.",
+      "ctx.invoked_subcommand is set to the canonical command name, not the alias token used on the command line.",
+      "A real command name always takes precedence over an alias with the same spelling.",
+      "Group.add_alias raises ValueError with the exact message \"Alias '<alias>' conflicts with an existing command.\" if the alias already names a command.",
+      "Group.add_alias raises ValueError with the exact message \"Alias '<alias>' points to unknown command '<command_name>'.\" if the target command is not registered at the time the alias is added.",
+      "Group.list_commands does not include aliases, so the normal Commands help section is unchanged unless a project explicitly documents aliases itself.",
+      "Shell completion for a group includes aliases that match the incomplete word, using CompletionItem.help equal to \"Alias for '<command_name>'\"."
+    ],
+    "files_to_modify": [
+      "src/click/core.py"
+    ],
+    "reference_tests": [
+      "tests/test_commands.py",
+      "tests/test_shell_completion.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click groups can register multiple commands manually, but there is no first-class alias mapping that preserves a canonical command identity.",
+    "nearest_similarity": 0.275
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": false,
+      "problem": "These feature tests FAIL with your implementation applied (fix the implementation or the test, whichever is wrong):\nFailing tests:\n- tests/test_tf_group_command_aliases.py::test_group_alias_dispatch_passes_remaining_arguments_unchanged: failed\n- tests/test_tf_group_command_aliases.py::test_group_alias_sets_invoked_subcommand_to_canonical_name: failed\n- tests/test_tf_group_command_aliases.py::test_list_commands_and_help_do_not_include_aliases: failed\n- tests/test_tf_group_command_aliases.py::test_shell_completion_includes_alias_with_alias_help: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n________ test_group_alias_dispatch_passes_remaining_arguments_unchanged ________\n\nrunner = <click.testing.CliRunner object at 0x789f896bb920>\n\n    def test_group_alias_dispatch_passes_remaining_arguments_unchanged(runner):\n        import click\n    \n>       @click.group(aliases={\"co\": \"checkout\"})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_tf_group_command_aliases.py:7: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1784: in __init__\n    self.add_alias(alias, command_name)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Group cli>, alias = 'co', command_name = 'checkout'\n\n    def add_alias(self, alias: str, command_name: str) -> None:\n        \"\"\"Register an alias for an existing command.\"\"\"\n        if alias in self.commands:\n            raise ValueError(\n                f\"Alias {alias!r} conflicts with an existing command.\"\n            )\n    \n        if command_name not in self.commands:\n>           raise ValueError(\n                f\"Alias {alias!r} points to unknown command {command_name!r}.\"\n            )\nE           ValueError: Alias 'co' points to unknown command 'checkout'.\n\nsrc/click/core.py:1854: ValueError\n__________ test_group_alias_sets_invoked_subcommand_to_canonical_name __________\n\nrunner = <click.testing.CliRunner object at 0x789f82fdbce0>\n\n    def test_group_alias_sets_invoked_subcommand_to_canonical_name(runner):\n        import click\n    \n>       @click.group(aliases={\"co\": \"checkout\"})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_tf_group_command_aliases.py:26: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1784: in __init__\n    self.add_alias(alias, command_name)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Group cli>, alias = 'co', command_name = 'checkout'\n\n    def add_alias(self, alias: str, command_name: str) -> None:\n        \"\"\"Register an alias for an existing command.\"\"\"\n        if alias in self.commands:\n            raise ValueError(\n                f\"Alias {alias!r} conflicts with an existing command.\"\n            )\n    \n        if command_name not in self.commands:\n>           raise ValueError(\n                f\"Alias {alias!r} points to unknown command {command_name!r}.\"\n            )\nE           ValueError: Alias 'co' points to unknown command 'checkout'.\n\nsrc/click/core.py:1854: ValueError\n______________ test_list_commands_and_help_do_not_include_aliases ______________\n\nrunner = <click.testing.CliRunner object at 0x789f82fd9dc0>\n\n    def test_list_commands_and_help_do_not_include_aliases(runner):\n        import click\n    \n>       @click.group(aliases={\"ci\": \"commit\"})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_tf_group_command_aliases.py:101: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1784: in __init__\n    self.add_alias(alias, command_name)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Group cli>, alias = 'ci', command_name = 'commit'\n\n    def add_alias(self, alias: str, command_name: str) -> None:\n        \"\"\"Register an alias for an existing command.\"\"\"\n        if alias in self.commands:\n            raise ValueError(\n                f\"Alias {alias!r} conflicts with an existing command.\"\n            )\n    \n        if command_name not in self.commands:\n>           raise ValueError(\n                f\"Alias {alias!r} points to unknown command {command_name!r}.\"\n            )\nE           ValueError: Alias 'ci' points to unknown command 'commit'.\n\nsrc/click/core.py:1854: ValueError\n_____________ test_shell_completion_includes_alias_with_alias_help _____________\n\n    def test_shell_completion_includes_alias_with_alias_help():\n        import click\n    \n>       @click.group(aliases={\"co\": \"checkout\"})\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_tf_group_command_aliases.py:122: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1784: in __init__\n    self.add_alias(alias, command_name)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Group cli>, alias = 'co', command_name = 'checkout'\n\n    def add_alias(self, alias: str, command_name: str) -> None:\n        \"\"\"Register an alias for an existing command.\"\"\"\n        if alias in self.commands:\n            raise ValueError(\n                f\"Alias {alias!r} conflicts with an existing command.\"\n            )\n    \n        if command_name not in self.commands:\n>           raise ValueError(\n                f\"Alias {alias!r} points to unknown command {command_name!r}.\"\n            )\nE           ValueError: Alias 'co' points to unknown command 'checkout'.\n\nsrc/click/core.py:1854: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_tf_group_command_aliases.py::test_group_alias_dispatch_passes_remaining_arguments_unchanged\nFAILED tests/test_tf_group_command_aliases.py::test_group_alias_sets_invoked_subcommand_to_canonical_name\nFAILED tests/test_tf_group_command_aliases.py::test_list_commands_and_help_do_not_in",
+      "f2p": [
+        "tests/test_tf_group_command_aliases.py::test_add_alias_rejects_existing_command_name",
+        "tests/test_tf_group_command_aliases.py::test_add_alias_rejects_unknown_target_command",
+        "tests/test_tf_group_command_aliases.py::test_list_aliases_returns_alias_mapping",
+        "tests/test_tf_group_command_aliases.py::test_real_command_added_after_alias_takes_precedence"
+      ],
+      "stats": {
+        "feature_tests": 8,
+        "fail_to_pass": 4,
+        "pass_at_base": 0,
+        "failing_with_patch": 4,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 1,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_group_command_aliases.py::test_add_alias_registers_alias_for_existing_command",
+        "tests/test_tf_group_command_aliases.py::test_add_alias_rejects_existing_command_name",
+        "tests/test_tf_group_command_aliases.py::test_add_alias_rejects_unknown_target_command",
+        "tests/test_tf_group_command_aliases.py::test_group_alias_dispatch_passes_remaining_arguments_unchanged",
+        "tests/test_tf_group_command_aliases.py::test_group_alias_sets_invoked_subcommand_to_canonical_name",
+        "tests/test_tf_group_command_aliases.py::test_list_commands_and_help_do_not_include_aliases",
+        "tests/test_tf_group_command_aliases.py::test_real_command_added_after_alias_takes_precedence",
+        "tests/test_tf_group_command_aliases.py::test_shell_completion_includes_alias_with_alias_help"
+      ],
+      "stats": {
+        "feature_tests": 8,
+        "fail_to_pass": 8,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 8,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/core.py",
+        "line": 91,
+        "operator": "or->and",
+        "before": "if alias in multi.commands or not alias.startswith(incomplete):",
+        "after": "if alias in multi.commands and not alias.startswith(incomplete):",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M02",
+        "file": "src/click/core.py",
+        "line": 91,
+        "operator": "drop-not",
+        "before": "if alias in multi.commands or not alias.startswith(incomplete):",
+        "after": "if alias in multi.commands or alias.startswith(incomplete):",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M03",
+        "file": "src/click/core.py",
+        "line": 96,
+        "operator": "drop-not",
+        "before": "if command is not None and not command.hidden:",
+        "after": "if command is None and not command.hidden:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M04",
+        "file": "src/click/core.py",
+        "line": 1483,
+        "operator": "drop-not",
+        "before": "if alias not in ctx._protected_args",
+        "after": "if alias in ctx._protected_args",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M05",
+        "file": "src/click/core.py",
+        "line": 1780,
+        "operator": "is-not-none->is-none",
+        "before": "self._aliases = dict(aliases) if aliases is not None else {}",
+        "after": "self._aliases = dict(aliases) if aliases is None else {}",
+        "status": "killed",
+        "failing_tests": 8
+      },
+      {
+        "id": "M06",
+        "file": "src/click/core.py",
+        "line": 1844,
+        "operator": "in->not-in",
+        "before": "if alias in self.commands:",
+        "after": "if alias not in self.commands:",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M07",
+        "file": "src/click/core.py",
+        "line": 1858,
+        "operator": "return->None",
+        "before": "return dict(self._aliases)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M08",
+        "file": "src/click/core.py",
+        "line": 2010,
+        "operator": "in->not-in",
+        "before": "if cmd_name in self.commands:",
+        "after": "if cmd_name not in self.commands:",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M09",
+        "file": "src/click/core.py",
+        "line": 2015,
+        "operator": "is-none->is-not-none",
+        "before": "if command_name is None:",
+        "after": "if command_name is not None:",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M10",
+        "file": "src/click/core.py",
+        "line": 2018,
+        "operator": "return->None",
+        "before": "return self.commands.get(command_name)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M11",
+        "file": "src/click/core.py",
+        "line": 2151,
+        "operator": "drop-not",
+        "before": "if cmd is not None and cmd_name not in self.commands:",
+        "after": "if cmd is None and cmd_name not in self.commands:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M12",
+        "file": "src/click/core.py",
+        "line": 2160,
+        "operator": "and->or",
+        "before": "if cmd is not None and cmd_name not in self.commands:",
+        "after": "if cmd is not None or cmd_name not in self.commands:",
+        "status": "survived",
+        "failing_tests": 0
+      }
+    ],
+    "total": 12,
+    "killed": 9,
+    "score": 0.75
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 1.0,
+    "feature_passed": 8,
+    "feature_total": 8,
+    "regressions": 0,
+    "edit_retries": 0
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [
+      "add_alias",
+      "list_aliases"
+    ],
+    "already_defined_at_base": [],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "Aliases are stored separately from registered commands so list_commands and the normal help output remain unchanged. Constructor-provided aliases are not validated immediately, which supports the common decorator pattern where the group is created before subcommands are registered; add_alias performs immediate validation because it is an explicit mutation after registration. Dispatch resolves aliases to the canonical command name before setting invoked_subcommand and creating the subcommand context, while command lookup and completion always let real commands take precedence over aliases."
+}

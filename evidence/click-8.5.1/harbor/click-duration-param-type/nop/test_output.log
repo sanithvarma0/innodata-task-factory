@@ -1,0 +1,248 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFFFFFF........................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+........................                                                 [100%]
+=================================== FAILURES ===================================
+____________________ test_duration_public_api_and_metadata _____________________
+
+    def test_duration_public_api_and_metadata():
+>       from click import DURATION, Duration
+E       ImportError: cannot import name 'DURATION' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:5: ImportError
+__________________ test_duration_returns_timedelta_unchanged ___________________
+
+    def test_duration_returns_timedelta_unchanged():
+        from datetime import timedelta
+    
+>       from click import Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:15: ImportError
+____________________ test_duration_accepts_numeric_seconds _____________________
+
+    def test_duration_accepts_numeric_seconds():
+        from datetime import timedelta
+    
+>       from click import Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:25: ImportError
+__________________ test_duration_parses_equivalent_part_forms __________________
+
+    def test_duration_parses_equivalent_part_forms():
+        from datetime import timedelta
+    
+>       from click import Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:36: ImportError
+_________ test_duration_parses_all_units_decimals_and_duplicate_units __________
+
+    def test_duration_parses_all_units_decimals_and_duplicate_units():
+        from datetime import timedelta
+    
+>       from click import Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:49: ImportError
+____________ test_duration_cli_option_and_help_use_duration_metavar ____________
+
+    def test_duration_cli_option_and_help_use_duration_metavar():
+        import click
+        from click.testing import CliRunner
+    
+        @click.command()
+>       @click.option("--timeout", type=click.DURATION, required=True)
+                                        ^^^^^^^^^^^^^^
+
+tests/test_tf_duration_param_type.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'DURATION'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: DURATION
+
+src/click/__init__.py:144: AttributeError
+__________________ test_duration_rejects_negative_by_default ___________________
+
+    def test_duration_rejects_negative_by_default():
+>       from click import BadParameter, Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:80: ImportError
+___________________ test_duration_rejects_invalid_strings[] ____________________
+
+value = ''
+
+    @pytest.mark.parametrize("value", ["", "1x", "h", "1s junk", "1 h"])
+    def test_duration_rejects_invalid_strings(value):
+>       from click import BadParameter, Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:91: ImportError
+__________________ test_duration_rejects_invalid_strings[1x] ___________________
+
+value = '1x'
+
+    @pytest.mark.parametrize("value", ["", "1x", "h", "1s junk", "1 h"])
+    def test_duration_rejects_invalid_strings(value):
+>       from click import BadParameter, Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:91: ImportError
+___________________ test_duration_rejects_invalid_strings[h] ___________________
+
+value = 'h'
+
+    @pytest.mark.parametrize("value", ["", "1x", "h", "1s junk", "1 h"])
+    def test_duration_rejects_invalid_strings(value):
+>       from click import BadParameter, Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:91: ImportError
+________________ test_duration_rejects_invalid_strings[1s junk] ________________
+
+value = '1s junk'
+
+    @pytest.mark.parametrize("value", ["", "1x", "h", "1s junk", "1 h"])
+    def test_duration_rejects_invalid_strings(value):
+>       from click import BadParameter, Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:91: ImportError
+__________________ test_duration_rejects_invalid_strings[1 h] __________________
+
+value = '1 h'
+
+    @pytest.mark.parametrize("value", ["", "1x", "h", "1s junk", "1 h"])
+    def test_duration_rejects_invalid_strings(value):
+>       from click import BadParameter, Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:91: ImportError
+________________ test_duration_allows_negative_when_configured _________________
+
+    def test_duration_allows_negative_when_configured():
+        from datetime import timedelta
+    
+>       from click import Duration
+E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:102: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_tf_duration_param_type.py::test_duration_public_api_and_metadata
+FAILED tests/test_tf_duration_param_type.py::test_duration_returns_timedelta_unchanged
+FAILED tests/test_tf_duration_param_type.py::test_duration_accepts_numeric_seconds
+FAILED tests/test_tf_duration_param_type.py::test_duration_parses_equivalent_part_forms
+FAILED tests/test_tf_duration_param_type.py::test_duration_parses_all_units_decimals_and_duplicate_units
+FAILED tests/test_tf_duration_param_type.py::test_duration_cli_option_and_help_use_duration_metavar
+FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_negative_by_default
+FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[]
+FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1x]
+FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[h]
+FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1s junk]
+FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1 h]
+FAILED tests/test_tf_duration_param_type.py::test_duration_allows_negative_when_configured
+13 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.61s
+test runner exit code: 1

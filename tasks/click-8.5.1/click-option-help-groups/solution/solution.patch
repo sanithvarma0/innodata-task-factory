@@ -1,0 +1,145 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..2199549 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -968,6 +968,9 @@ class Command:
+     :param callback: the callback to invoke.  This is optional.
+     :param params: the parameters to register with this command.  This can
+                    be either :class:`Option` or :class:`Argument` objects.
++    :param option_groups: optional sequence of option help group names. Grouped
++                          option sections are rendered in this order before
++                          other groups.
+     :param help: the help string to use for this command.
+     :param epilog: like the help string but it's printed at the end of the
+                    help page after everything else.
+@@ -1023,6 +1026,7 @@ class Command:
+     context_settings: cabc.MutableMapping[str, t.Any]
+     callback: t.Callable[..., t.Any] | None
+     params: list[Parameter]
++    option_groups: cabc.Sequence[str] | None
+     help: str | None
+     epilog: str | None
+     options_metavar: str | None
+@@ -1047,6 +1051,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        option_groups: cabc.Sequence[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1067,6 +1072,7 @@ class Command:
+         #: should show up in the help page and execute.  Eager parameters
+         #: will automatically be handled before non eager ones.
+         self.params = params or []
++        self.option_groups = option_groups
+         self.help = help
+         self.epilog = epilog
+         self.options_metavar = options_metavar
+@@ -1296,14 +1302,46 @@ class Command:
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+         opts = []
++        grouped_opts: dict[str | None, list[tuple[str, str]]] = {}
++        group_order: list[str] = []
++
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+-            if rv is not None and not isinstance(param, Argument):
++            if rv is not None and isinstance(param, Option):
++                group = param.help_group or None
+                 opts.append(rv)
++                grouped_opts.setdefault(group, []).append(rv)
++
++                if group is not None and group not in group_order:
++                    group_order.append(group)
++
++        if not opts:
++            return
+ 
+-        if opts:
++        if not group_order:
+             with formatter.section(_("Options")):
+                 formatter.write_dl(opts)
++            return
++
++        ungrouped_opts = grouped_opts.get(None)
++
++        if ungrouped_opts:
++            with formatter.section(_("Options")):
++                formatter.write_dl(ungrouped_opts)
++
++        emitted_groups: set[str] = set()
++
++        for group in self.option_groups or ():
++            if group in grouped_opts and group not in emitted_groups:
++                with formatter.section(group):
++                    formatter.write_dl(grouped_opts[group])
++
++                emitted_groups.add(group)
++
++        for group in group_order:
++            if group not in emitted_groups:
++                with formatter.section(group):
++                    formatter.write_dl(grouped_opts[group])
+ 
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+@@ -2931,6 +2969,7 @@ class Option(Parameter):
+                                variable in case a prefix is defined on the
+                                context.
+     :param help: the help string.
++    :param help_group: optional heading for grouping this option in help output.
+     :param hidden: hide this option from help outputs.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
+@@ -2967,6 +3006,7 @@ class Option(Parameter):
+     prompt_required: bool
+     hide_input: bool
+     hidden: bool
++    help_group: str | None
+ 
+     _flag_needs_value: bool
+     is_flag: bool
+@@ -2999,6 +3039,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        help_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3027,6 +3068,7 @@ class Option(Parameter):
+         self.prompt_required = prompt_required
+         self.hide_input = hide_input
+         self.hidden = hidden
++        self.help_group = help_group
+ 
+         # Phase 2: flag-kind inference.
+         self.is_flag, self._flag_needs_value = self._infer_flag_kind(
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..0134de2 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -179,8 +179,9 @@ def command(
+     ``_command``, ``_cmd``, ``_group``, and ``_grp`` are removed. For example,
+     ``init_data_command`` becomes ``init-data``.
+ 
+-    All keyword arguments are forwarded to the underlying command class.
+-    For the ``params`` argument, any decorated params are appended to
++    All keyword arguments are forwarded to the underlying command class,
++    including ``option_groups``. For the ``params`` argument, any decorated
++    params are appended to
+     the end of the list.
+ 
+     Once decorated the function turns into a :class:`Command` instance
+@@ -359,7 +360,8 @@ def option(
+     and attaching it to the :attr:`Command.params` list.
+ 
+     For the default option class, refer to :class:`Option` and
+-    :class:`Parameter` for descriptions of parameters.
++    :class:`Parameter` for descriptions of parameters, including
++    ``help_group``.
+ 
+     :param cls: the option class to instantiate.  This defaults to
+                 :class:`Option`.

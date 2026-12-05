@@ -1,0 +1,197 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFFF........................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_click_exception_show_prefix_none_keeps_default_label ___________
+
+    def test_click_exception_show_prefix_none_keeps_default_label():
+        import io
+    
+        from click import FileError
+    
+        out = io.StringIO()
+>       FileError("x", "denied").show(out, prefix=None)
+E       TypeError: ClickException.show() got an unexpected keyword argument 'prefix'
+
+tests/test_tf_custom_error_prefix.py:7: TypeError
+____________ test_click_exception_show_custom_prefix_for_file_error ____________
+
+    def test_click_exception_show_custom_prefix_for_file_error():
+        import io
+    
+        from click import FileError
+    
+        out = io.StringIO()
+>       FileError("x", "denied").show(out, prefix="Fatal")
+E       TypeError: ClickException.show() got an unexpected keyword argument 'prefix'
+
+tests/test_tf_custom_error_prefix.py:18: TypeError
+________ test_click_exception_show_empty_prefix_omits_prefix_and_colon _________
+
+    def test_click_exception_show_empty_prefix_omits_prefix_and_colon():
+        import io
+    
+        from click import FileError
+    
+        out = io.StringIO()
+>       FileError("x", "denied").show(out, prefix="")
+E       TypeError: ClickException.show() got an unexpected keyword argument 'prefix'
+
+tests/test_tf_custom_error_prefix.py:29: TypeError
+________ test_usage_error_show_prefix_argument_overrides_context_prefix ________
+
+    def test_usage_error_show_prefix_argument_overrides_context_prefix():
+        import io
+    
+        from click import Command, Context, UsageError
+    
+        out = io.StringIO()
+>       ctx = Context(Command("cli"), info_name="cli", error_prefix="Fatal")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'error_prefix'
+
+tests/test_tf_custom_error_prefix.py:40: TypeError
+____________ test_standalone_usage_error_uses_context_error_prefix _____________
+
+runner = <click.testing.CliRunner object at 0x7dc4d369fe60>
+
+    def test_standalone_usage_error_uses_context_error_prefix(runner):
+        from click import command, option
+    
+        @command(context_settings={"error_prefix": "Fatal"})
+        @option("--name", required=True)
+        def cli(name):
+            pass
+    
+        result = runner.invoke(cli, [])
+    
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_prefix'")>.exit_code
+
+tests/test_tf_custom_error_prefix.py:59: AssertionError
+________ test_standalone_usage_error_empty_context_prefix_omits_prefix _________
+
+runner = <click.testing.CliRunner object at 0x7dc4d4605a30>
+
+    def test_standalone_usage_error_empty_context_prefix_omits_prefix(runner):
+        from click import command, option
+    
+        @command(context_settings={"error_prefix": ""})
+        @option("--name", required=True)
+        def cli(name):
+            pass
+    
+        result = runner.invoke(cli, [])
+    
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_prefix'")>.exit_code
+
+tests/test_tf_custom_error_prefix.py:76: AssertionError
+________________ test_no_args_is_help_does_not_add_error_prefix ________________
+
+runner = <click.testing.CliRunner object at 0x7dc4d43bcd10>
+
+    def test_no_args_is_help_does_not_add_error_prefix(runner):
+        from click import command
+    
+        @command(context_settings={"error_prefix": "Fatal"}, no_args_is_help=True)
+        def cli():
+            pass
+    
+        result = runner.invoke(cli, [])
+    
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_prefix'")>.exit_code
+
+tests/test_tf_custom_error_prefix.py:92: AssertionError
+___________ test_context_to_info_dict_includes_non_none_error_prefix ___________
+
+    def test_context_to_info_dict_includes_non_none_error_prefix():
+        from click import Command, Context
+    
+>       ctx = Context(Command("cli"), info_name="cli", error_prefix="Fatal")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'error_prefix'
+
+tests/test_tf_custom_error_prefix.py:101: TypeError
+____________ test_context_to_info_dict_includes_empty_error_prefix _____________
+
+    def test_context_to_info_dict_includes_empty_error_prefix():
+        from click import Command, Context
+    
+>       ctx = Context(Command("cli"), info_name="cli", error_prefix="")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'error_prefix'
+
+tests/test_tf_custom_error_prefix.py:109: TypeError
+________ test_child_context_inherits_parent_error_prefix_for_subcommand ________
+
+runner = <click.testing.CliRunner object at 0x7dc4d369fb30>
+
+    def test_child_context_inherits_parent_error_prefix_for_subcommand(runner):
+        from click import group, option
+    
+        @group(context_settings={"error_prefix": "Fatal"})
+        def cli():
+            pass
+    
+        @cli.command()
+        @option("--name", required=True)
+        def sub(name):
+            pass
+    
+        result = runner.invoke(cli, ["sub"])
+    
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_prefix'")>.exit_code
+
+tests/test_tf_custom_error_prefix.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tf_custom_error_prefix.py::test_click_exception_show_prefix_none_keeps_default_label
+FAILED tests/test_tf_custom_error_prefix.py::test_click_exception_show_custom_prefix_for_file_error
+FAILED tests/test_tf_custom_error_prefix.py::test_click_exception_show_empty_prefix_omits_prefix_and_colon
+FAILED tests/test_tf_custom_error_prefix.py::test_usage_error_show_prefix_argument_overrides_context_prefix
+FAILED tests/test_tf_custom_error_prefix.py::test_standalone_usage_error_uses_context_error_prefix
+FAILED tests/test_tf_custom_error_prefix.py::test_standalone_usage_error_empty_context_prefix_omits_prefix
+FAILED tests/test_tf_custom_error_prefix.py::test_no_args_is_help_does_not_add_error_prefix
+FAILED tests/test_tf_custom_error_prefix.py::test_context_to_info_dict_includes_non_none_error_prefix
+FAILED tests/test_tf_custom_error_prefix.py::test_context_to_info_dict_includes_empty_error_prefix
+FAILED tests/test_tf_custom_error_prefix.py::test_child_context_inherits_parent_error_prefix_for_subcommand
+10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.13s
+test runner exit code: 1

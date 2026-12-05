@@ -1,0 +1,394 @@
+[
+  {
+    "task": "click-choice-completion-help",
+    "lint": [
+      {
+        "rule": "shared-verifier",
+        "path": "<repo>\\tasks\\click-8.5.1\\click-choice-completion-help\\task.toml",
+        "message": "Verifier shares the agent sandbox; set verifier.environment_mode = \"separate\", including shared step overrides.",
+        "line": null,
+        "column": null
+      }
+    ],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-choice-completion-help -a nop -k 1 -o <repo>\\work\\jobs\\click-choice-completion-help\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 103.7,
+      "grading": {
+        "reward": 0.0,
+        "report_found": true,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-choice-completion-help\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-choice-completion-help -a oracle -k 1 -o <repo>\\work\\jobs\\click-choice-completion-help\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 107.3,
+      "grading": {
+        "reward": 1.0,
+        "report_found": true,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 8,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-choice-completion-help\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-close-callback-priority",
+    "lint": [
+      {
+        "rule": "shared-verifier",
+        "path": "<repo>\\tasks\\click-8.5.1\\click-close-callback-priority\\task.toml",
+        "message": "Verifier shares the agent sandbox; set verifier.environment_mode = \"separate\", including shared step overrides.",
+        "line": null,
+        "column": null
+      }
+    ],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-close-callback-priority -a nop -k 1 -o <repo>\\work\\jobs\\click-close-callback-priority\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 103.9,
+      "grading": {
+        "reward": 0.0,
+        "report_found": true,
+        "fail_to_pass_total": 10,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-close-callback-priority\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-close-callback-priority -a oracle -k 1 -o <repo>\\work\\jobs\\click-close-callback-priority\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 107.4,
+      "grading": {
+        "reward": 1.0,
+        "report_found": true,
+        "fail_to_pass_total": 10,
+        "fail_to_pass_passed": 10,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-close-callback-priority\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-context-aware-default-factory",
+    "lint": [
+      {
+        "rule": "shared-verifier",
+        "path": "<repo>\\tasks\\click-8.5.1\\click-context-aware-default-factory\\task.toml",
+        "message": "Verifier shares the agent sandbox; set verifier.environment_mode = \"separate\", including shared step overrides.",
+        "line": null,
+        "column": null
+      }
+    ],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-context-aware-default-factory -a nop -k 1 -o <repo>\\work\\jobs\\click-context-aware-default-factory\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 104.6,
+      "grading": {
+        "reward": 0.0,
+        "report_found": true,
+        "fail_to_pass_total": 11,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-context-aware-default-factory\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-context-aware-default-factory -a oracle -k 1 -o <repo>\\work\\jobs\\click-context-aware-default-factory\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 108.0,
+      "grading": {
+        "reward": 1.0,
+        "report_found": true,
+        "fail_to_pass_total": 11,
+        "fail_to_pass_passed": 11,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-context-aware-default-factory\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-custom-error-prefix",
+    "lint": [
+      {
+        "rule": "shared-verifier",
+        "path": "<repo>\\tasks\\click-8.5.1\\click-custom-error-prefix\\task.toml",
+        "message": "Verifier shares the agent sandbox; set verifier.environment_mode = \"separate\", including shared step overrides.",
+        "line": null,
+        "column": null
+      }
+    ],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-custom-error-prefix -a nop -k 1 -o <repo>\\work\\jobs\\click-custom-error-prefix\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 103.7,
+      "grading": {
+        "reward": 0.0,
+        "report_found": true,
+        "fail_to_pass_total": 10,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-custom-error-prefix\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-custom-error-prefix -a oracle -k 1 -o <repo>\\work\\jobs\\click-custom-error-prefix\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 110.6,
+      "grading": {
+        "reward": 1.0,
+        "report_found": true,
+        "fail_to_pass_total": 10,
+        "fail_to_pass_passed": 10,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-custom-error-prefix\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-duration-param-type",
+    "lint": [
+      {
+        "rule": "shared-verifier",
+        "path": "<repo>\\tasks\\click-8.5.1\\click-duration-param-type\\task.toml",
+        "message": "Verifier shares the agent sandbox; set verifier.environment_mode = \"separate\", including shared step overrides.",
+        "line": null,
+        "column": null
+      }
+    ],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-duration-param-type -a nop -k 1 -o <repo>\\work\\jobs\\click-duration-param-type\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 110.2,
+      "grading": {
+        "reward": 0.0,
+        "report_found": true,
+        "fail_to_pass_total": 13,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-duration-param-type\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-duration-param-type -a oracle -k 1 -o <repo>\\work\\jobs\\click-duration-param-type\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 124.8,
+      "grading": {
+        "reward": 1.0,
+        "report_found": true,
+        "fail_to_pass_total": 13,
+        "fail_to_pass_passed": 13,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-duration-param-type\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-group-command-aliases",
+    "lint": [
+      {
+        "rule": "shared-verifier",
+        "path": "<repo>\\tasks\\click-8.5.1\\click-group-command-aliases\\task.toml",
+        "message": "Verifier shares the agent sandbox; set verifier.environment_mode = \"separate\", including shared step overrides.",
+        "line": null,
+        "column": null
+      }
+    ],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-group-command-aliases -a nop -k 1 -o <repo>\\work\\jobs\\click-group-command-aliases\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 110.4,
+      "grading": {
+        "reward": 0.0,
+        "report_found": true,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-group-command-aliases\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-group-command-aliases -a oracle -k 1 -o <repo>\\work\\jobs\\click-group-command-aliases\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 124.7,
+      "grading": {
+        "reward": 1.0,
+        "report_found": true,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 8,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-group-command-aliases\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-mutually-exclusive-options",
+    "lint": [
+      {
+        "rule": "shared-verifier",
+        "path": "<repo>\\tasks\\click-8.5.1\\click-mutually-exclusive-options\\task.toml",
+        "message": "Verifier shares the agent sandbox; set verifier.environment_mode = \"separate\", including shared step overrides.",
+        "line": null,
+        "column": null
+      }
+    ],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-mutually-exclusive-options -a nop -k 1 -o <repo>\\work\\jobs\\click-mutually-exclusive-options\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 108.9,
+      "grading": {
+        "reward": 0.0,
+        "report_found": true,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-mutually-exclusive-options\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-mutually-exclusive-options -a oracle -k 1 -o <repo>\\work\\jobs\\click-mutually-exclusive-options\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 125.2,
+      "grading": {
+        "reward": 1.0,
+        "report_found": true,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 8,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-mutually-exclusive-options\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-option-help-groups",
+    "lint": [
+      {
+        "rule": "shared-verifier",
+        "path": "<repo>\\tasks\\click-8.5.1\\click-option-help-groups\\task.toml",
+        "message": "Verifier shares the agent sandbox; set verifier.environment_mode = \"separate\", including shared step overrides.",
+        "line": null,
+        "column": null
+      }
+    ],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-option-help-groups -a nop -k 1 -o <repo>\\work\\jobs\\click-option-help-groups\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 107.8,
+      "grading": {
+        "reward": 0.0,
+        "report_found": true,
+        "fail_to_pass_total": 9,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-option-help-groups\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p tasks\\click-8.5.1\\click-option-help-groups -a oracle -k 1 -o <repo>\\work\\jobs\\click-option-help-groups\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 124.8,
+      "grading": {
+        "reward": 1.0,
+        "report_found": true,
+        "fail_to_pass_total": 9,
+        "fail_to_pass_passed": 9,
+        "pass_to_pass_total": 2434
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-option-help-groups\\oracle"
+    },
+    "valid": true
+  }
+]

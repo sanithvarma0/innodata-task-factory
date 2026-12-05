@@ -1,0 +1,30 @@
+{
+  "profile": "click",
+  "base_ref": "8.5.1",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "target": 8,
+  "tasks_on_disk": [
+    "click-choice-completion-help",
+    "click-close-callback-priority",
+    "click-context-aware-default-factory",
+    "click-custom-error-prefix",
+    "click-duration-param-type",
+    "click-group-command-aliases",
+    "click-mutually-exclusive-options",
+    "click-option-help-groups"
+  ],
+  "generated_this_run": [
+    "click-duration-param-type",
+    "click-group-command-aliases",
+    "click-option-help-groups",
+    "click-context-aware-default-factory",
+    "click-choice-completion-help",
+    "click-custom-error-prefix",
+    "click-mutually-exclusive-options",
+    "click-close-callback-priority"
+  ],
+  "failed_this_run": [],
+  "harbor_valid": 8,
+  "llm_cost_usd_total": 7.925,
+  "seconds": 1490.4
+}

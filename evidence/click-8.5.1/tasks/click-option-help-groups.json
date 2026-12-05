@@ -1,0 +1,222 @@
+{
+  "task_id": "click-option-help-groups",
+  "task_dir": "tasks\\click-8.5.1\\click-option-help-groups",
+  "idea": {
+    "slug": "option-help-groups",
+    "title": "Group options into named help sections",
+    "surface": "help_formatting",
+    "user_story": "Commands with many options are easier to scan when related options appear under headings such as Authentication, Output, or Network. Authors currently must subclass Command or format help manually.",
+    "public_api": [
+      "click.Option(..., help_group: str | None = None, **attrs) -> None",
+      "click.Command(..., option_groups: collections.abc.Sequence[str] | None = None, **attrs) -> None"
+    ],
+    "behaviour_rules": [
+      "When no visible option has help_group set, help output is byte-for-byte unchanged.",
+      "Visible options with help_group=None are rendered in the standard 'Options' section.",
+      "Visible options with the same non-empty help_group are rendered together in a section whose heading is exactly that string.",
+      "Sections are ordered as: 'Options' for ungrouped options if any exist, then groups named by Command.option_groups in that order, then any remaining groups in first appearance order.",
+      "Options within each section preserve normal command parameter declaration order.",
+      "Hidden options are ignored and do not cause their help_group section to be created.",
+      "The automatically generated help option is ungrouped unless the command overrides it with an explicit help option that has help_group set."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "reference_tests": [
+      "tests/test_formatting.py",
+      "tests/test_options.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click formats all options in a single Options section and has no public option grouping API.",
+    "nearest_similarity": 0.548
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": false,
+      "problem": "These feature tests FAIL with your implementation applied (fix the implementation or the test, whichever is wrong):\nFailing tests:\n- tests/test_tf_option_help_groups.py::test_configured_groups_precede_remaining_groups: failed\n- tests/test_tf_option_help_groups.py::test_option_groups_without_grouped_options_preserves_help: failed\n- tests/test_tf_option_help_groups.py::test_options_within_group_preserve_declaration_order: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n__________ test_option_groups_without_grouped_options_preserves_help ___________\n\nrunner = <click.testing.CliRunner object at 0x7daac902fdd0>\n\n    def test_option_groups_without_grouped_options_preserves_help(runner):\n        import click\n    \n        @click.command()\n        @click.option(\"--name\", help=\"Name.\")\n        def plain(name):\n            pass\n    \n        @click.command(option_groups=[\"Authentication\"])\n        @click.option(\"--name\", help=\"Name.\")\n        def grouped(name):\n            pass\n    \n        plain_result = runner.invoke(plain, [\"--help\"], terminal_width=80)\n        grouped_result = runner.invoke(grouped, [\"--help\"], terminal_width=80)\n    \n        assert plain_result.exception is None\n        assert grouped_result.exception is None\n>       assert grouped_result.output == plain_result.output\nE       AssertionError: assert 'Usage: group...e and exit.\\n' == 'Usage: plain...e and exit.\\n'\nE         \nE         - Usage: plain [OPTIONS]\nE         ?         ^^^^\nE         + Usage: grouped [OPTIONS]\nE         ?        ++++ ^^\nE           \nE           Options:\nE             --name TEXT  Name.\nE             --help       Show this message and exit.\n\ntests/test_tf_option_help_groups.py:19: AssertionError\n_______________ test_configured_groups_precede_remaining_groups ________________\n\nrunner = <click.testing.CliRunner object at 0x7daac68c0140>\n\n    def test_configured_groups_precede_remaining_groups(runner):\n        import click\n    \n        @click.command(option_groups=[\"Output\"], add_help_option=False)\n        @click.option(\"--auth\", help_group=\"Authentication\")\n        @click.option(\"--format\", \"fmt\", help_group=\"Output\")\n        @click.option(\"--host\", help_group=\"Network\")\n        def cli(auth, fmt, host):\n            pass\n    \n        result = runner.invoke(cli, [\"--help\"], terminal_width=80)\n    \n>       assert result.exception is None\nE       assert SystemExit(2) is None\nE        +  where SystemExit(2) = <Result SystemExit(2)>.exception\n\ntests/test_tf_option_help_groups.py:54: AssertionError\n_____________ test_options_within_group_preserve_declaration_order _____________\n\nrunner = <click.testing.CliRunner object at 0x7daac68c33b0>\n\n    def test_options_within_group_preserve_declaration_order(runner):\n        import click\n    \n        @click.command(add_help_option=False)\n        @click.option(\"--username\", help_group=\"Authentication\")\n        @click.option(\"--password\", help_group=\"Authentication\")\n        def cli(username, password):\n            pass\n    \n        result = runner.invoke(cli, [\"--help\"], terminal_width=80)\n    \n>       assert result.exception is None\nE       assert SystemExit(2) is None\nE        +  where SystemExit(2) = <Result SystemExit(2)>.exception\n\ntests/test_tf_option_help_groups.py:70: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_tf_option_help_groups.py::test_option_groups_without_grouped_options_preserves_help\nFAILED tests/test_tf_option_help_groups.py::test_configured_groups_precede_remaining_groups\nFAILED tests/test_tf_option_help_groups.py::test_options_within_group_preserve_declaration_order\n3 failed, 2439 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.70s",
+      "f2p": [
+        "tests/test_tf_option_help_groups.py::test_default_help_option_is_ungrouped",
+        "tests/test_tf_option_help_groups.py::test_explicit_grouped_help_option_is_not_ungrouped",
+        "tests/test_tf_option_help_groups.py::test_grouped_and_ungrouped_sections_are_ordered",
+        "tests/test_tf_option_help_groups.py::test_hidden_grouped_option_does_not_create_section",
+        "tests/test_tf_option_help_groups.py::test_public_constructors_store_group_configuration"
+      ],
+      "stats": {
+        "feature_tests": 8,
+        "fail_to_pass": 5,
+        "pass_at_base": 0,
+        "failing_with_patch": 3,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 1,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_option_help_groups.py::test_configured_groups_precede_remaining_groups",
+        "tests/test_tf_option_help_groups.py::test_default_help_option_is_ungrouped",
+        "tests/test_tf_option_help_groups.py::test_empty_help_group_is_ungrouped",
+        "tests/test_tf_option_help_groups.py::test_explicit_grouped_help_option_is_not_ungrouped",
+        "tests/test_tf_option_help_groups.py::test_grouped_and_ungrouped_sections_are_ordered",
+        "tests/test_tf_option_help_groups.py::test_hidden_grouped_option_does_not_create_section",
+        "tests/test_tf_option_help_groups.py::test_option_groups_without_grouped_options_preserves_help",
+        "tests/test_tf_option_help_groups.py::test_options_within_group_preserve_declaration_order",
+        "tests/test_tf_option_help_groups.py::test_public_constructors_store_group_configuration"
+      ],
+      "stats": {
+        "feature_tests": 9,
+        "fail_to_pass": 9,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 9,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/core.py",
+        "line": 1310,
+        "operator": "and->or",
+        "before": "if rv is not None and isinstance(param, Option):",
+        "after": "if rv is not None or isinstance(param, Option):",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M02",
+        "file": "src/click/core.py",
+        "line": 1310,
+        "operator": "drop-not",
+        "before": "if rv is not None and isinstance(param, Option):",
+        "after": "if rv is None and isinstance(param, Option):",
+        "status": "killed",
+        "failing_tests": 8
+      },
+      {
+        "id": "M03",
+        "file": "src/click/core.py",
+        "line": 1311,
+        "operator": "or->and",
+        "before": "group = param.help_group or None",
+        "after": "group = param.help_group and None",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M04",
+        "file": "src/click/core.py",
+        "line": 1315,
+        "operator": "and->or",
+        "before": "if group is not None and group not in group_order:",
+        "after": "if group is not None or group not in group_order:",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M05",
+        "file": "src/click/core.py",
+        "line": 1315,
+        "operator": "drop-not",
+        "before": "if group is not None and group not in group_order:",
+        "after": "if group is None and group not in group_order:",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M06",
+        "file": "src/click/core.py",
+        "line": 1318,
+        "operator": "drop-not",
+        "before": "if not opts:",
+        "after": "if opts:",
+        "status": "killed",
+        "failing_tests": 8
+      },
+      {
+        "id": "M07",
+        "file": "src/click/core.py",
+        "line": 1321,
+        "operator": "drop-not",
+        "before": "if not group_order:",
+        "after": "if group_order:",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M08",
+        "file": "src/click/core.py",
+        "line": 1334,
+        "operator": "or->and",
+        "before": "for group in self.option_groups or ():",
+        "after": "for group in self.option_groups and ():",
+        "status": "killed",
+        "failing_tests": 5
+      },
+      {
+        "id": "M09",
+        "file": "src/click/core.py",
+        "line": 1335,
+        "operator": "and->or",
+        "before": "if group in grouped_opts and group not in emitted_groups:",
+        "after": "if group in grouped_opts or group not in emitted_groups:",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M10",
+        "file": "src/click/core.py",
+        "line": 1335,
+        "operator": "drop-not",
+        "before": "if group in grouped_opts and group not in emitted_groups:",
+        "after": "if group in grouped_opts and group in emitted_groups:",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M11",
+        "file": "src/click/core.py",
+        "line": 1342,
+        "operator": "drop-not",
+        "before": "if group not in emitted_groups:",
+        "after": "if group in emitted_groups:",
+        "status": "killed",
+        "failing_tests": 4
+      }
+    ],
+    "total": 11,
+    "killed": 9,
+    "score": 0.818
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 1.0,
+    "feature_passed": 9,
+    "feature_total": 9,
+    "regressions": 0,
+    "edit_retries": 0
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [],
+    "already_defined_at_base": [],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation keeps the old formatting path when no visible option has a non-empty group, which preserves byte-for-byte output for existing commands. Grouping is performed only from visible Option help records, so hidden options and arguments are ignored naturally. The default help option is an ordinary Option with help_group=None, while an explicit help option can receive help_group through the existing decorator forwarding path."
+}

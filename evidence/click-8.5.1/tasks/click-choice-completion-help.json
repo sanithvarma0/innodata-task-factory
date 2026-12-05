@@ -1,0 +1,201 @@
+{
+  "task_id": "click-choice-completion-help",
+  "task_dir": "tasks\\click-8.5.1\\click-choice-completion-help",
+  "idea": {
+    "slug": "choice-completion-help",
+    "title": "Per-choice shell completion help",
+    "surface": "shell_completion",
+    "user_story": "Choice values are often terse identifiers, and shell completion is more useful when each value can show a short description. Authors currently need to replace shell_complete manually to provide help text.",
+    "public_api": [
+      "click.Choice(choices: Iterable[_ValueT], case_sensitive: bool = True, help: Mapping[object, str] | Callable[[object], str | None] | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "Choice conversion, normalization, error messages, and metavar formatting are unchanged when help is None.",
+      "When help is a mapping, Choice.shell_complete sets CompletionItem.help to help.get(original_choice) for each completed choice.",
+      "When help is a callable, Choice.shell_complete calls help(original_choice) for each completed choice and uses the returned string or None as CompletionItem.help.",
+      "The original choice object is used for mapping lookup and callable input, not the normalized display string.",
+      "Missing mapping entries produce CompletionItem.help=None.",
+      "Exceptions raised by a help callable propagate unchanged.",
+      "Choice.to_info_dict includes a 'choice_help' key whose value is a dict of stringified choices to help strings when help is a mapping, otherwise None."
+    ],
+    "files_to_modify": [
+      "src/click/types.py"
+    ],
+    "reference_tests": [
+      "tests/test_types/test_Choice.py",
+      "tests/test_shell_completion.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click's Choice shell completion returns values only; descriptions require a custom shell_complete implementation.",
+    "nearest_similarity": 0.522
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": false,
+      "problem": "These PRE-EXISTING tests pass at the base commit but FAIL with your patch (the implementation must stay backward compatible):\nFailing tests:\n- tests/test_info_dict.py::test_parameter[Choice ParamType]: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n_______________________ test_parameter[Choice ParamType] _______________________\n\nobj = Choice(['a', 'b'])\nexpect = {'case_sensitive': True, 'choices': ('a', 'b'), 'name': 'choice', 'param_type': 'Choice'}\n\n    @pytest.mark.parametrize(\n        (\"obj\", \"expect\"),\n        [\n            pytest.param(\n                click.types.FuncParamType(range),\n                {\"param_type\": \"Func\", \"name\": \"range\", \"func\": range},\n                id=\"Func ParamType\",\n            ),\n            pytest.param(\n                click.UNPROCESSED,\n                {\"param_type\": \"Unprocessed\", \"name\": \"text\"},\n                id=\"UNPROCESSED ParamType\",\n            ),\n            pytest.param(*STRING_PARAM_TYPE, id=\"STRING ParamType\"),\n            pytest.param(\n                click.Choice((\"a\", \"b\")),\n                {\n                    \"param_type\": \"Choice\",\n                    \"name\": \"choice\",\n                    \"choices\": (\"a\", \"b\"),\n                    \"case_sensitive\": True,\n                },\n                id=\"Choice ParamType\",\n            ),\n            pytest.param(\n                click.DateTime([\"%Y-%m-%d\"]),\n                {\"param_type\": \"DateTime\", \"name\": \"datetime\", \"formats\": [\"%Y-%m-%d\"]},\n                id=\"DateTime ParamType\",\n            ),\n            pytest.param(*INT_PARAM_TYPE, id=\"INT ParamType\"),\n            pytest.param(\n                click.IntRange(0, 10, clamp=True),\n                {\n                    \"param_type\": \"IntRange\",\n                    \"name\": \"integer range\",\n                    \"min\": 0,\n                    \"max\": 10,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": True,\n                },\n                id=\"IntRange ParamType\",\n            ),\n            pytest.param(\n                click.FLOAT, {\"param_type\": \"Float\", \"name\": \"float\"}, id=\"FLOAT ParamType\"\n            ),\n            pytest.param(\n                click.FloatRange(-0.5, 0.5),\n                {\n                    \"param_type\": \"FloatRange\",\n                    \"name\": \"float range\",\n                    \"min\": -0.5,\n                    \"max\": 0.5,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": False,\n                },\n                id=\"FloatRange ParamType\",\n            ),\n            pytest.param(*BOOL_PARAM_TYPE, id=\"Bool ParamType\"),\n            pytest.param(\n                click.UUID, {\"param_type\": \"UUID\", \"name\": \"uuid\"}, id=\"UUID ParamType\"\n            ),\n            pytest.param(\n                click.File(),\n                {\"param_type\": \"File\", \"name\": \"filename\", \"mode\": \"r\", \"encoding\": None},\n                id=\"File ParamType\",\n            ),\n            pytest.param(\n                click.Path(),\n                {\n                    \"param_type\": \"Path\",\n                    \"name\": \"path\",\n                    \"exists\": False,\n                    \"file_okay\": True,\n                    \"dir_okay\": True,\n                    \"writable\": False,\n                    \"readable\": True,\n                    \"allow_dash\": False,\n                },\n                id=\"Path ParamType\",\n            ),\n            pytest.param(\n                click.Tuple((click.STRING, click.INT)),\n                {\n                    \"param_type\": \"Tuple\",\n                    \"name\": \"<text integer>\",\n                    \"types\": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],\n                },\n                id=\"Tuple ParamType\",\n            ),\n            pytest.param(*NUMBER_OPTION, id=\"Option\"),\n            pytest.param(\n                click.Option([\"--cache/--no-cache\", \"-c/-u\"]),\n                {\n                    \"name\": \"cache\",\n                    \"param_type_name\": \"option\",\n                    \"opts\": [\"--cache\", \"-c\"],\n                    \"secondary_opts\": [\"--no-cache\", \"-u\"],\n                    \"type\": BOOL_PARAM_TYPE[1],\n                    \"required\": False,\n                    \"nargs\": 1,\n                    \"multiple\": False,\n                    \"default\": False,\n                    \"envvar\": None,\n                    \"help\": None,\n                    \"prompt\": None,\n                    \"is_flag\": True,\n                    \"flag_value\": True,\n                    \"count\": False,\n                    \"hidden\": False,\n                },\n                id=\"Flag Option\",\n            ),\n            pytest.param(*NAME_ARGUMENT, id=\"Argument\"),\n        ],\n    )\n    def test_parameter(obj, expect):\n        out = obj.to_info_dict()\n>       assert out == expect\nE       AssertionError: assert {'case_sensit...'choice', ...} == {'case_sensit...pe': 'Choice'}\nE         \nE         Omitting 4 identical items, use -vv to show\nE         Left contains 1 more item:\nE         {'choice_help': None}\nE         Use -v to get more diff\n\ntests/test_info_dict.py:214: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_info_dict.py::test_parameter[Choice ParamType] - AssertionE...\n1 failed, 2440 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.21s",
+      "f2p": [
+        "tests/test_tf_choice_completion_help.py::test_callable_help_exception_propagates_unchanged",
+        "tests/test_tf_choice_completion_help.py::test_callable_help_is_called_for_each_completed_choice",
+        "tests/test_tf_choice_completion_help.py::test_callable_help_receives_original_choice_object",
+        "tests/test_tf_choice_completion_help.py::test_mapping_help_is_attached_to_completed_choices",
+        "tests/test_tf_choice_completion_help.py::test_mapping_help_uses_original_choice_object_not_normalized_value",
+        "tests/test_tf_choice_completion_help.py::test_to_info_dict_choice_help_is_none_for_callable_and_default_help",
+        "tests/test_tf_choice_completion_help.py::test_to_info_dict_includes_stringified_mapping_help_for_configured_choices_only"
+      ],
+      "stats": {
+        "feature_tests": 7,
+        "fail_to_pass": 7,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 1,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 1,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_choice_completion_help.py::test_callable_help_exception_propagates_unchanged",
+        "tests/test_tf_choice_completion_help.py::test_callable_help_is_called_for_each_completed_choice_only",
+        "tests/test_tf_choice_completion_help.py::test_callable_help_receives_original_choice_object",
+        "tests/test_tf_choice_completion_help.py::test_mapping_help_is_attached_to_completed_choices",
+        "tests/test_tf_choice_completion_help.py::test_mapping_help_uses_original_choice_object_not_normalized_value",
+        "tests/test_tf_choice_completion_help.py::test_to_info_dict_choice_help_is_none_for_callable_help",
+        "tests/test_tf_choice_completion_help.py::test_to_info_dict_includes_stringified_mapping_help_for_configured_choices_only",
+        "tests/test_tf_choice_completion_help.py::test_to_info_dict_mapping_omits_missing_and_none_help_entries"
+      ],
+      "stats": {
+        "feature_tests": 8,
+        "fail_to_pass": 8,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 8,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/types.py",
+        "line": 386,
+        "operator": "true->false",
+        "before": "case_sensitive: bool = True,",
+        "after": "case_sensitive: bool = False,",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M02",
+        "file": "src/click/types.py",
+        "line": 404,
+        "operator": "drop-not",
+        "before": "if (help_text := self.help.get(choice)) is not None",
+        "after": "if (help_text := self.help.get(choice)) is None",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M03",
+        "file": "src/click/types.py",
+        "line": 404,
+        "operator": "is-not-none->is-none",
+        "before": "if (help_text := self.help.get(choice)) is not None",
+        "after": "if (help_text := self.help.get(choice)) is None",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M04",
+        "file": "src/click/types.py",
+        "line": 406,
+        "operator": "drop-not",
+        "before": "elif self.help is not None:",
+        "after": "elif self.help is None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M05",
+        "file": "src/click/types.py",
+        "line": 406,
+        "operator": "is-not-none->is-none",
+        "before": "elif self.help is not None:",
+        "after": "elif self.help is None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M06",
+        "file": "src/click/types.py",
+        "line": 409,
+        "operator": "return->None",
+        "before": "return info",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M07",
+        "file": "src/click/types.py",
+        "line": 518,
+        "operator": "is-none->is-not-none",
+        "before": "if help is None:",
+        "after": "if help is not None:",
+        "status": "killed",
+        "failing_tests": 5
+      },
+      {
+        "id": "M08",
+        "file": "src/click/types.py",
+        "line": 522,
+        "operator": "return->None",
+        "before": "return help.get(choice)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M09",
+        "file": "src/click/types.py",
+        "line": 524,
+        "operator": "return->None",
+        "before": "return help(choice)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 3
+      }
+    ],
+    "total": 9,
+    "killed": 9,
+    "score": 1.0
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 1.0,
+    "feature_passed": 8,
+    "feature_total": 8,
+    "regressions": 0,
+    "edit_retries": 1
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [],
+    "already_defined_at_base": [],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation stores the optional provider on Choice, preserves all existing matching and conversion behavior, and only threads help text into CompletionItem construction after a choice has matched. Mapping and callable providers deliberately receive the original choice object so custom normalization, enums, and non-string choices work correctly. The info-dict representation is only extended when the new help parameter is used, which preserves backward compatibility for existing exact info-dict comparisons."
+}

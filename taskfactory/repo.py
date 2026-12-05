@@ -94,11 +94,31 @@ class Repo:
         except RuntimeError:
             return ""
 
-    def upstream_grep(self, pattern: str) -> list[str]:
-        """Fixed-string search of the upstream default branch (novelty check)."""
-        out = git("grep", "-n", "-F", pattern, self.upstream_ref(), "--",
+    def grep(self, pattern: str, ref: str) -> list[str]:
+        """Regex search of the source tree at `ref`."""
+        out = git("grep", "-n", "-E", pattern, ref, "--",
                   *self.profile.source_dirs, cwd=self.path, check=False)
         return [line for line in out.splitlines() if line][:20]
+
+    def novelty(self, names: list[str]) -> dict:
+        """Which new public names are genuinely new, and do any already exist upstream?
+
+        A name defined at the base commit (e.g. an overridden `convert` method) is not
+        new. A name absent at the base but defined on upstream main means the feature
+        may already exist upstream.
+        """
+        new, existing, clashes = [], [], {}
+        for name in names:
+            pattern = rf"^[[:space:]]*(def|class)[[:space:]]+{name}([^A-Za-z0-9_]|$)"
+            if self.grep(pattern, self.base_commit):
+                existing.append(name)
+                continue
+            new.append(name)
+            hits = self.grep(pattern, self.upstream_ref())
+            if hits:
+                clashes[name] = hits
+        return {"upstream_ref": self.upstream_ref(), "new_public_names": new,
+                "already_defined_at_base": existing, "clashes_on_upstream_main": clashes}
 
     # -- worktrees ----------------------------------------------------------
     def worktree(self, name: str) -> Path:

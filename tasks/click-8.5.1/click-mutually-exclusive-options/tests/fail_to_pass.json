@@ -1,0 +1,10 @@
+[
+  "tests/test_tf_mutually_exclusive_options.py::test_defaults_and_default_map_do_not_count_as_provided",
+  "tests/test_tf_mutually_exclusive_options.py::test_environment_values_count_as_provided",
+  "tests/test_tf_mutually_exclusive_options.py::test_explicit_false_from_flag_pair_counts_as_provided",
+  "tests/test_tf_mutually_exclusive_options.py::test_more_than_two_conflicts_report_first_pair_in_declaration_order",
+  "tests/test_tf_mutually_exclusive_options.py::test_mutually_exclusive_entry_can_use_short_declaration",
+  "tests/test_tf_mutually_exclusive_options.py::test_mutually_exclusive_is_symmetric_by_internal_name",
+  "tests/test_tf_mutually_exclusive_options.py::test_prompted_values_count_as_provided",
+  "tests/test_tf_mutually_exclusive_options.py::test_unknown_mutually_exclusive_entry_raises_type_error"
+]

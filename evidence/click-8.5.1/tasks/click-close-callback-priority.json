@@ -1,0 +1,162 @@
+{
+  "task_id": "click-close-callback-priority",
+  "task_dir": "tasks\\click-8.5.1\\click-close-callback-priority",
+  "idea": {
+    "slug": "close-callback-priority",
+    "title": "Prioritized context close callbacks",
+    "surface": "context_lifecycle",
+    "user_story": "Extensions that register resources on a Context sometimes need one cleanup to run before or after another. Priorities provide deterministic teardown ordering while preserving today's LIFO behavior by default.",
+    "public_api": [
+      "click.Context.call_on_close(self, f: Callable[..., Any], *, priority: int = 0) -> Callable[..., Any]",
+      "click.Context.with_resource(self, context_manager: AbstractContextManager[V], *, priority: int = 0) -> V"
+    ],
+    "behaviour_rules": [
+      "When every callback has priority=0, close order is unchanged: callbacks and resources close in last-in, first-out order.",
+      "Callbacks with a higher priority number run before callbacks with a lower priority number.",
+      "Callbacks with the same priority run in last-in, first-out order.",
+      "with_resource registers the context manager's __exit__ callback using the given priority and returns __enter__'s value as before.",
+      "priority must be an int; otherwise call_on_close and with_resource raise TypeError with the exact message 'priority must be an int'.",
+      "Return values from close callbacks are ignored, as before.",
+      "If a close callback raises, remaining callbacks are still attempted using the same ordering rules, and the close operation propagates an exception according to contextlib.ExitStack semantics."
+    ],
+    "files_to_modify": [
+      "src/click/core.py"
+    ],
+    "reference_tests": [
+      "tests/test_context.py",
+      "tests/test_stream_lifecycle.py"
+    ],
+    "difficulty": "hard",
+    "why_new": "Click exposes call_on_close and with_resource but all teardown is currently ordered only by registration time with no public priority control.",
+    "nearest_similarity": 0.404
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": false,
+      "problem": "Applying your edits failed: edit 5 on src/click/core.py: search text found 0 times (must be exactly 1). Search began with:\n        from :mod:`contextlib` to turn it into a context manager first.\n\n        :param f: The function to execute on teardown.\n        \"\"\"\n        return self._exit_stack.callback(f)\n",
+      "f2p": [],
+      "stats": {}
+    },
+    {
+      "round": 1,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_close_callback_priority.py::test_call_on_close_rejects_bool_priority",
+        "tests/test_tf_close_callback_priority.py::test_call_on_close_rejects_non_int_priority",
+        "tests/test_tf_close_callback_priority.py::test_callback_return_values_are_ignored",
+        "tests/test_tf_close_callback_priority.py::test_default_priority_zero_preserves_lifo_order",
+        "tests/test_tf_close_callback_priority.py::test_higher_priority_callbacks_run_first",
+        "tests/test_tf_close_callback_priority.py::test_priority_applies_to_cli_context_teardown",
+        "tests/test_tf_close_callback_priority.py::test_raising_callback_still_allows_remaining_callbacks_in_priority_order",
+        "tests/test_tf_close_callback_priority.py::test_same_priority_uses_lifo_order",
+        "tests/test_tf_close_callback_priority.py::test_with_resource_rejects_non_int_priority_before_entering",
+        "tests/test_tf_close_callback_priority.py::test_with_resource_uses_priority_and_returns_enter_value"
+      ],
+      "stats": {
+        "feature_tests": 10,
+        "fail_to_pass": 10,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 10,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/core.py",
+        "line": 655,
+        "operator": "drop-not",
+        "before": "if type(priority) is not int:",
+        "after": "if type(priority) is int:",
+        "status": "killed",
+        "failing_tests": 10
+      },
+      {
+        "id": "M02",
+        "file": "src/click/core.py",
+        "line": 656,
+        "operator": "raise->pass",
+        "before": "raise TypeError(\"priority must be an int\")",
+        "after": "pass",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M03",
+        "file": "src/click/core.py",
+        "line": 662,
+        "operator": "is-none->is-not-none",
+        "before": "if stack is None:",
+        "after": "if stack is not None:",
+        "status": "killed",
+        "failing_tests": 7
+      },
+      {
+        "id": "M04",
+        "file": "src/click/core.py",
+        "line": 665,
+        "operator": "return->None",
+        "before": "return stack",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 7
+      },
+      {
+        "id": "M05",
+        "file": "src/click/core.py",
+        "line": 700,
+        "operator": "return->None",
+        "before": "return self._exit_stack_for_priority(priority).enter_context(context_manager)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M06",
+        "file": "src/click/core.py",
+        "line": 718,
+        "operator": "return->None",
+        "before": "return self._exit_stack_for_priority(priority).callback(f)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 8
+      }
+    ],
+    "total": 6,
+    "killed": 6,
+    "score": 1.0
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 1.0,
+    "feature_passed": 10,
+    "feature_total": 10,
+    "regressions": 0,
+    "edit_retries": 0
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [],
+    "already_defined_at_base": [
+      "call_on_close",
+      "with_resource"
+    ],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation keeps ExitStack semantics by maintaining one ExitStack per priority, then composing those stacks into a temporary ExitStack at close time. Stacks are pushed in ascending priority so ExitStack's existing LIFO unwinding runs higher priorities first, while each per-priority stack preserves LIFO ordering within that priority. The existing private _exit_stack continues to refer to the default priority-0 stack for compatibility with current internal behavior."
+}

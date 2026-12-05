@@ -1,0 +1,282 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFFF........................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+_______________ test_default_priority_zero_preserves_lifo_order ________________
+
+    def test_default_priority_zero_preserves_lifo_order():
+        import click
+    
+        ctx = click.Context(click.Command("cli"))
+        order = []
+    
+>       ctx.call_on_close(lambda: order.append(1), priority=0)
+E       TypeError: Context.call_on_close() got an unexpected keyword argument 'priority'
+
+tests/test_tf_close_callback_priority.py:7: TypeError
+___________________ test_higher_priority_callbacks_run_first ___________________
+
+    def test_higher_priority_callbacks_run_first():
+        import click
+    
+        ctx = click.Context(click.Command("cli"))
+        order = []
+    
+>       ctx.call_on_close(lambda: order.append(-10), priority=-10)
+E       TypeError: Context.call_on_close() got an unexpected keyword argument 'priority'
+
+tests/test_tf_close_callback_priority.py:22: TypeError
+______________________ test_same_priority_uses_lifo_order ______________________
+
+    def test_same_priority_uses_lifo_order():
+        import click
+    
+        ctx = click.Context(click.Command("cli"))
+        order = []
+    
+>       ctx.call_on_close(lambda: order.append(1), priority=7)
+E       TypeError: Context.call_on_close() got an unexpected keyword argument 'priority'
+
+tests/test_tf_close_callback_priority.py:37: TypeError
+___________ test_with_resource_uses_priority_and_returns_enter_value ___________
+
+    def test_with_resource_uses_priority_and_returns_enter_value():
+        import click
+    
+        class Resource:
+            def __init__(self, enter_marker, exit_marker, value, events):
+                self.enter_marker = enter_marker
+                self.exit_marker = exit_marker
+                self.value = value
+                self.events = events
+    
+            def __enter__(self):
+                self.events.append(self.enter_marker)
+                return self.value
+    
+            def __exit__(self, exc_type, exc_value, tb):
+                self.events.append(self.exit_marker)
+                return None
+    
+        ctx = click.Context(click.Command("cli"))
+        events = []
+        low_value = object()
+        high_value = object()
+    
+>       assert ctx.with_resource(Resource(1, -1, low_value, events), priority=0) is low_value
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.with_resource() got an unexpected keyword argument 'priority'
+
+tests/test_tf_close_callback_priority.py:69: TypeError
+_________________ test_call_on_close_rejects_non_int_priority __________________
+
+    def test_call_on_close_rejects_non_int_priority():
+        import pytest
+        import click
+    
+        ctx = click.Context(click.Command("cli"))
+    
+        with pytest.raises(TypeError, match="^priority must be an int$"):
+>           ctx.call_on_close(lambda: None, priority=object())
+E           TypeError: Context.call_on_close() got an unexpected keyword argument 'priority'
+
+tests/test_tf_close_callback_priority.py:84: TypeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_call_on_close_rejects_non_int_priority():
+        import pytest
+        import click
+    
+        ctx = click.Context(click.Command("cli"))
+    
+>       with pytest.raises(TypeError, match="^priority must be an int$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: 
+E       - Context.call_on_close() got an unexpected keyword argument 'priority'
+E       + priority must be an int
+
+tests/test_tf_close_callback_priority.py:83: AssertionError
+___________________ test_call_on_close_rejects_bool_priority ___________________
+
+    def test_call_on_close_rejects_bool_priority():
+        import pytest
+        import click
+    
+        ctx = click.Context(click.Command("cli"))
+    
+        with pytest.raises(TypeError, match="^priority must be an int$"):
+>           ctx.call_on_close(lambda: None, priority=True)
+E           TypeError: Context.call_on_close() got an unexpected keyword argument 'priority'
+
+tests/test_tf_close_callback_priority.py:94: TypeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_call_on_close_rejects_bool_priority():
+        import pytest
+        import click
+    
+        ctx = click.Context(click.Command("cli"))
+    
+>       with pytest.raises(TypeError, match="^priority must be an int$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: 
+E       - Context.call_on_close() got an unexpected keyword argument 'priority'
+E       + priority must be an int
+
+tests/test_tf_close_callback_priority.py:93: AssertionError
+_________ test_with_resource_rejects_non_int_priority_before_entering __________
+
+    def test_with_resource_rejects_non_int_priority_before_entering():
+        import pytest
+        import click
+    
+        class Resource:
+            def __init__(self, events):
+                self.events = events
+    
+            def __enter__(self):
+                self.events.append(1)
+                return object()
+    
+            def __exit__(self, exc_type, exc_value, tb):
+                self.events.append(2)
+                return None
+    
+        ctx = click.Context(click.Command("cli"))
+        events = []
+    
+        with pytest.raises(TypeError, match="^priority must be an int$"):
+>           ctx.with_resource(Resource(events), priority=None)
+E           TypeError: Context.with_resource() got an unexpected keyword argument 'priority'
+
+tests/test_tf_close_callback_priority.py:117: TypeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_with_resource_rejects_non_int_priority_before_entering():
+        import pytest
+        import click
+    
+        class Resource:
+            def __init__(self, events):
+                self.events = events
+    
+            def __enter__(self):
+                self.events.append(1)
+                return object()
+    
+            def __exit__(self, exc_type, exc_value, tb):
+                self.events.append(2)
+                return None
+    
+        ctx = click.Context(click.Command("cli"))
+        events = []
+    
+>       with pytest.raises(TypeError, match="^priority must be an int$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: 
+E       - Context.with_resource() got an unexpected keyword argument 'priority'
+E       + priority must be an int
+
+tests/test_tf_close_callback_priority.py:116: AssertionError
+___________________ test_callback_return_values_are_ignored ____________________
+
+    def test_callback_return_values_are_ignored():
+        import click
+    
+        ctx = click.Context(click.Command("cli"))
+        order = []
+    
+>       ctx.call_on_close(lambda: order.append(1), priority=0)
+E       TypeError: Context.call_on_close() got an unexpected keyword argument 'priority'
+
+tests/test_tf_close_callback_priority.py:128: TypeError
+___ test_raising_callback_still_allows_remaining_callbacks_in_priority_order ___
+
+    def test_raising_callback_still_allows_remaining_callbacks_in_priority_order():
+        import pytest
+        import click
+    
+        class CloseError(RuntimeError):
+            pass
+    
+        ctx = click.Context(click.Command("cli"))
+        order = []
+    
+        def boom():
+            order.append(2)
+            raise CloseError()
+    
+>       ctx.call_on_close(lambda: order.append(1), priority=-1)
+E       TypeError: Context.call_on_close() got an unexpected keyword argument 'priority'
+
+tests/test_tf_close_callback_priority.py:151: TypeError
+________________ test_priority_applies_to_cli_context_teardown _________________
+
+runner = <click.testing.CliRunner object at 0x7b27f57a4950>
+
+    def test_priority_applies_to_cli_context_teardown(runner):
+        import click
+    
+        events = []
+    
+        @click.command()
+        @click.pass_context
+        def cli(ctx):
+            ctx.call_on_close(lambda: events.append(1), priority=-1)
+            ctx.call_on_close(lambda: events.append(2), priority=1)
+    
+        result = runner.invoke(cli, [])
+    
+>       assert result.exception is None
+E       assert TypeError("Context.call_on_close() got an unexpected keyword argument 'priority'") is None
+E        +  where TypeError("Context.call_on_close() got an unexpected keyword argument 'priority'") = <Result TypeError("Context.call_on_close() got an unexpected keyword argument 'priority'")>.exception
+
+tests/test_tf_close_callback_priority.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tf_close_callback_priority.py::test_default_priority_zero_preserves_lifo_order
+FAILED tests/test_tf_close_callback_priority.py::test_higher_priority_callbacks_run_first
+FAILED tests/test_tf_close_callback_priority.py::test_same_priority_uses_lifo_order
+FAILED tests/test_tf_close_callback_priority.py::test_with_resource_uses_priority_and_returns_enter_value
+FAILED tests/test_tf_close_callback_priority.py::test_call_on_close_rejects_non_int_priority
+FAILED tests/test_tf_close_callback_priority.py::test_call_on_close_rejects_bool_priority
+FAILED tests/test_tf_close_callback_priority.py::test_with_resource_rejects_non_int_priority_before_entering
+FAILED tests/test_tf_close_callback_priority.py::test_callback_return_values_are_ignored
+FAILED tests/test_tf_close_callback_priority.py::test_raising_callback_still_allows_remaining_callbacks_in_priority_order
+FAILED tests/test_tf_close_callback_priority.py::test_priority_applies_to_cli_context_teardown
+10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.01s
+test runner exit code: 1
