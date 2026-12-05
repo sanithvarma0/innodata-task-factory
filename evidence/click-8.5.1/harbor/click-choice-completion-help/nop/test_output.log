@@ -157,5 +157,5 @@ FAILED tests/test_tf_choice_completion_help.py::test_callable_help_exception_pro
 FAILED tests/test_tf_choice_completion_help.py::test_to_info_dict_includes_stringified_mapping_help_for_configured_choices_only
 FAILED tests/test_tf_choice_completion_help.py::test_to_info_dict_mapping_omits_missing_and_none_help_entries
 FAILED tests/test_tf_choice_completion_help.py::test_to_info_dict_choice_help_is_none_for_callable_help
-8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.13s
+8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.39s
 test runner exit code: 1

@@ -67,3 +67,11 @@
 [03:45:10]   harbor click-option-help-groups: nop=0.0 oracle=1.0 -> VALID
 [03:45:10]   harbor click-mutually-exclusive-options: nop=0.0 oracle=1.0 -> VALID
 [03:45:10]   harbor click-group-command-aliases: nop=0.0 oracle=1.0 -> VALID
+[03:53:39]   harbor click-choice-completion-help: nop=0.0 oracle=1.0 -> VALID
+[03:53:39]   harbor click-close-callback-priority: nop=0.0 oracle=1.0 -> VALID
+[03:53:39]   harbor click-context-aware-default-factory: nop=0.0 oracle=1.0 -> VALID
+[03:53:42]   harbor click-custom-error-prefix: nop=0.0 oracle=1.0 -> VALID
+[03:56:10]   harbor click-group-command-aliases: nop=0.0 oracle=1.0 -> VALID
+[03:56:10]   harbor click-option-help-groups: nop=0.0 oracle=1.0 -> VALID
+[03:56:11]   harbor click-mutually-exclusive-options: nop=0.0 oracle=1.0 -> VALID
+[03:56:11]   harbor click-duration-param-type: nop=0.0 oracle=1.0 -> VALID

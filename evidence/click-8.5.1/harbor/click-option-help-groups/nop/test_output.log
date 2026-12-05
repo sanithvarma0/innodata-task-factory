@@ -36,7 +36,7 @@
 =================================== FAILURES ===================================
 __________ test_option_groups_without_grouped_options_preserves_help ___________
 
-runner = <click.testing.CliRunner object at 0x73525565b4d0>
+runner = <click.testing.CliRunner object at 0x72797efa66f0>
 
     def test_option_groups_without_grouped_options_preserves_help(runner):
         import click
@@ -52,7 +52,7 @@ runner = <click.testing.CliRunner object at 0x73525565b4d0>
 tests/test_tf_option_help_groups.py:9: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-f = <function test_option_groups_without_grouped_options_preserves_help.<locals>.grouped at 0x735252f56660>
+f = <function test_option_groups_without_grouped_options_preserves_help.<locals>.grouped at 0x72797c8a2660>
 
     def decorator(f: _AnyCallable) -> CmdType:
         if isinstance(f, Command):
@@ -92,7 +92,7 @@ E       TypeError: Command.__init__() got an unexpected keyword argument 'option
 src/click/decorators.py:248: TypeError
 _______________ test_grouped_and_ungrouped_sections_are_ordered ________________
 
-runner = <click.testing.CliRunner object at 0x735252e9c6e0>
+runner = <click.testing.CliRunner object at 0x72797c7e8650>
 
     def test_grouped_and_ungrouped_sections_are_ordered(runner):
         import click
@@ -109,7 +109,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x735252e9c9b0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c7ea600>
 param_decls = ('--format', 'fmt'), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -151,7 +151,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 _______________ test_configured_groups_precede_remaining_groups ________________
 
-runner = <click.testing.CliRunner object at 0x73525565b8c0>
+runner = <click.testing.CliRunner object at 0x72797c804cb0>
 
     def test_configured_groups_precede_remaining_groups(runner):
         import click
@@ -169,7 +169,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x735252eba1e0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797efa6930>
 param_decls = ('--host',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -211,7 +211,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 _____________ test_options_within_group_preserve_declaration_order _____________
 
-runner = <click.testing.CliRunner object at 0x735252e9c470>
+runner = <click.testing.CliRunner object at 0x72797c7e8380>
 
     def test_options_within_group_preserve_declaration_order(runner):
         import click
@@ -228,7 +228,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x735252e9fcb0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c7e8b90>
 param_decls = ('--password',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -270,7 +270,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ______________________ test_empty_help_group_is_ungrouped ______________________
 
-runner = <click.testing.CliRunner object at 0x735252e9c5c0>
+runner = <click.testing.CliRunner object at 0x72797c7e8590>
 
     def test_empty_help_group_is_ungrouped(runner):
         import click
@@ -286,7 +286,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x735252e9c350>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c7e8290>
 param_decls = ('--debug',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -328,7 +328,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ______________ test_hidden_grouped_option_does_not_create_section ______________
 
-runner = <click.testing.CliRunner object at 0x735252ec7f20>
+runner = <click.testing.CliRunner object at 0x72797c80c8f0>
 
     def test_hidden_grouped_option_does_not_create_section(runner):
         import click
@@ -344,7 +344,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x735252ec4740>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c80c860>
 param_decls = ('--hidden',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -386,7 +386,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ____________________ test_default_help_option_is_ungrouped _____________________
 
-runner = <click.testing.CliRunner object at 0x735252e9c5c0>
+runner = <click.testing.CliRunner object at 0x72797c7e9520>
 
     def test_default_help_option_is_ungrouped(runner):
         import click
@@ -402,7 +402,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x735252e9c290>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c7e82f0>
 param_decls = ('--verbose',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -444,7 +444,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ______________ test_explicit_grouped_help_option_is_not_ungrouped ______________
 
-runner = <click.testing.CliRunner object at 0x73525565b6b0>
+runner = <click.testing.CliRunner object at 0x72797efa7860>
 
     def test_explicit_grouped_help_option_is_not_ungrouped(runner):
         import click
@@ -460,13 +460,13 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x735255659400>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797efa5d90>
 param_decls = ('--help',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = 'Show this message and exit.'
 hidden = False, show_choices = True, show_envvar = False, deprecated = False
-attrs = {'callback': <function help_option.<locals>.show_help at 0x735252f56200>, 'expose_value': False, 'help_group': 'Authentication', 'is_eager': True}
+attrs = {'callback': <function help_option.<locals>.show_help at 0x72797c8a0180>, 'expose_value': False, 'help_group': 'Authentication', 'is_eager': True}
 
     def __init__(
         self,
@@ -502,7 +502,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ______________ test_public_constructors_store_group_configuration ______________
 
-runner = <click.testing.CliRunner object at 0x735252ec4530>
+runner = <click.testing.CliRunner object at 0x72797c80c950>
 
     def test_public_constructors_store_group_configuration(runner):
         from click import Command
@@ -514,7 +514,7 @@ runner = <click.testing.CliRunner object at 0x735252ec4530>
 tests/test_tf_option_help_groups.py:142: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x735252ec6030>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c80cb00>
 param_decls = ['--token'], show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -564,5 +564,5 @@ FAILED tests/test_tf_option_help_groups.py::test_hidden_grouped_option_does_not_
 FAILED tests/test_tf_option_help_groups.py::test_default_help_option_is_ungrouped
 FAILED tests/test_tf_option_help_groups.py::test_explicit_grouped_help_option_is_not_ungrouped
 FAILED tests/test_tf_option_help_groups.py::test_public_constructors_store_group_configuration
-9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.80s
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.90s
 test runner exit code: 1

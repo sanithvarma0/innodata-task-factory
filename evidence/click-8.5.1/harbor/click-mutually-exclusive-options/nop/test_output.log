@@ -36,7 +36,7 @@
 =================================== FAILURES ===================================
 ____________ test_mutually_exclusive_is_symmetric_by_internal_name _____________
 
-runner = <click.testing.CliRunner object at 0x74ef87f5bda0>
+runner = <click.testing.CliRunner object at 0x7c02ef49af60>
 
     def test_mutually_exclusive_is_symmetric_by_internal_name(runner):
         import click
@@ -53,7 +53,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74ef87f5a6f0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c02ef49a210>
 param_decls = ('--foo',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -95,7 +95,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'mutu
 src/click/core.py:3004: TypeError
 ___________ test_mutually_exclusive_entry_can_use_short_declaration ____________
 
-runner = <click.testing.CliRunner object at 0x74ef874cf380>
+runner = <click.testing.CliRunner object at 0x7c02ecbfda00>
 
     def test_mutually_exclusive_entry_can_use_short_declaration(runner):
         import click
@@ -112,7 +112,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74ef874cd310>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c02ecbff9e0>
 param_decls = ('--verbose',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -154,7 +154,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'mutu
 src/click/core.py:3004: TypeError
 ____________ test_defaults_and_default_map_do_not_count_as_provided ____________
 
-runner = <click.testing.CliRunner object at 0x74ef87f5b890>
+runner = <click.testing.CliRunner object at 0x7c02ecd2d640>
 
     def test_defaults_and_default_map_do_not_count_as_provided(runner):
         import click
@@ -170,7 +170,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74ef87f5a450>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c02ecd2c740>
 param_decls = ('--json',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -212,7 +212,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'mutu
 src/click/core.py:3004: TypeError
 __________________ test_environment_values_count_as_provided ___________________
 
-runner = <click.testing.CliRunner object at 0x74ef874cc470>
+runner = <click.testing.CliRunner object at 0x7c02ecbff170>
 
     def test_environment_values_count_as_provided(runner):
         import click
@@ -228,7 +228,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74ef874ce150>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c02ecbfebd0>
 param_decls = ('--json',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -270,7 +270,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'mutu
 src/click/core.py:3004: TypeError
 ____________________ test_prompted_values_count_as_provided ____________________
 
-runner = <click.testing.CliRunner object at 0x74ef874cc230>
+runner = <click.testing.CliRunner object at 0x7c02ecbfed80>
 
     def test_prompted_values_count_as_provided(runner):
         import click
@@ -286,7 +286,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74ef874cc0b0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c02ecbff350>
 param_decls = ('--secret',), show_default = None, prompt = True
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -328,7 +328,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'mutu
 src/click/core.py:3004: TypeError
 ____________ test_explicit_false_from_flag_pair_counts_as_provided _____________
 
-runner = <click.testing.CliRunner object at 0x74ef857f68a0>
+runner = <click.testing.CliRunner object at 0x7c02eccba5a0>
 
     def test_explicit_false_from_flag_pair_counts_as_provided(runner):
         import click
@@ -344,7 +344,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74ef857f4680>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c02eccb8a70>
 param_decls = ('--color/--no-color',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -386,7 +386,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'mutu
 src/click/core.py:3004: TypeError
 _____ test_more_than_two_conflicts_report_first_pair_in_declaration_order ______
 
-runner = <click.testing.CliRunner object at 0x74ef874cd400>
+runner = <click.testing.CliRunner object at 0x7c02ecbff530>
 
     def test_more_than_two_conflicts_report_first_pair_in_declaration_order(runner):
         import click
@@ -403,7 +403,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74ef874cfaa0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c02ecbff980>
 param_decls = ('--two',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -461,7 +461,7 @@ ___________ test_unknown_mutually_exclusive_entry_raises_type_error ____________
 tests/test_tf_mutually_exclusive_options.py:120: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74ef87f58f80>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7c02ecbfeff0>
 param_decls = ['--foo'], show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -525,5 +525,5 @@ FAILED tests/test_tf_mutually_exclusive_options.py::test_prompted_values_count_a
 FAILED tests/test_tf_mutually_exclusive_options.py::test_explicit_false_from_flag_pair_counts_as_provided
 FAILED tests/test_tf_mutually_exclusive_options.py::test_more_than_two_conflicts_report_first_pair_in_declaration_order
 FAILED tests/test_tf_mutually_exclusive_options.py::test_unknown_mutually_exclusive_entry_raises_type_error
-8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.47s
+8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.83s
 test runner exit code: 1

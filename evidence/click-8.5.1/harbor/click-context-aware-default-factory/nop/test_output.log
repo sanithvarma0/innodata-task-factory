@@ -36,7 +36,7 @@
 =================================== FAILURES ===================================
 ______ test_option_default_factory_receives_context_and_processed_params _______
 
-runner = <click.testing.CliRunner object at 0x7eacd275ec30>
+runner = <click.testing.CliRunner object at 0x7b1f66c8ae10>
 
     def test_option_default_factory_receives_context_and_processed_params(runner):
         import click
@@ -60,13 +60,13 @@ runner = <click.testing.CliRunner object at 0x7eacd275ec30>
 tests/test_tf_context_aware_default_factory.py:14: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacd275e840>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f66ed1730>
 param_decls = ['--value'], show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default_factory': <function test_option_default_factory_receives_context_and_processed_params.<locals>.factory at 0x7eacc3f9fce0>}
+attrs = {'default_factory': <function test_option_default_factory_receives_context_and_processed_params.<locals>.factory at 0x7b1f647f3ce0>}
 
     def __init__(
         self,
@@ -117,13 +117,13 @@ ________ test_get_default_call_false_returns_factory_without_calling_it ________
 tests/test_tf_context_aware_default_factory.py:34: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacc3f0c2f0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f647603b0>
 param_decls = ['--name'], show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default_factory': <function test_get_default_call_false_returns_factory_without_calling_it.<locals>.factory at 0x7eacc3f9f9c0>}
+attrs = {'default_factory': <function test_get_default_call_false_returns_factory_without_calling_it.<locals>.factory at 0x7b1f647f39c0>}
 
     def __init__(
         self,
@@ -159,7 +159,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'defa
 src/click/core.py:3004: TypeError
 ___________ test_command_line_value_prevents_factory_and_sets_source ___________
 
-runner = <click.testing.CliRunner object at 0x7eacc3f0cc80>
+runner = <click.testing.CliRunner object at 0x7b1f647637d0>
 
     def test_command_line_value_prevents_factory_and_sets_source(runner):
         import click
@@ -181,13 +181,13 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacc3f0e150>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f64762f30>
 param_decls = ('--name',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default_factory': <function test_command_line_value_prevents_factory_and_sets_source.<locals>.factory at 0x7eacc3f9fb00>}
+attrs = {'default_factory': <function test_command_line_value_prevents_factory_and_sets_source.<locals>.factory at 0x7b1f647f3b00>}
 
     def __init__(
         self,
@@ -223,7 +223,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'defa
 src/click/core.py:3004: TypeError
 ___________ test_environment_value_prevents_factory_and_sets_source ____________
 
-runner = <click.testing.CliRunner object at 0x7eacda09cfb0>
+runner = <click.testing.CliRunner object at 0x7b1f66c8ae40>
 
     def test_environment_value_prevents_factory_and_sets_source(runner):
         import click
@@ -245,13 +245,13 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacd1c76de0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f66c8b470>
 param_decls = ('--name',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default_factory': <function test_environment_value_prevents_factory_and_sets_source.<locals>.factory at 0x7eacc3f9fec0>, 'envvar': 'NAME'}
+attrs = {'default_factory': <function test_environment_value_prevents_factory_and_sets_source.<locals>.factory at 0x7b1f647f3ec0>, 'envvar': 'NAME'}
 
     def __init__(
         self,
@@ -287,7 +287,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'defa
 src/click/core.py:3004: TypeError
 ______________________ test_prompt_value_prevents_factory ______________________
 
-runner = <click.testing.CliRunner object at 0x7eacc3f0f710>
+runner = <click.testing.CliRunner object at 0x7b1f64761fd0>
 
     def test_prompt_value_prevents_factory(runner):
         import click
@@ -309,13 +309,13 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacc3f0d5b0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f647624e0>
 param_decls = ('--name',), show_default = None, prompt = True
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default_factory': <function test_prompt_value_prevents_factory.<locals>.factory at 0x7eacc3f9eac0>}
+attrs = {'default_factory': <function test_prompt_value_prevents_factory.<locals>.factory at 0x7b1f647f1e40>}
 
     def __init__(
         self,
@@ -351,7 +351,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'defa
 src/click/core.py:3004: TypeError
 ______________ test_default_map_prevents_factory_and_sets_source _______________
 
-runner = <click.testing.CliRunner object at 0x7eacc3f17050>
+runner = <click.testing.CliRunner object at 0x7b1f64768050>
 
     def test_default_map_prevents_factory_and_sets_source(runner):
         import click
@@ -373,13 +373,13 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacc3f16210>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f64769ca0>
 param_decls = ('--name',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default_factory': <function test_default_map_prevents_factory_and_sets_source.<locals>.factory at 0x7eacc3f9f380>}
+attrs = {'default_factory': <function test_default_map_prevents_factory_and_sets_source.<locals>.factory at 0x7b1f647f3380>}
 
     def __init__(
         self,
@@ -415,7 +415,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'defa
 src/click/core.py:3004: TypeError
 _______________ test_factory_value_has_default_parameter_source ________________
 
-runner = <click.testing.CliRunner object at 0x7eacc3f149b0>
+runner = <click.testing.CliRunner object at 0x7b1f6476bf80>
 
     def test_factory_value_has_default_parameter_source(runner):
         import click
@@ -431,13 +431,13 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacc3f17380>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f6476aff0>
 param_decls = ('--name',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default_factory': <function test_factory_value_has_default_parameter_source.<locals>.<lambda> at 0x7eacd1814400>}
+attrs = {'default_factory': <function test_factory_value_has_default_parameter_source.<locals>.<lambda> at 0x7b1f65fb8400>}
 
     def __init__(
         self,
@@ -488,13 +488,13 @@ ___________ test_default_and_default_factory_are_mutually_exclusive ____________
 tests/test_tf_context_aware_default_factory.py:155: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacc3f0c3e0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f64761640>
 param_decls = ['--x'], show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default': 'x', 'default_factory': <function test_default_and_default_factory_are_mutually_exclusive.<locals>.factory at 0x7eacc3f9f920>}
+attrs = {'default': 'x', 'default_factory': <function test_default_and_default_factory_are_mutually_exclusive.<locals>.factory at 0x7b1f647f3920>}
 
     def __init__(
         self,
@@ -548,7 +548,7 @@ E       + default and default_factory are mutually exclusive
 tests/test_tf_context_aware_default_factory.py:152: AssertionError
 _________________ test_factory_exception_propagates_unchanged __________________
 
-runner = <click.testing.CliRunner object at 0x7eacc3f147a0>
+runner = <click.testing.CliRunner object at 0x7b1f64768560>
 
     def test_factory_exception_propagates_unchanged(runner):
         import click
@@ -569,13 +569,13 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacc3f157f0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f64769670>
 param_decls = ('--name',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default_factory': <function test_factory_exception_propagates_unchanged.<locals>.factory at 0x7eacc3f9f060>}
+attrs = {'default_factory': <function test_factory_exception_propagates_unchanged.<locals>.factory at 0x7b1f647f3060>}
 
     def __init__(
         self,
@@ -626,13 +626,13 @@ _________________ test_to_info_dict_reports_default_is_factory _________________
 tests/test_tf_context_aware_default_factory.py:188: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7eacc3f15f10>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b1f64769d30>
 param_decls = ['--made'], show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'default_factory': <function test_to_info_dict_reports_default_is_factory.<locals>.<lambda> at 0x7eacd18142c0>}
+attrs = {'default_factory': <function test_to_info_dict_reports_default_is_factory.<locals>.<lambda> at 0x7b1f65fb82c0>}
 
     def __init__(
         self,
@@ -668,7 +668,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'defa
 src/click/core.py:3004: TypeError
 ____________ test_argument_default_factory_makes_argument_optional _____________
 
-runner = <click.testing.CliRunner object at 0x7eacc3f14ce0>
+runner = <click.testing.CliRunner object at 0x7b1f64768b30>
 
     def test_argument_default_factory_makes_argument_optional(runner):
         import click
@@ -684,9 +684,9 @@ src/click/decorators.py:346: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Argument' object has no attribute 'name'") raised in repr()] Argument object at 0x7eacc3f15610>
+self = <[AttributeError("'Argument' object has no attribute 'name'") raised in repr()] Argument object at 0x7b1f64769490>
 param_decls = ('name',), required = True, help = None
-attrs = {'default_factory': <function test_argument_default_factory_makes_argument_optional.<locals>.<lambda> at 0x7eacd1814180>}
+attrs = {'default_factory': <function test_argument_default_factory_makes_argument_optional.<locals>.<lambda> at 0x7b1f65fb8180>}
 
     def __init__(
         self,
@@ -724,5 +724,5 @@ FAILED tests/test_tf_context_aware_default_factory.py::test_default_and_default_
 FAILED tests/test_tf_context_aware_default_factory.py::test_factory_exception_propagates_unchanged
 FAILED tests/test_tf_context_aware_default_factory.py::test_to_info_dict_reports_default_is_factory
 FAILED tests/test_tf_context_aware_default_factory.py::test_argument_default_factory_makes_argument_optional
-11 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.66s
+11 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.80s
 test runner exit code: 1

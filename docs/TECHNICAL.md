@@ -125,3 +125,28 @@ Variation is enforced in the selection step, not left to the prompt:
   design, but the prompts, AST repo map, mutation operators and the pytest JSON grading
   assume Python.
 - **LLM cost** is estimated from token counts with configurable prices (`work/llm_ledger.jsonl`).
+- **Instructions can be over-explicit.** To guarantee that every asserted string is specified,
+  some instructions list every exact error message a test checks. That makes tasks clear but
+  partly reveals the test cases. Next step: a prompt rule plus a reviewer check that
+  separates "required format" from "enumerated test cases".
+
+## 9. Results and failure cases found while building
+
+- One unattended run produced **8 tasks from 10 candidate ideas** in about 25 minutes for about
+  $8 of API usage. All 8 passed every in-pipeline check and the Harbor matrix (nop 0.0,
+  oracle 1.0). 6 of 8 needed one repair round; the most common first-round problems were feature
+  tests that already passed on the unmodified library and search text that did not match.
+- **Mutation kill rate:** 70/85 mutants killed overall (82%). The weakest task is
+  `context-aware-default-factory` (7/12); its surviving mutants are listed in `REPORT.md`.
+- **Blind solve:** `gpt-5.4-mini` fully solved 4/8 tasks. On `duration-param-type` it passed
+  13/13 feature tests but broke one existing test, so the spec's reward rule correctly gave 0.0.
+- **Bugs found in our own pipeline and fixed:**
+  1. A missing `less` pager made 24 upstream tests fail; fixed in the environment image.
+  2. A hidden test module that cannot import yet aborted the whole pytest session, which made
+     nop fail every regression test; fixed with `--continue-on-collection-errors`.
+  3. The upstream novelty check flagged overridden methods such as `convert` as clashes;
+     fixed to flag only names absent at the base commit but present on upstream `main`.
+  4. A fresh clone with **Git for Windows** (system `core.autocrlf=true`) converted
+     `solution.patch` to CRLF, and oracle then scored 0.0. Fixed with `.gitattributes`
+     (`eol=lf`, `*.patch -text`) and a `solve.sh` that strips CRs before `git apply`.
+     Re-checked from a fresh clone.

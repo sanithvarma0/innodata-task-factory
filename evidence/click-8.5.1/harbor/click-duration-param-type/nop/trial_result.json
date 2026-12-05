@@ -1,13 +1,13 @@
 {
-    "id": "f1514d8b-a244-4ffc-823d-b9e2ad2b7f91",
+    "id": "043b38ca-30fc-4415-a4ca-057bce261fa9",
     "task_name": "click-duration-param-type",
-    "trial_name": "click-duration-param-type__owSHYH6",
-    "trial_uri": "file:///<repo>/work/jobs/click-duration-param-type/nop/2026-12-06__03-41-26/click-duration-param-type__owSHYH6",
+    "trial_name": "click-duration-param-type__T6nir9e",
+    "trial_uri": "file:///<repo>/work/jobs/click-duration-param-type/nop/2026-12-06__03-53-58/click-duration-param-type__T6nir9e",
     "task_id": {
         "path": "tasks\\click-8.5.1\\click-duration-param-type"
     },
     "source": null,
-    "task_checksum": "45a8088c9bd9dcaf0edcb747a4247f765d8818470a248db25b4ab308b0bf4feb",
+    "task_checksum": "28f21aadc2696570d0960a578d686c440d0bde7bcb84ce8a345f1a6dabb1495d",
     "config": {
         "task": {
             "path": "tasks\\click-8.5.1\\click-duration-param-type",
@@ -19,8 +19,8 @@
             "download_dir": null,
             "source": null
         },
-        "trial_name": "click-duration-param-type__owSHYH6",
-        "trials_dir": "<repo>\\work\\jobs\\click-duration-param-type\\nop\\2026-12-06__03-41-26",
+        "trial_name": "click-duration-param-type__T6nir9e",
+        "trials_dir": "<repo>\\work\\jobs\\click-duration-param-type\\nop\\2026-12-06__03-53-58",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,
@@ -74,7 +74,7 @@
         "artifacts": [],
         "extra_instruction_paths": [],
         "extra_instructions": [],
-        "job_id": "4f9aa27f-b303-4dd0-b8fc-a048d032da55",
+        "job_id": "0078b82f-06b9-4bd5-a543-afeaedcd498d",
         "source_trial": null
     },
     "agent_info": {
@@ -98,23 +98,23 @@
     },
     "verifier_environment_mode": "shared",
     "exception_info": null,
-    "started_at": "2026-12-05T22:11:31.247595Z",
-    "finished_at": "2026-12-05T22:12:26.114446Z",
+    "started_at": "2026-12-05T22:24:01.119741Z",
+    "finished_at": "2026-12-05T22:24:41.198137Z",
     "environment_setup": {
-        "started_at": "2026-12-05T22:11:33.750220Z",
-        "finished_at": "2026-12-05T22:11:55.210441Z"
+        "started_at": "2026-12-05T22:24:03.101621Z",
+        "finished_at": "2026-12-05T22:24:18.565949Z"
     },
     "agent_setup": {
-        "started_at": "2026-12-05T22:11:55.210441Z",
-        "finished_at": "2026-12-05T22:11:55.210441Z"
+        "started_at": "2026-12-05T22:24:18.565949Z",
+        "finished_at": "2026-12-05T22:24:18.565949Z"
     },
     "agent_execution": {
-        "started_at": "2026-12-05T22:11:55.210441Z",
-        "finished_at": "2026-12-05T22:11:55.227955Z"
+        "started_at": "2026-12-05T22:24:18.565949Z",
+        "finished_at": "2026-12-05T22:24:18.570949Z"
     },
     "verifier": {
-        "started_at": "2026-12-05T22:12:02.314551Z",
-        "finished_at": "2026-12-05T22:12:22.838017Z"
+        "started_at": "2026-12-05T22:24:23.722388Z",
+        "finished_at": "2026-12-05T22:24:38.386749Z"
     },
     "step_results": null
 }

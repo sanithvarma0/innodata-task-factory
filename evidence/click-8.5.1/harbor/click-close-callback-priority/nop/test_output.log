@@ -247,7 +247,7 @@ E       TypeError: Context.call_on_close() got an unexpected keyword argument 'p
 tests/test_tf_close_callback_priority.py:151: TypeError
 ________________ test_priority_applies_to_cli_context_teardown _________________
 
-runner = <click.testing.CliRunner object at 0x7b27f57a4950>
+runner = <click.testing.CliRunner object at 0x7c9b091541d0>
 
     def test_priority_applies_to_cli_context_teardown(runner):
         import click
@@ -278,5 +278,5 @@ FAILED tests/test_tf_close_callback_priority.py::test_with_resource_rejects_non_
 FAILED tests/test_tf_close_callback_priority.py::test_callback_return_values_are_ignored
 FAILED tests/test_tf_close_callback_priority.py::test_raising_callback_still_allows_remaining_callbacks_in_priority_order
 FAILED tests/test_tf_close_callback_priority.py::test_priority_applies_to_cli_context_teardown
-10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.01s
+10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.44s
 test runner exit code: 1

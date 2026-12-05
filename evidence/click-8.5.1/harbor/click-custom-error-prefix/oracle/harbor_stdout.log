@@ -1,4 +1,4 @@
-  1/1 Mean: 1.000 ---------------------------------------- 0:01:03 0:00:00
+  1/1 Mean: 1.000 ---------------------------------------- 0:00:44 0:00:00
 adhoc � oracle
 +-----------------------------+
 | Trials | Exceptions |  Mean |
@@ -13,15 +13,15 @@ adhoc � oracle
 +----------------+
 
 Job Info
-Total runtime: 1m 3s
+Total runtime: 44s
 Results written to 
 <repo>\work\jobs\click-custom-error
--prefix\oracle\2026-12-06__03-39-22\result.json
+-prefix\oracle\2026-12-06__03-52-37\result.json
 Inspect results by running `harbor view 
 <repo>\work\jobs\click-custom-error
 -prefix\oracle`
 Share results by running `harbor upload 
 <repo>\work\jobs\click-custom-error
--prefix\oracle\2026-12-06__03-39-22`
+-prefix\oracle\2026-12-06__03-52-37`
 
 

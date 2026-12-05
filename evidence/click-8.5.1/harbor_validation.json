@@ -18,7 +18,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 103.7,
+      "seconds": 63.7,
       "grading": {
         "reward": 0.0,
         "report_found": true,
@@ -36,7 +36,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 107.3,
+      "seconds": 71.4,
       "grading": {
         "reward": 1.0,
         "report_found": true,
@@ -67,7 +67,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 103.9,
+      "seconds": 63.7,
       "grading": {
         "reward": 0.0,
         "report_found": true,
@@ -85,7 +85,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 107.4,
+      "seconds": 71.8,
       "grading": {
         "reward": 1.0,
         "report_found": true,
@@ -116,7 +116,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 104.6,
+      "seconds": 63.7,
       "grading": {
         "reward": 0.0,
         "report_found": true,
@@ -134,7 +134,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 108.0,
+      "seconds": 72.1,
       "grading": {
         "reward": 1.0,
         "report_found": true,
@@ -165,7 +165,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 103.7,
+      "seconds": 63.8,
       "grading": {
         "reward": 0.0,
         "report_found": true,
@@ -183,7 +183,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 110.6,
+      "seconds": 74.3,
       "grading": {
         "reward": 1.0,
         "report_found": true,
@@ -214,7 +214,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 110.2,
+      "seconds": 66.5,
       "grading": {
         "reward": 0.0,
         "report_found": true,
@@ -232,7 +232,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 124.8,
+      "seconds": 74.6,
       "grading": {
         "reward": 1.0,
         "report_found": true,
@@ -263,7 +263,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 110.4,
+      "seconds": 65.2,
       "grading": {
         "reward": 0.0,
         "report_found": true,
@@ -281,7 +281,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 124.7,
+      "seconds": 74.8,
       "grading": {
         "reward": 1.0,
         "report_found": true,
@@ -312,7 +312,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 108.9,
+      "seconds": 67.5,
       "grading": {
         "reward": 0.0,
         "report_found": true,
@@ -330,7 +330,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 125.2,
+      "seconds": 72.3,
       "grading": {
         "reward": 1.0,
         "report_found": true,
@@ -361,7 +361,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 107.8,
+      "seconds": 67.6,
       "grading": {
         "reward": 0.0,
         "report_found": true,
@@ -379,7 +379,7 @@
       "pass": true,
       "exception": null,
       "exit_code": 0,
-      "seconds": 124.8,
+      "seconds": 71.1,
       "grading": {
         "reward": 1.0,
         "report_found": true,

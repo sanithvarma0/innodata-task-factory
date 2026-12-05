@@ -1,0 +1,7 @@
+# Task packages run inside Linux containers: keep LF everywhere, on every OS.
+* text=auto eol=lf
+*.patch -text
+*.docx binary
+*.pptx binary
+*.png binary
+*.pdf binary

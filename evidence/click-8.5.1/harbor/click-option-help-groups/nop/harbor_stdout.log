@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ---------------------------------------- 0:00:55 0:00:00
+  1/1 Mean: 0.000 ---------------------------------------- 0:00:40 0:00:00
 adhoc � nop
 +-----------------------------+
 | Trials | Exceptions |  Mean |
@@ -13,15 +13,15 @@ adhoc � nop
 +----------------+
 
 Job Info
-Total runtime: 55s
+Total runtime: 40s
 Results written to 
 <repo>\work\jobs\click-option-help-
-groups\nop\2026-12-06__03-41-29\result.json
+groups\nop\2026-12-06__03-53-59\result.json
 Inspect results by running `harbor view 
 <repo>\work\jobs\click-option-help-
 groups\nop`
 Share results by running `harbor upload 
 <repo>\work\jobs\click-option-help-
-groups\nop\2026-12-06__03-41-29`
+groups\nop\2026-12-06__03-53-59`
 
 

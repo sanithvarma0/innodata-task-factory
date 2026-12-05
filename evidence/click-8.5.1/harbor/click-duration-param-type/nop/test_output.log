@@ -244,5 +244,5 @@ FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strin
 FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1s junk]
 FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1 h]
 FAILED tests/test_tf_duration_param_type.py::test_duration_allows_negative_when_configured
-13 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.61s
+13 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.64s
 test runner exit code: 1
