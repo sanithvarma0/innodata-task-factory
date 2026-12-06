@@ -2,6 +2,10 @@
 
 Innodata AI Hackathon, **Track 1: Coding Task Factory**.
 
+**Demo video (3.5 min):** [watch on Google Drive](https://drive.google.com/file/d/1CYW7sm5ugBsr_-_7Z9-Hj7Tz-v64d4gG/view?usp=sharing).
+It shows a live screen recording of the pipeline generating and validating a new task, the
+official Harbor nop/oracle checks, and a cheating agent being blocked (waits are sped up).
+
 `taskfactory` reads a local clone of [pallets/click](https://github.com/pallets/click) at a
 pinned release commit and produces **realistic feature-development tasks** as
 [Harbor](https://pypi.org/project/harbor/) 0.25 task packages. Every task is checked by the
