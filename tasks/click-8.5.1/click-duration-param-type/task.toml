@@ -31,9 +31,16 @@ upstream_name_clashes = []
 new_public_names = [
     "Duration",
 ]
+verifier_hardening = [
+    "separate verifier container; only library source carried over",
+    "tests/ restored from base commit",
+    "integrity canary test",
+    "source-diff tamper scan",
+]
 
 [verifier]
 timeout_sec = 900.0
+environment_mode = "separate"
 
 [agent]
 timeout_sec = 1800.0
@@ -42,3 +49,9 @@ timeout_sec = 1800.0
 build_timeout_sec = 900.0
 cpus = 2
 memory_mb = 4096
+
+[[artifacts]]
+source = "/app/src/click"
+exclude = [
+    "__pycache__",
+]

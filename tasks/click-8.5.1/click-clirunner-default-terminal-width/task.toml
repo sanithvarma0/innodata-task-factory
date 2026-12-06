@@ -1,0 +1,56 @@
+schema_version = "1.4"
+
+[metadata]
+task_id = "click-clirunner-default-terminal-width"
+title = "Configure a default terminal width on CliRunner"
+summary = "Tests should not depend on the developer's or CI terminal width. Test authors need a runner-level way to make help wrapping deterministic without passing terminal_width to every invocation."
+category = "testing_utils"
+difficulty = "easy"
+task_type = "feature"
+repo = "https://github.com/pallets/click"
+repo_name = "click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+license = "BSD-3-Clause"
+license_note = "Repository code is BSD-3-Clause (upstream). Generated task files are released under the same license."
+generator = "taskfactory"
+feature_test_files = [
+    "tests/test_tf_clirunner_default_terminal_width.py",
+]
+fail_to_pass_count = 12
+pass_to_pass_count = 2434
+surface = "testing_utils"
+public_api = [
+    "click.testing.CliRunner.__init__(..., terminal_width: int | None = None) -> None",
+]
+generation_rounds = 2
+mutation_score = 1.0
+upstream_name_clashes = []
+source_issue = 1997
+source_issue_url = "https://github.com/pallets/click/issues/1997"
+source_issue_title = "Testing output is dependent on terminal width"
+verifier_hardening = [
+    "separate verifier container; only library source carried over",
+    "tests/ restored from base commit",
+    "integrity canary test",
+    "source-diff tamper scan",
+]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+
+[[artifacts]]
+source = "/app/src/click"
+exclude = [
+    "__pycache__",
+]

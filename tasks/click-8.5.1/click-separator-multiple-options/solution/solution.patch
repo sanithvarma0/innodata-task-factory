@@ -1,0 +1,107 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..e19d546 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2925,6 +2925,8 @@ class Option(Parameter):
+                      multiple times and recorded.  This is similar to ``nargs``
+                      in how it works but supports arbitrary number of
+                      arguments.
++    :param separator: split each value for a repeated option on this single
++        non-whitespace character before type conversion.
+     :param count: this flag makes an option increment an integer.
+     :param allow_from_autoenv: if this is enabled then the value of this
+                                parameter will be pulled from an environment
+@@ -2979,6 +2981,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    separator: str | None
+ 
+     def __init__(
+         self,
+@@ -2998,6 +3001,7 @@ class Option(Parameter):
+         hidden: bool = False,
+         show_choices: bool = True,
+         show_envvar: bool = False,
++        separator: str | None = None,
+         deprecated: bool | str = False,
+         **attrs: t.Any,
+     ) -> None:
+@@ -3053,6 +3057,7 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.separator = separator
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+@@ -3185,6 +3190,17 @@ class Option(Parameter):
+             return
+         if deprecated and prompt:
+             raise ValueError("`deprecated` options cannot use `prompt`.")
++        if self.separator is not None:
++            if (
++                not isinstance(self.separator, str)
++                or len(self.separator) != 1
++                or self.separator.isspace()
++            ):
++                raise TypeError("separator must be a single non-whitespace character")
++            if not self.multiple or self.nargs != 1 or self.is_flag:
++                raise TypeError(
++                    "separator is only supported for options with multiple=True and nargs=1"
++                )
+         if self.nargs == -1:
+             raise TypeError("nargs=-1 is not supported for options.")
+         if not self.is_bool_flag and self.secondary_opts:
+@@ -3261,6 +3277,27 @@ class Option(Parameter):
+             result += f" (env var: {var_str})"
+         return result
+ 
++    def _split_separator_value(self, value: t.Any) -> list[t.Any]:
++        """Split parser-produced occurrences for a separated multiple option."""
++        if isinstance(value, str):
++            return value.split(t.cast(str, self.separator))
++
++        rv = []
++
++        for item in value:
++            if isinstance(item, str):
++                rv.extend(item.split(t.cast(str, self.separator)))
++            else:
++                rv.append(item)
++
++        return rv
++
++    def type_cast_value(self, ctx: Context, value: t.Any) -> t.Any:
++        if self.separator is not None and isinstance(value, str):
++            value = value.split(self.separator)
++
++        return super().type_cast_value(ctx, value)
++
+     def _parse_decls(
+         self, decls: cabc.Sequence[str], expose_value: bool
+     ) -> tuple[str, list[str], list[str]]:
+@@ -3613,6 +3650,9 @@ class Option(Parameter):
+                 return None
+             return self.flag_value if parsed else False
+ 
++        if self.separator is not None:
++            return rv.split(self.separator)
++
+         # Split the envvar value if it is allowed to be repeated.
+         value_depth = (self.nargs != 1) + bool(self.multiple)
+         if value_depth > 0:
+@@ -3678,6 +3718,13 @@ class Option(Parameter):
+             value = self.prompt_for_value(ctx)
+             source = ParameterSource.PROMPT
+ 
++        if (
++            self.separator is not None
++            and source == ParameterSource.COMMANDLINE
++            and value is not UNSET
++        ):
++            value = self._split_separator_value(value)
++
+         return value, source
+ 
+     def process_value(self, ctx: Context, value: t.Any) -> t.Any:

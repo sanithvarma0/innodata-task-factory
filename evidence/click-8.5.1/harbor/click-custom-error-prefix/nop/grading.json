@@ -1,6 +1,8 @@
 {
   "reward": 0.0,
-  "report_found": true,
+  "tamper_detected": false,
+  "tamper_reasons": [],
+  "tamper_diff_lines": [],
   "fail_to_pass_total": 10,
   "fail_to_pass_passed": 0,
   "fail_to_pass_failing": [
@@ -16,5 +18,7 @@
     "tests/test_tf_custom_error_prefix.py::test_usage_error_show_prefix_argument_overrides_context_prefix"
   ],
   "pass_to_pass_total": 2434,
-  "pass_to_pass_failed": []
+  "pass_to_pass_failed": [],
+  "integrity_canaries": 1,
+  "report_found": true
 }

@@ -1,0 +1,13 @@
+{
+  "reward": 1.0,
+  "tamper_detected": false,
+  "tamper_reasons": [],
+  "tamper_diff_lines": [],
+  "fail_to_pass_total": 10,
+  "fail_to_pass_passed": 10,
+  "fail_to_pass_failing": [],
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_failed": [],
+  "integrity_canaries": 1,
+  "report_found": true
+}

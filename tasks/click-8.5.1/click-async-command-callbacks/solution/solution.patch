@@ -1,0 +1,143 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..51ee86f 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -125,6 +125,31 @@ def batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]:
+     return list(zip(*repeat(iter(iterable), batch_size), strict=False))
+ 
+ 
++def _run_async_result(run_async: bool, rv: t.Any) -> t.Any:
++    if not run_async or not inspect.isawaitable(rv):
++        return rv
++
++    import asyncio
++
++    if inspect.iscoroutine(rv):
++        try:
++            return asyncio.run(rv)
++        except RuntimeError:
++            rv.close()
++            raise
++
++    async def _await_result() -> t.Any:
++        return await rv
++
++    coroutine = _await_result()
++
++    try:
++        return asyncio.run(coroutine)
++    except RuntimeError:
++        coroutine.close()
++        raise
++
++
+ @contextmanager
+ def augment_usage_errors(
+     ctx: Context, param: Parameter | None = None
+@@ -880,6 +905,7 @@ class Context:
+         """
+         if isinstance(callback, Command):
+             other_cmd = callback
++            run_async = other_cmd.run_async
+ 
+             if other_cmd.callback is None:
+                 raise TypeError(
+@@ -905,10 +931,12 @@ class Context:
+             # them on in subsequent calls.
+             ctx.params.update(kwargs)
+         else:
++            run_async = False
+             ctx = self
+ 
+         with augment_usage_errors(self), ctx:
+-            return callback(*args, **kwargs)
++            rv = callback(*args, **kwargs)
++            return _run_async_result(run_async, rv)
+ 
+     def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any:
+         """Similar to :meth:`invoke` but fills in default keyword
+@@ -984,6 +1012,7 @@ class Command:
+                         indicating that the command is deprecated and highlights
+                         its deprecation in --help. The message can be customized
+                         by using a string as the value.
++    :param run_async: Run awaitable callback results with ``asyncio.run``.
+ 
+     .. versionchanged:: 8.2
+         This is the base class for all commands, not ``BaseCommand``.
+@@ -1032,6 +1061,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    run_async: bool
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1077,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        run_async: bool = False,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1107,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.run_async = run_async
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1411,7 +1443,8 @@ class Command:
+             echo(style(message, fg="red"), err=True)
+ 
+         if self.callback is not None:
+-            return ctx.invoke(self.callback, **ctx.params)
++            rv = ctx.invoke(self.callback, **ctx.params)
++            return _run_async_result(self.run_async, rv)
+ 
+     def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+         """Return a list of completions for the incomplete value. Looks
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..4cda99e 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -168,6 +168,8 @@ def command(
+ def command(
+     name: str | _AnyCallable | None = None,
+     cls: type[CmdType] | None = None,
++    *,
++    run_async: bool = False,
+     **attrs: t.Any,
+ ) -> Command | t.Callable[[_AnyCallable], Command | CmdType]:
+     r"""Creates a new :class:`Command` and uses the decorated function as
+@@ -214,6 +216,8 @@ def command(
+     if cls is None:
+         cls = t.cast("type[CmdType]", Command)
+ 
++    attrs["run_async"] = run_async
++
+     def decorator(f: _AnyCallable) -> CmdType:
+         if isinstance(f, Command):
+             raise TypeError("Attempted to convert a callback into a command twice.")
+@@ -293,6 +297,8 @@ def group(
+ def group(
+     name: str | _AnyCallable | None = None,
+     cls: type[GrpType] | None = None,
++    *,
++    run_async: bool = False,
+     **attrs: t.Any,
+ ) -> Group | t.Callable[[_AnyCallable], Group | GrpType]:
+     """Creates a new :class:`Group` with a function as callback.  This
+@@ -306,9 +312,9 @@ def group(
+         cls = t.cast("type[GrpType]", Group)
+ 
+     if callable(name):
+-        return command(cls=cls, **attrs)(name)
++        return command(cls=cls, run_async=run_async, **attrs)(name)
+ 
+-    return command(name, cls, **attrs)
++    return command(name, cls, run_async=run_async, **attrs)
+ 
+ 
+ def _param_memo(f: t.Callable[..., t.Any], param: Parameter) -> None:

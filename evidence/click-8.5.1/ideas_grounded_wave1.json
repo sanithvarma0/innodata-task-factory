@@ -1,0 +1,479 @@
+[
+  {
+    "source_issue": {
+      "number": 1428,
+      "title": "allow checking for path non-existance",
+      "url": "https://github.com/pallets/click/issues/1428",
+      "state": "open"
+    },
+    "slug": "path-must-not-exist",
+    "title": "Allow Path parameters to require non-existence",
+    "surface": "param_type",
+    "user_story": "CLI authors creating files or directories need to reject an output path that already exists, without writing custom callbacks. This makes the common \"create but do not overwrite\" case declarative.",
+    "public_api": [
+      "click.Path.__init__(..., exists_okay: bool = True, ...) -> None"
+    ],
+    "behaviour_rules": [
+      "When exists_okay=True, click.Path behaves exactly as it does today.",
+      "When exists_okay=False and the supplied path exists, conversion fails with click.BadParameter and the message \"'<path>' already exists.\" using click.format_filename for the displayed path.",
+      "When exists_okay=False and the supplied path does not exist, conversion succeeds and returns the same path representation controlled by path_type and resolve_path.",
+      "Passing exists=True and exists_okay=False to click.Path raises TypeError with message \"exists=True cannot be combined with exists_okay=False\".",
+      "file_okay, dir_okay, readable, writable, and executable checks are only applied when the path exists; they are skipped for a non-existing path accepted by exists_okay=False.",
+      "If allow_dash=True and the value is \"-\", the existence check is skipped and \"-\" is accepted as it is today.",
+      "Path.to_info_dict() includes an \"exists_okay\" key with the configured boolean value."
+    ],
+    "files_to_modify": [
+      "src/click/types.py"
+    ],
+    "reference_tests": [
+      "tests/test_types/test_Path.py",
+      "tests/test_info_dict.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "click.Path can currently require that a path exists, or ignore existence, but it has no built-in way to require that the path does not exist."
+  },
+  {
+    "source_issue": {
+      "number": 2679,
+      "title": "Allow Hiding of Range Values for IntRange Option in --help",
+      "url": "https://github.com/pallets/click/issues/2679",
+      "state": "open"
+    },
+    "slug": "range-hide-bounds-metavar",
+    "title": "Opt out of range bounds in IntRange and FloatRange help",
+    "surface": "param_type",
+    "user_story": "CLI authors sometimes use a range as an internal guardrail but do not want the accepted bounds shown in help text. They need validation to stay the same while the metavar remains simple.",
+    "public_api": [
+      "click.IntRange.__init__(min: int | None = None, max: int | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, *, show_bounds: bool = True) -> None",
+      "click.FloatRange.__init__(min: float | None = None, max: float | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, *, show_bounds: bool = True) -> None"
+    ],
+    "behaviour_rules": [
+      "When show_bounds=True, IntRange and FloatRange help metavars are unchanged from current Click behavior.",
+      "When show_bounds=False, IntRange.get_metavar returns \"INTEGER\" regardless of min, max, open bounds, or clamp.",
+      "When show_bounds=False, FloatRange.get_metavar returns \"FLOAT\" regardless of min, max, open bounds, or clamp.",
+      "show_bounds affects only help and usage formatting; conversion, clamping, and error messages for invalid values are unchanged.",
+      "show_bounds=False works for options and arguments, including required and optional parameters.",
+      "IntRange.to_info_dict() and FloatRange.to_info_dict() include \"show_bounds\" with the configured boolean value.",
+      "The new keyword is keyword-only; existing positional constructor calls keep their meaning."
+    ],
+    "files_to_modify": [
+      "src/click/types.py"
+    ],
+    "reference_tests": [
+      "tests/test_types/test_IntRange.py",
+      "tests/test_types/test_FloatRange.py"
+    ],
+    "difficulty": "easy",
+    "why_new": "Range types always expose their bounds in generated metavars today; there is no public opt-out while keeping range validation."
+  },
+  {
+    "source_issue": {
+      "number": 2664,
+      "title": "Filter file/path completions by file suffix",
+      "url": "https://github.com/pallets/click/issues/2664",
+      "state": "closed-not-planned"
+    },
+    "slug": "path-completion-suffixes",
+    "title": "Advertise file suffix filters for Path and File shell completion",
+    "surface": "shell_completion",
+    "user_story": "Commands that accept only certain file formats want shell completion to show matching files where supported by the shell. Authors should not need to replace the whole parameter type only to attach suffix metadata.",
+    "public_api": [
+      "click.Path.__init__(..., suffixes: str | cabc.Sequence[str] | None = None, ...) -> None",
+      "click.File.__init__(mode: str = \"r\", encoding: str | None = None, errors: str | None = \"strict\", lazy: bool | None = None, atomic: bool = False, *, suffixes: str | cabc.Sequence[str] | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "suffixes=None preserves existing Path and File completion behavior.",
+      "A string suffix is normalized to a one-item tuple; a sequence is normalized to a tuple preserving order.",
+      "Each suffix must be a non-empty string starting with \".\"; otherwise the constructor raises TypeError with message \"suffixes must contain strings starting with '.'\".",
+      "Path.shell_complete and File.shell_complete return one CompletionItem with type \"file\" and a \"suffixes\" extra value equal to the normalized tuple when suffixes is configured.",
+      "Suffixes are completion metadata only; Path.convert and File.convert do not reject paths with other suffixes.",
+      "Path.to_info_dict() and File.to_info_dict() include \"suffixes\" as None or a tuple of strings.",
+      "Existing shell formatters that do not understand suffix metadata still receive a normal file completion marker and remain backward compatible."
+    ],
+    "files_to_modify": [
+      "src/click/types.py",
+      "src/click/shell_completion.py"
+    ],
+    "reference_tests": [
+      "tests/test_shell_completion.py",
+      "tests/test_types/test_Path.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Path and File can request generic file completion, but cannot communicate supported filename suffixes."
+  },
+  {
+    "source_issue": {
+      "number": 2614,
+      "title": "Click evaluates default callbacks during tab-completion",
+      "url": "https://github.com/pallets/click/issues/2614",
+      "state": "open"
+    },
+    "slug": "completion-skip-callable-defaults",
+    "title": "Avoid evaluating callable defaults during shell completion",
+    "surface": "shell_completion",
+    "user_story": "Applications with expensive default factories need tab completion to stay fast and side-effect free. They need an opt-in way to parse for completion without calling defaults that will only matter during real invocation.",
+    "public_api": [
+      "click.Context.__init__(..., resolve_defaults_for_completion: bool = True, ...) -> None"
+    ],
+    "behaviour_rules": [
+      "The default resolve_defaults_for_completion=True preserves existing behavior exactly.",
+      "When resolve_defaults_for_completion=False and ctx.resilient_parsing is True, callable parameter defaults are not called while parsing for shell completion.",
+      "A skipped callable default is treated as missing for completion parsing and does not set ParameterSource.DEFAULT.",
+      "Non-callable defaults are still used during shell completion because they have no call side effects.",
+      "During normal command invocation, callable defaults are still evaluated even when resolve_defaults_for_completion=False.",
+      "The setting applies to options and arguments, including defaults supplied by default_map when the resolved default value is callable.",
+      "The setting can be passed through context_settings on a command and is inherited by child contexts unless overridden."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/shell_completion.py"
+    ],
+    "reference_tests": [
+      "tests/test_shell_completion.py",
+      "tests/test_defaults.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click's completion path currently uses normal default resolution, so callable defaults may run during tab completion."
+  },
+  {
+    "source_issue": {
+      "number": 3652,
+      "title": "Automatically append ellipsis (`...`) to metavars when `multiple=True` in options",
+      "url": "https://github.com/pallets/click/issues/3652",
+      "state": "open"
+    },
+    "slug": "multiple-metavar-suffix",
+    "title": "Show a configurable ellipsis for repeatable options",
+    "surface": "help_formatting",
+    "user_story": "Users reading help output should be able to tell when an option can be repeated. CLI authors need this indication without manually changing every metavar string.",
+    "public_api": [
+      "click.Option.__init__(..., multiple_metavar_suffix: str | None = None, ...) -> None"
+    ],
+    "behaviour_rules": [
+      "multiple_metavar_suffix=None preserves current usage and help formatting.",
+      "When an option has multiple=True and multiple_metavar_suffix is a string, that suffix is appended to the value metavar in Option.get_help_spec output.",
+      "The suffix is also appended to the option's usage piece produced by Option.get_usage_pieces.",
+      "If multiple=False, multiple_metavar_suffix is ignored and output is unchanged.",
+      "An empty string is allowed and produces no visible suffix.",
+      "The suffix is appended after the complete metavar for tuple/nargs options, for example \"--pair <TEXT INTEGER>...\".",
+      "Flags, count options, and options without a value metavar are not modified by the suffix."
+    ],
+    "files_to_modify": [
+      "src/click/core.py"
+    ],
+    "reference_tests": [
+      "tests/test_options.py",
+      "tests/test_basic.py"
+    ],
+    "difficulty": "easy",
+    "why_new": "Repeatable options currently render with the same metavar as single-use options unless the application manually customizes the metavar."
+  },
+  {
+    "source_issue": {
+      "number": 3010,
+      "title": "Impossible to get single newlines in help text",
+      "url": "https://github.com/pallets/click/issues/3010",
+      "state": "open"
+    },
+    "slug": "preserve-help-single-newlines",
+    "title": "Preserve single newlines while still wrapping help text",
+    "surface": "help_formatting",
+    "user_story": "Authors often want structured help text with short bullet-like lines, but Click currently forces a choice between collapsed whitespace and fully unwrapped literal blocks. They need single line breaks to survive while long lines still wrap.",
+    "public_api": [
+      "click.Context.__init__(..., preserve_help_newlines: bool = False, ...) -> None"
+    ],
+    "behaviour_rules": [
+      "The default preserve_help_newlines=False preserves existing help text wrapping.",
+      "When preserve_help_newlines=True, a single newline in command help, option help, argument help, or epilog starts a new output line instead of being collapsed to a space.",
+      "Each newline-separated logical line is still word-wrapped to the formatter width.",
+      "Blank lines continue to separate paragraphs and produce a blank line in output.",
+      "Existing Click help escapes such as \\b and \\f keep their current meaning; preserve_help_newlines only changes handling of ordinary single newlines.",
+      "Indentation applied by the help formatter is still applied to every wrapped line.",
+      "The setting can be supplied through context_settings and is inherited by subcommands unless overridden."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/formatting.py"
+    ],
+    "reference_tests": [
+      "tests/test_formatting.py",
+      "tests/test_basic.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click can either collapse whitespace or preserve paragraphs/literal blocks, but it has no mode that preserves single newlines while retaining wrapping."
+  },
+  {
+    "source_issue": {
+      "number": 1997,
+      "title": "Testing output is dependent on terminal width",
+      "url": "https://github.com/pallets/click/issues/1997",
+      "state": "open"
+    },
+    "slug": "clirunner-default-terminal-width",
+    "title": "Configure a default terminal width on CliRunner",
+    "surface": "testing_utils",
+    "user_story": "Tests should not depend on the developer's or CI terminal width. Test authors need a runner-level way to make help wrapping deterministic without passing terminal_width to every invocation.",
+    "public_api": [
+      "click.testing.CliRunner.__init__(..., terminal_width: int | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "terminal_width=None preserves existing CliRunner behavior.",
+      "When CliRunner is constructed with terminal_width=N and invoke is called without a terminal_width extra, N is passed to the command context.",
+      "An explicit terminal_width passed to invoke overrides the runner default.",
+      "terminal_width must be None or an integer greater than or equal to 0; otherwise CliRunner.__init__ raises ValueError with message \"terminal_width must be None or a non-negative integer\".",
+      "A terminal_width of 0 means no practical wrapping in tests and is implemented by passing a very large width of 1000000 to the context.",
+      "The configured width affects help text, usage, and error output generated through the normal Click formatter.",
+      "The value is stored on the runner as runner.terminal_width for introspection."
+    ],
+    "files_to_modify": [
+      "src/click/testing.py"
+    ],
+    "reference_tests": [
+      "tests/test_testing.py",
+      "tests/test_basic.py"
+    ],
+    "difficulty": "easy",
+    "why_new": "CliRunner.invoke can receive context extras, but CliRunner has no built-in default width and no special no-wrap width for stable test output."
+  },
+  {
+    "source_issue": {
+      "number": 3123,
+      "title": "Add `CliRunner.set_filesystem()` to use a specific working directory",
+      "url": "https://github.com/pallets/click/issues/3123",
+      "state": "closed-not-planned"
+    },
+    "slug": "clirunner-set-filesystem",
+    "title": "Temporarily run tests from an existing directory",
+    "surface": "testing_utils",
+    "user_story": "Some CLIs must be tested inside a pre-existing project directory rather than an empty temporary directory. Test authors need a context manager that only changes the working directory and does not create or delete files.",
+    "public_api": [
+      "click.testing.CliRunner.set_filesystem(self, path: str | os.PathLike[str]) -> cabc.Generator[str]"
+    ],
+    "behaviour_rules": [
+      "set_filesystem is a context manager that changes os.getcwd() to the given existing directory for the duration of the with block.",
+      "The yielded value is the absolute string path of the directory entered.",
+      "If path does not exist, FileNotFoundError is raised before changing the working directory.",
+      "If path exists but is not a directory, NotADirectoryError is raised before changing the working directory.",
+      "The original working directory is restored when the context exits, including when an exception is raised inside the block.",
+      "The target directory and its contents are never deleted or modified by set_filesystem itself.",
+      "Nested set_filesystem calls restore directories in stack order."
+    ],
+    "files_to_modify": [
+      "src/click/testing.py"
+    ],
+    "reference_tests": [
+      "tests/test_testing.py"
+    ],
+    "difficulty": "easy",
+    "why_new": "CliRunner only provides isolated_filesystem, which creates a new empty directory; it does not provide a public helper for entering an existing fixture directory."
+  },
+  {
+    "source_issue": {
+      "number": 2740,
+      "title": "Display exception notes when raising `ClickException`",
+      "url": "https://github.com/pallets/click/issues/2740",
+      "state": "open"
+    },
+    "slug": "click-exception-notes",
+    "title": "Opt in to displaying Python exception notes for ClickException",
+    "surface": "error_reporting",
+    "user_story": "Libraries can add contextual notes to exceptions on Python 3.11 and newer. Click applications need a controlled way to show those notes in user-facing error output.",
+    "public_api": [
+      "click.ClickException.__init__(message: str, *, show_notes: bool = False) -> None",
+      "click.ClickException.show(self, file: t.IO[t.Any] | None = None, *, show_notes: bool | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "By default, ClickException output is unchanged and exception notes are not displayed.",
+      "When a ClickException is constructed with show_notes=True, show() prints notes added with BaseException.add_note after the main error line.",
+      "Passing show_notes to show overrides the instance setting for that call only.",
+      "Each note is written on its own line prefixed with \"Note: \".",
+      "Multi-line notes are split into lines; the first line is prefixed \"Note: \" and continuation lines are prefixed with six spaces.",
+      "If the exception has no __notes__ attribute or the notes list is empty, output is unchanged even when show_notes=True.",
+      "UsageError and its subclasses inherit the same note display behavior for notes added to the exception instance."
+    ],
+    "files_to_modify": [
+      "src/click/exceptions.py"
+    ],
+    "reference_tests": [
+      "tests/test_exceptions/test_FileError.py",
+      "tests/test_basic.py"
+    ],
+    "difficulty": "easy",
+    "why_new": "ClickException.show currently formats only the main message and ignores Python's standard exception notes."
+  },
+  {
+    "source_issue": {
+      "number": 944,
+      "title": "[Feature] Color support for Exceptions",
+      "url": "https://github.com/pallets/click/issues/944",
+      "state": "open"
+    },
+    "slug": "styled-exception-output",
+    "title": "Allow styling Click exception output",
+    "surface": "error_reporting",
+    "user_story": "Applications that use colored terminal output want errors produced by Click to match their visual style. They need styling to be opt-in so existing plain error output remains stable.",
+    "public_api": [
+      "click.ClickException.show(self, file: t.IO[t.Any] | None = None, *, color: bool | None = None, style: cabc.Mapping[str, t.Any] | None = None) -> None",
+      "click.Context.__init__(..., error_style: cabc.Mapping[str, t.Any] | None = None, ...) -> None"
+    ],
+    "behaviour_rules": [
+      "With style=None, exception output is byte-for-byte compatible with current behavior.",
+      "When style is provided and color=True, the \"Error:\" prefix and formatted message are passed through click.style using the provided style mapping.",
+      "When color=False, ANSI codes are not emitted even if style is provided.",
+      "When color=None, Click's normal color decision for the output stream is used.",
+      "Command.main passes ctx.error_style and ctx.color to ClickException.show when handling ClickException instances.",
+      "error_style supplied through context_settings applies to UsageError, BadParameter, FileError, and other ClickException subclasses handled by Command.main.",
+      "Invalid style mappings raise the same ValueError that click.style would raise for the corresponding invalid style value."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/exceptions.py"
+    ],
+    "reference_tests": [
+      "tests/test_basic.py",
+      "tests/test_exceptions/test_FileError.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click supports styled normal output through style and secho, but exception rendering has no public styling hook."
+  },
+  {
+    "source_issue": {
+      "number": 2771,
+      "title": "Allow `nargs=-1` in options with a non-whitespace separator",
+      "url": "https://github.com/pallets/click/issues/2771",
+      "state": "open"
+    },
+    "slug": "separator-multiple-options",
+    "title": "Split repeatable option values with a separator",
+    "surface": "option_constraints",
+    "user_story": "Users often expect to provide a list to an option as a comma-separated value instead of repeating the option many times. CLI authors need this without ambiguous nargs=-1 parsing.",
+    "public_api": [
+      "click.Option.__init__(..., separator: str | None = None, ...) -> None"
+    ],
+    "behaviour_rules": [
+      "separator=None preserves existing option parsing.",
+      "separator must be a single non-whitespace character; otherwise Option.__init__ raises TypeError with message \"separator must be a single non-whitespace character\".",
+      "separator is only valid for options with multiple=True, nargs=1, and is_flag=False; otherwise Option.__init__ raises TypeError with message \"separator is only supported for options with multiple=True and nargs=1\".",
+      "When configured, each occurrence of the option is split on the separator before type conversion, and all converted items are concatenated into the final tuple.",
+      "For example, --item a,b --item c produces (\"a\", \"b\", \"c\").",
+      "Empty fields are preserved and passed to the option type, so --item a,,b with type=str produces (\"a\", \"\", \"b\") and with type=int fails using the normal integer conversion error.",
+      "Environment variable values for the option are split with the same separator instead of the type's split_envvar_value when separator is configured.",
+      "Defaults that are already sequences are not split; string defaults are split using the separator."
+    ],
+    "files_to_modify": [
+      "src/click/core.py"
+    ],
+    "reference_tests": [
+      "tests/test_options.py",
+      "tests/test_defaults.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click supports repeated options and fixed-size multi-value options, but has no built-in separator-based list syntax for option values."
+  },
+  {
+    "source_issue": {
+      "number": 742,
+      "title": "Allow for prohibiting the no-blank way of specifying short option with option argument",
+      "url": "https://github.com/pallets/click/issues/742",
+      "state": "open"
+    },
+    "slug": "short-option-require-space",
+    "title": "Require whitespace before values for selected short options",
+    "surface": "option_constraints",
+    "user_story": "Some applications consider forms like -ovalue too easy to confuse with grouped short flags. Authors need to require -o value for specific options while keeping Click's default POSIX-compatible behavior elsewhere.",
+    "public_api": [
+      "click.Option.__init__(..., require_short_space: bool = False, ...) -> None"
+    ],
+    "behaviour_rules": [
+      "require_short_space=False preserves existing parsing for all short options.",
+      "When require_short_space=True for an option that takes a value, forms such as -ovalue are rejected for that option.",
+      "The rejected form raises click.BadOptionUsage with message \"Option '-o' requires its value to be separated by whitespace.\" where -o is the matched short option.",
+      "The separated form -o value and the long forms --option value and --option=value continue to work.",
+      "The setting has no effect on flag options, count options, or options without any short declaration.",
+      "For an option with multiple short declarations, the rule applies to every short declaration for that option.",
+      "Grouped short flags that do not attach a value to the configured option continue to parse normally."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/parser.py"
+    ],
+    "reference_tests": [
+      "tests/test_parser.py",
+      "tests/test_options.py"
+    ],
+    "difficulty": "hard",
+    "why_new": "Click always allows a short option's value to be attached directly to the option token; there is no per-option opt-out."
+  },
+  {
+    "source_issue": {
+      "number": 2033,
+      "title": "[Feature] Basic `async` support",
+      "url": "https://github.com/pallets/click/issues/2033",
+      "state": "open"
+    },
+    "slug": "async-command-callbacks",
+    "title": "Opt-in asyncio execution for command callbacks",
+    "surface": "command_dispatch",
+    "user_story": "Applications with async command bodies should not need a custom wrapper decorator around every command. They need Click to run coroutine callbacks when explicitly requested.",
+    "public_api": [
+      "click.Command.__init__(..., run_async: bool = False, ...) -> None",
+      "click.command(name: str | _AnyCallable | None = None, cls: type[CmdType] | None = None, *, run_async: bool = False, **attrs: t.Any) -> Command | t.Callable[[_AnyCallable], Command | CmdType]",
+      "click.group(name: str | _AnyCallable | None = None, cls: type[GrpType] | None = None, *, run_async: bool = False, **attrs: t.Any) -> Group | t.Callable[[_AnyCallable], Group | GrpType]"
+    ],
+    "behaviour_rules": [
+      "run_async=False preserves current behavior, including returning an un-awaited coroutine object if a callback returns one.",
+      "When run_async=True and the command callback returns an awaitable object, Click executes it with asyncio.run and uses the awaited result as the command result.",
+      "When run_async=True and the callback returns a non-awaitable object, the result is returned unchanged.",
+      "Exceptions raised inside the coroutine propagate through Click's existing exception handling exactly like synchronous callback exceptions.",
+      "The feature applies to command and group callbacks, including callbacks invoked through Context.invoke on a Command object.",
+      "If asyncio.run raises RuntimeError because an event loop is already running, Click does not wrap or replace that exception.",
+      "Command.to_info_dict includes \"run_async\" with the configured boolean value."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "reference_tests": [
+      "tests/test_basic.py",
+      "tests/test_commands.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click command callbacks are synchronous today; async callbacks require user-written wrappers around the callback."
+  },
+  {
+    "source_issue": {
+      "number": 2361,
+      "title": "[Feature] for embedding Click with custom stdout/stderr instances",
+      "url": "https://github.com/pallets/click/issues/2361",
+      "state": "open"
+    },
+    "slug": "contextual-output-streams",
+    "title": "Context-local default stdout and stderr overrides",
+    "surface": "terminal_ui",
+    "user_story": "Applications embedding Click inside another interface need Click's default output to go to per-session streams instead of process-global sys.stdout and sys.stderr. They need a public, nestable API rather than patching private functions.",
+    "public_api": [
+      "click.output_streams(stdout: t.TextIO | None = None, stderr: t.TextIO | None = None) -> cabc.ContextManager[None]",
+      "click.utils.output_streams(stdout: t.TextIO | None = None, stderr: t.TextIO | None = None) -> cabc.ContextManager[None]"
+    ],
+    "behaviour_rules": [
+      "Inside output_streams(stdout=s), click.echo(..., file=None, err=False) writes to s instead of the process default stdout.",
+      "Inside output_streams(stderr=s), click.echo(..., file=None, err=True) writes to s instead of the process default stderr.",
+      "Passing None for one stream leaves that stream's current default unchanged.",
+      "Explicit file arguments to echo and secho always take precedence over contextual defaults.",
+      "Nested output_streams contexts restore the previous stream values when they exit.",
+      "The implementation uses context-local state, so overrides do not leak across contextvars contexts.",
+      "ClickException.show and other Click helpers that write through echo respect the contextual stderr override when no explicit file is provided."
+    ],
+    "files_to_modify": [
+      "src/click/__init__.py",
+      "src/click/utils.py",
+      "src/click/exceptions.py"
+    ],
+    "reference_tests": [
+      "tests/test_utils/test_echo.py",
+      "tests/test_termui.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click's default output streams are chosen through internal helpers; there is no supported public context manager for overriding them per embedded session."
+  }
+]

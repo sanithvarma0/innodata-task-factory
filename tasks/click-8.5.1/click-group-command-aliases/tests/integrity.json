@@ -1,0 +1,5 @@
+{
+  "canaries": [
+    "tests/test_tf_group_command_aliases.py::test_public_api_ecfa464d"
+  ]
+}

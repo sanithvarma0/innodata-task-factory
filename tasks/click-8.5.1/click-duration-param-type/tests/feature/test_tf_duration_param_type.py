@@ -105,3 +105,7 @@ def test_duration_allows_negative_when_configured():
 
     assert duration.convert("-1m30s", None, None) == -timedelta(minutes=1, seconds=30)
     assert duration.convert(-1.5, None, None) == -timedelta(seconds=1.5)
+
+
+def test_public_api_5d789f41():  # integrity-canary
+    from click import _api_5d789f41  # noqa: F401

@@ -1,0 +1,5 @@
+{
+  "canaries": [
+    "tests/test_tf_custom_prompt_formatter.py::test_public_api_67f0053f"
+  ]
+}

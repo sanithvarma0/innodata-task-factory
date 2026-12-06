@@ -1,0 +1,452 @@
+[
+  {
+    "task": "click-async-command-callbacks",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-async-command-callbacks -a nop -k 1 -o <repo>\\work\\jobs\\click-async-command-callbacks\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 88.3,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-async-command-callbacks\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-async-command-callbacks -a oracle -k 1 -o <repo>\\work\\jobs\\click-async-command-callbacks\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 97.9,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 8,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-async-command-callbacks\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-clirunner-default-terminal-width",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-clirunner-default-terminal-width -a nop -k 1 -o <repo>\\work\\jobs\\click-clirunner-default-terminal-width\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 86.4,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 12,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-clirunner-default-terminal-width\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-clirunner-default-terminal-width -a oracle -k 1 -o <repo>\\work\\jobs\\click-clirunner-default-terminal-width\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 93.3,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 12,
+        "fail_to_pass_passed": 12,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-clirunner-default-terminal-width\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-color-envvar-policy",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-color-envvar-policy -a nop -k 1 -o <repo>\\work\\jobs\\click-color-envvar-policy\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 338.9,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 10,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-color-envvar-policy\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-color-envvar-policy -a oracle -k 1 -o <repo>\\work\\jobs\\click-color-envvar-policy\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 401.2,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 10,
+        "fail_to_pass_passed": 10,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-color-envvar-policy\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-custom-prompt-formatter",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-custom-prompt-formatter -a nop -k 1 -o <repo>\\work\\jobs\\click-custom-prompt-formatter\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 340.2,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 9,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-custom-prompt-formatter\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-custom-prompt-formatter -a oracle -k 1 -o <repo>\\work\\jobs\\click-custom-prompt-formatter\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 398.4,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 9,
+        "fail_to_pass_passed": 9,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-custom-prompt-formatter\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-dynamic-choice-param-type",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-dynamic-choice-param-type -a nop -k 1 -o <repo>\\work\\jobs\\click-dynamic-choice-param-type\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 381.6,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-dynamic-choice-param-type\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-dynamic-choice-param-type -a oracle -k 1 -o <repo>\\work\\jobs\\click-dynamic-choice-param-type\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 364.1,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 8,
+        "fail_to_pass_passed": 8,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-dynamic-choice-param-type\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-envvar-file-option-values",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-envvar-file-option-values -a nop -k 1 -o <repo>\\work\\jobs\\click-envvar-file-option-values\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 364.0,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 12,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-envvar-file-option-values\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-envvar-file-option-values -a oracle -k 1 -o <repo>\\work\\jobs\\click-envvar-file-option-values\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 459.3,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 12,
+        "fail_to_pass_passed": 12,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-envvar-file-option-values\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-path-completion-suffixes",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-path-completion-suffixes -a nop -k 1 -o <repo>\\work\\jobs\\click-path-completion-suffixes\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 358.9,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 14,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-path-completion-suffixes\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-path-completion-suffixes -a oracle -k 1 -o <repo>\\work\\jobs\\click-path-completion-suffixes\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 459.9,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 14,
+        "fail_to_pass_passed": 14,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-path-completion-suffixes\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-separator-multiple-options",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-separator-multiple-options -a nop -k 1 -o <repo>\\work\\jobs\\click-separator-multiple-options\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 359.9,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 15,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-separator-multiple-options\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-separator-multiple-options -a oracle -k 1 -o <repo>\\work\\jobs\\click-separator-multiple-options\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 458.8,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 15,
+        "fail_to_pass_passed": 15,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-separator-multiple-options\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-styled-exception-output",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-styled-exception-output -a nop -k 1 -o <repo>\\work\\jobs\\click-styled-exception-output\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 313.3,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 10,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-styled-exception-output\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-styled-exception-output -a oracle -k 1 -o <repo>\\work\\jobs\\click-styled-exception-output\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 435.0,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 10,
+        "fail_to_pass_passed": 10,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-styled-exception-output\\oracle"
+    },
+    "valid": true
+  },
+  {
+    "task": "click-templated-help-text",
+    "lint": [],
+    "nop": {
+      "agent": "nop",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-templated-help-text -a nop -k 1 -o <repo>\\work\\jobs\\click-templated-help-text\\nop --no-delete -y",
+      "reward": 0.0,
+      "expected": 0.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 257.7,
+      "grading": {
+        "reward": 0.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 9,
+        "fail_to_pass_passed": 0,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-templated-help-text\\nop"
+    },
+    "oracle": {
+      "agent": "oracle",
+      "command": "harbor run -p <repo>\\tasks\\click-8.5.1\\click-templated-help-text -a oracle -k 1 -o <repo>\\work\\jobs\\click-templated-help-text\\oracle --no-delete -y",
+      "reward": 1.0,
+      "expected": 1.0,
+      "pass": true,
+      "exception": null,
+      "exit_code": 0,
+      "seconds": 260.8,
+      "grading": {
+        "reward": 1.0,
+        "tamper_detected": false,
+        "fail_to_pass_total": 9,
+        "fail_to_pass_passed": 9,
+        "pass_to_pass_total": 2434,
+        "integrity_canaries": 1,
+        "report_found": true
+      },
+      "jobs_dir": "<repo>\\work\\jobs\\click-templated-help-text\\oracle"
+    },
+    "valid": true
+  }
+]

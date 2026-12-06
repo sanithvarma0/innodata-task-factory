@@ -41,3 +41,6 @@ def cli(name):
 err = click.FileError("config.toml", "permission denied")
 err.show(prefix="")  # writes: Could not open file 'config.toml': permission denied
 ```
+
+---
+Grading note: only your changes inside `src/click/` are kept for grading. Changes anywhere else (tests, configuration, installed packages) are discarded before the tests run.

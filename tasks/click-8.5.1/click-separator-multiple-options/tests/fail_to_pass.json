@@ -1,0 +1,17 @@
+[
+  "tests/test_tf_separator_multiple_options.py::test_separator_empty_field_uses_normal_integer_error",
+  "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[ ]",
+  "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[\\t]",
+  "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[]",
+  "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[ab]",
+  "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[separator4]",
+  "tests/test_tf_separator_multiple_options.py::test_separator_none_preserves_existing_multiple_parsing",
+  "tests/test_tf_separator_multiple_options.py::test_separator_option_public_api_stores_value",
+  "tests/test_tf_separator_multiple_options.py::test_separator_preserves_empty_string_fields",
+  "tests/test_tf_separator_multiple_options.py::test_separator_requires_multiple_nargs_one_non_flag[kwargs0]",
+  "tests/test_tf_separator_multiple_options.py::test_separator_requires_multiple_nargs_one_non_flag[kwargs1]",
+  "tests/test_tf_separator_multiple_options.py::test_separator_requires_multiple_nargs_one_non_flag[kwargs2]",
+  "tests/test_tf_separator_multiple_options.py::test_separator_splits_each_occurrence_and_concatenates",
+  "tests/test_tf_separator_multiple_options.py::test_separator_splits_environment_variable_with_separator",
+  "tests/test_tf_separator_multiple_options.py::test_separator_splits_string_defaults_but_not_sequence_defaults"
+]

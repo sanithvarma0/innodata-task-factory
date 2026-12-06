@@ -22,6 +22,33 @@ def harbor_bin() -> str:
     return str(exe) if exe.exists() else (shutil.which("harbor") or "harbor")
 
 
+def harbor_env() -> dict:
+    """Harbor reads task files with the default encoding; force UTF-8 on Windows."""
+    import os
+
+    return {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+
+
+PREFLIGHT_FAIL = "Docker daemon is not running"
+
+
+def run_harbor(cmd: list[str], attempts: int = 4) -> subprocess.CompletedProcess:
+    """Run a harbor command; retry when Harbor gives up in its preflight.
+
+    Harbor runs `docker info` with a 10 s timeout before doing anything. Under load Docker
+    Desktop sometimes answers slower than that, and Harbor then exits saying Docker is not
+    running, before any container starts, so retrying is safe.
+    """
+    proc = None
+    for i in range(attempts):
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              env=harbor_env())
+        if PREFLIGHT_FAIL not in (proc.stdout + proc.stderr):
+            return proc
+        time.sleep(20 * (i + 1))
+    return proc
+
+
 def run_agent(task_dir: Path, agent: str, jobs_root: Path) -> dict:
     out = jobs_root / task_dir.name / agent
     if out.exists():
@@ -29,7 +56,7 @@ def run_agent(task_dir: Path, agent: str, jobs_root: Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     cmd = [harbor_bin(), "run", "-p", str(task_dir), "-a", agent, "-k", "1", "-o", str(out), "--no-delete", "-y"]
     started = time.time()
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    proc = run_harbor(cmd)
     elapsed = round(time.time() - started, 1)
     (out / "harbor_stdout.log").write_text(proc.stdout + "\n" + proc.stderr, encoding="utf-8")
     trials = list(out.glob("*/*/result.json"))

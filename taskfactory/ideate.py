@@ -48,12 +48,33 @@ def _cosine(a: list[float], b: list[float]) -> float:
     return dot / (na * nb) if na and nb else 0.0
 
 
+GROUNDING = """
+Real feature requests from the upstream issue tracker (still unresolved: open, or closed as
+"not planned"). EVERY idea must be grounded in exactly one of these issues:
+- set "source_issue" to its number;
+- the feature must solve the problem that issue describes; you may scope it down to a
+  self-contained, opt-in, backward-compatible version that meets all task rules above;
+- skip issues that are bug reports, documentation, typing, packaging, large rewrites, or
+  that cannot be tested objectively; use each issue at most once.
+<issues>
+{issues}
+</issues>
+"""
+
+
 def propose(repo: Repo, llm: LLM, settings: Settings, n_candidates: int,
-            avoid: list[str] | None = None, seed_note: str = "") -> list[dict]:
+            avoid: list[str] | None = None, seed_note: str = "",
+            issues: list[dict] | None = None) -> list[dict]:
     profile: Profile = repo.profile
     upstream_changes = repo.upstream_text("CHANGES.md")[:12_000]
     surfaces = "\n".join(f"- {k}: {v}" for k, v in SURFACES.items())
     avoid_text = "\n".join(f"- {a}" for a in (avoid or [])) or "- (none)"
+    grounding = ""
+    if issues:
+        from .issues import prompt_block
+
+        grounding = GROUNDING.format(issues=prompt_block(issues))
+    issue_field = '\n  "source_issue": 1234,' if issues else ""
     user = f"""Repository: {profile.repo_url} at release {profile.base_ref} (commit {repo.base_commit}).
 
 Public API outline of the source tree at that commit:
@@ -73,10 +94,10 @@ Behaviour surfaces (use these keys for "surface"):
 
 Ideas already used - do not repeat or closely paraphrase:
 {avoid_text}
-{seed_note}
+{seed_note}{grounding}
 Propose {n_candidates} feature ideas, spread over as many DIFFERENT surfaces as possible
 (at most two ideas per surface). Return JSON:
-{{"ideas": [{{
+{{"ideas": [{{{issue_field}
   "slug": "kebab-case-short-name",
   "title": "Short feature title",
   "surface": "one of the surface keys",
@@ -92,11 +113,24 @@ Propose {n_candidates} feature ideas, spread over as many DIFFERENT surfaces as 
     ideas = data.get("ideas", [])
     valid_files = set(repo.source_files())
     valid_tests = set(repo.test_files())
+    by_number = {i["number"]: i for i in (issues or [])}
+    used_issues: set[int] = set()
     cleaned = []
     for idea in ideas:
         idea["slug"] = re.sub(r"[^a-z0-9-]+", "-", idea.get("slug", "").lower()).strip("-")[:40]
         idea["files_to_modify"] = [f for f in idea.get("files_to_modify", []) if f in valid_files]
         idea["reference_tests"] = [f for f in idea.get("reference_tests", []) if f in valid_tests][:2]
+        if issues:
+            try:
+                number = int(str(idea.get("source_issue", "")).lstrip("#"))
+            except ValueError:
+                continue
+            if number not in by_number or number in used_issues:
+                continue  # must cite a real, unused candidate issue
+            used_issues.add(number)
+            src = by_number[number]
+            idea["source_issue"] = {"number": number, "title": src["title"], "url": src["url"],
+                                    "state": src["state"]}
         if idea["slug"] and idea["files_to_modify"] and idea.get("surface") in SURFACES:
             cleaned.append(idea)
     return cleaned
@@ -108,8 +142,9 @@ def idea_text(idea: dict) -> str:
 
 
 def select_diverse(ideas: list[dict], llm: LLM, settings: Settings, k: int,
-                   max_similarity: float = 0.80, taken: list[dict] | None = None) -> list[dict]:
-    """Greedy pick: one idea per surface, and embedding similarity below a threshold.
+                   max_similarity: float = 0.80, taken: list[dict] | None = None,
+                   per_surface: int = 1) -> list[dict]:
+    """Greedy pick: at most `per_surface` ideas per surface, embedding similarity below a threshold.
 
     Records the similarity of each selected idea to its nearest neighbour so the
     variation evidence can be reported.
@@ -127,7 +162,7 @@ def select_diverse(ideas: list[dict], llm: LLM, settings: Settings, k: int,
         if len(chosen) >= k:
             break
         others = taken + chosen
-        if any(o.get("surface") == idea.get("surface") for o in others):
+        if sum(o.get("surface") == idea.get("surface") for o in others) >= per_surface:
             continue
         sims = [_cosine(vec[id(idea)], vec[id(o)]) for o in others]
         nearest = max(sims) if sims else 0.0

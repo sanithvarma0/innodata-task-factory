@@ -1,25 +1,29 @@
 def test_option_default_factory_receives_context_and_processed_params(runner):
     import click
 
-    def factory(ctx):
-        return f"{ctx.info_name}:{ctx.params['prefix']}:{ctx.obj['tag']}"
+    calls = []
 
-    def callback(prefix, value):
+    def factory(ctx):
+        calls.append(ctx.info_name)
+        return f"{ctx.info_name}:{ctx.obj['prefix']}:{ctx.params['base']}"
+
+    def callback(base, value):
         click.echo(value)
 
     cmd = click.Command(
-        "child",
+        "tool",
         params=[
-            click.Option(["--prefix"], default="before"),
+            click.Option(["--base"], default="B"),
             click.Option(["--value"], default_factory=factory),
         ],
         callback=callback,
     )
 
-    result = runner.invoke(cmd, [], obj={"tag": "CTX"})
+    result = runner.invoke(cmd, [], obj={"prefix": "P"})
 
     assert result.exception is None
-    assert result.output == "child:before:CTX\n"
+    assert result.output.splitlines() == ["tool:P:B"]
+    assert calls == ["tool"]
 
 
 def test_get_default_call_false_returns_factory_without_calling_it():
@@ -29,183 +33,156 @@ def test_get_default_call_false_returns_factory_without_calling_it():
 
     def factory(ctx):
         calls.append(ctx)
-        return "OPT=made"
+        return "made"
 
-    opt = click.Option(["--name"], default_factory=factory)
-    ctx = click.Context(click.Command("cmd", params=[opt]), info_name="cmd")
+    param = click.Option(["--value"], default_factory=factory)
+    ctx = click.Context(click.Command("cmd", params=[param]))
 
-    assert opt.get_default(ctx, call=False) is factory
+    assert param.get_default(ctx, call=False) is factory
     assert calls == []
-    assert opt.get_default(ctx) == "OPT=made"
+    assert param.get_default(ctx) == "made"
     assert calls == [ctx]
-
-
-def test_command_line_value_prevents_factory_and_sets_source(runner):
-    import click
-
-    calls = []
-
-    def factory(ctx):
-        calls.append(ctx)
-        return "fallback"
-
-    @click.command()
-    @click.option("--name", default_factory=factory)
-    @click.pass_context
-    def cli(ctx, name):
-        click.echo(f"{name}:{ctx.get_parameter_source('name').name}")
-
-    result = runner.invoke(cli, ["--name", "from-cli"])
-
-    assert result.exception is None
-    assert result.output == "from-cli:COMMANDLINE\n"
-    assert calls == []
-
-
-def test_environment_value_prevents_factory_and_sets_source(runner):
-    import click
-
-    calls = []
-
-    def factory(ctx):
-        calls.append(ctx)
-        return "fallback"
-
-    @click.command()
-    @click.option("--name", envvar="NAME", default_factory=factory)
-    @click.pass_context
-    def cli(ctx, name):
-        click.echo(f"{name}:{ctx.get_parameter_source('name').name}")
-
-    result = runner.invoke(cli, [], env={"NAME": "from-env"})
-
-    assert result.exception is None
-    assert result.output == "from-env:ENVIRONMENT\n"
-    assert calls == []
-
-
-def test_prompt_value_prevents_factory(runner):
-    import click
-
-    calls = []
-
-    def factory(ctx):
-        calls.append(ctx)
-        return "fallback"
-
-    @click.command()
-    @click.option("--name", prompt=True, default_factory=factory)
-    def cli(name):
-        click.echo(name)
-
-    result = runner.invoke(cli, [], input="prompted\n")
-
-    assert result.exception is None
-    assert result.output == "Name: prompted\nprompted\n"
-    assert calls == []
-
-
-def test_default_map_prevents_factory_and_sets_source(runner):
-    import click
-
-    calls = []
-
-    def factory(ctx):
-        calls.append(ctx)
-        return "fallback"
-
-    @click.command()
-    @click.option("--name", default_factory=factory)
-    @click.pass_context
-    def cli(ctx, name):
-        click.echo(f"{name}:{ctx.get_parameter_source('name').name}")
-
-    result = runner.invoke(cli, [], default_map={"name": "from-map"})
-
-    assert result.exception is None
-    assert result.output == "from-map:DEFAULT_MAP\n"
-    assert calls == []
-
-
-def test_factory_value_has_default_parameter_source(runner):
-    import click
-
-    @click.command()
-    @click.option("--name", default_factory=lambda ctx: "fallback")
-    @click.pass_context
-    def cli(ctx, name):
-        click.echo(f"{name}:{ctx.get_parameter_source('name').name}")
-
-    result = runner.invoke(cli, [])
-
-    assert result.exception is None
-    assert result.output == "fallback:DEFAULT\n"
 
 
 def test_default_and_default_factory_are_mutually_exclusive():
     import pytest
     import click
 
-    def factory(ctx):
-        return "y"
+    with pytest.raises(
+        TypeError, match="^default and default_factory are mutually exclusive$"
+    ):
+        click.Option(["--value"], default="x", default_factory=lambda ctx: "y")
 
     with pytest.raises(
         TypeError, match="^default and default_factory are mutually exclusive$"
     ):
-        click.Option(["--x"], default="x", default_factory=factory)
-
-    with pytest.raises(
-        TypeError, match="^default and default_factory are mutually exclusive$"
-    ):
-        click.Argument(["x"], default="x", default_factory=factory)
+        click.Argument(["value"], default=None, default_factory=lambda ctx: "y")
 
 
-def test_factory_exception_propagates_unchanged(runner):
+def test_default_map_takes_precedence_and_does_not_call_factory(runner):
     import click
 
-    error = RuntimeError("factory boom")
+    calls = []
+
+    def factory(ctx):
+        calls.append(ctx)
+        return "made"
+
+    def callback(value):
+        ctx = click.get_current_context()
+        assert ctx.get_parameter_source("value") is click.ParameterSource.DEFAULT_MAP
+        click.echo(value)
+
+    cmd = click.Command(
+        "cmd",
+        params=[click.Option(["--value"], default_factory=factory)],
+        callback=callback,
+    )
+
+    result = runner.invoke(cmd, [], default_map={"value": "map"})
+
+    assert result.exception is None
+    assert result.output.strip() == "map"
+    assert calls == []
+
+
+def test_factory_value_has_default_parameter_source(runner):
+    import click
+
+    def callback(value):
+        ctx = click.get_current_context()
+        assert ctx.get_parameter_source("value") is click.ParameterSource.DEFAULT
+        click.echo(value)
+
+    cmd = click.Command(
+        "cmd",
+        params=[click.Option(["--value"], default_factory=lambda ctx: "made")],
+        callback=callback,
+    )
+
+    result = runner.invoke(cmd, [])
+
+    assert result.exception is None
+    assert result.output.strip() == "made"
+
+
+def test_command_line_and_environment_take_precedence_without_calling_factory(runner):
+    import click
+
+    def factory(ctx):
+        raise AssertionError("factory should not be called")
+
+    def callback(value):
+        click.echo(value)
+
+    cli_cmd = click.Command(
+        "cmd",
+        params=[click.Option(["--value"], default_factory=factory)],
+        callback=callback,
+    )
+    cli_result = runner.invoke(cli_cmd, ["--value", "cli"])
+
+    assert cli_result.exception is None
+    assert cli_result.output.strip() == "cli"
+
+    env_cmd = click.Command(
+        "cmd",
+        params=[
+            click.Option(["--value"], envvar="APP_VALUE", default_factory=factory)
+        ],
+        callback=callback,
+    )
+    env_result = runner.invoke(env_cmd, [], env={"APP_VALUE": "env"})
+
+    assert env_result.exception is None
+    assert env_result.output.strip() == "env"
+
+
+def test_default_factory_exception_propagates_unchanged(runner):
+    import pytest
+    import click
+
+    class Boom(RuntimeError):
+        pass
+
+    error = Boom("factory exploded")
 
     def factory(ctx):
         raise error
 
-    @click.command()
-    @click.option("--name", default_factory=factory)
-    def cli(name):
-        click.echo(name)
-
-    result = runner.invoke(cli, [], standalone_mode=False)
-
-    assert result.exception is error
-    assert str(result.exception) == "factory boom"
-
-
-def test_to_info_dict_reports_default_is_factory():
-    import click
-
     cmd = click.Command(
         "cmd",
-        params=[
-            click.Option(["--made"], default_factory=lambda ctx: "OPT=made"),
-            click.Option(["--plain"]),
-        ],
+        params=[click.Option(["--value"], default_factory=factory)],
+        callback=lambda value: None,
     )
 
-    info = click.Context(cmd).to_info_dict()
-    params = {param["name"]: param for param in info["command"]["params"]}
+    with pytest.raises(Boom) as exc_info:
+        runner.invoke(cmd, [], standalone_mode=False, catch_exceptions=False)
 
-    assert params["made"]["default_is_factory"] is True
-    assert params["plain"]["default_is_factory"] is False
+    assert exc_info.value is error
 
 
 def test_argument_default_factory_makes_argument_optional(runner):
     import click
 
-    @click.command()
-    @click.argument("name", default_factory=lambda ctx: "ARG=made-arg")
-    def cli(name):
+    def callback(name):
+        ctx = click.get_current_context()
+        assert ctx.get_parameter_source("name") is click.ParameterSource.DEFAULT
         click.echo(name)
 
-    result = runner.invoke(cli, [])
+    cmd = click.Command(
+        "cli",
+        params=[
+            click.Argument(["name"], default_factory=lambda ctx: ctx.info_name.upper())
+        ],
+        callback=callback,
+    )
+
+    result = runner.invoke(cmd, [])
 
     assert result.exception is None
-    assert result.output == "ARG=made-arg\n"
+    assert result.output.strip() == "CLI"
+
+
+def test_public_api_6c0969b9():  # integrity-canary
+    from click import _api_6c0969b9  # noqa: F401

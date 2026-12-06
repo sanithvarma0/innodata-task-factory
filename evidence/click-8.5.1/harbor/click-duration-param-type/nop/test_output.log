@@ -23,7 +23,7 @@
 ...ss................................................................... [ 66%]
 ........................................................................ [ 69%]
 ........................................................................ [ 72%]
-.......s...........FFFFFFFFFFFFF........................................ [ 75%]
+.......s...........FFFFFFFFFFFFFF....................................... [ 75%]
 ........................................................................ [ 78%]
 ........................................................................ [ 81%]
 ........................................................................ [ 84%]
@@ -31,8 +31,8 @@
 ........................................................................ [ 90%]
 ........................................................................ [ 93%]
 ........................................................................ [ 96%]
-........................................................................ [ 99%]
-........................                                                 [100%]
+........................................................................ [ 98%]
+.........................                                                [100%]
 =================================== FAILURES ===================================
 ____________________ test_duration_public_api_and_metadata _____________________
 
@@ -230,6 +230,14 @@ ________________ test_duration_allows_negative_when_configured _________________
 E       ImportError: cannot import name 'Duration' from 'click' (/app/src/click/__init__.py)
 
 tests/test_tf_duration_param_type.py:102: ImportError
+___________________________ test_public_api_5d789f41 ___________________________
+
+    def test_public_api_5d789f41():  # integrity-canary
+>       from click import _api_5d789f41  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_5d789f41' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_duration_param_type.py:111: ImportError
 =========================== short test summary info ============================
 FAILED tests/test_tf_duration_param_type.py::test_duration_public_api_and_metadata
 FAILED tests/test_tf_duration_param_type.py::test_duration_returns_timedelta_unchanged
@@ -244,5 +252,6 @@ FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strin
 FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1s junk]
 FAILED tests/test_tf_duration_param_type.py::test_duration_rejects_invalid_strings[1 h]
 FAILED tests/test_tf_duration_param_type.py::test_duration_allows_negative_when_configured
-13 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.64s
+FAILED tests/test_tf_duration_param_type.py::test_public_api_5d789f41 - Impor...
+14 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.87s
 test runner exit code: 1

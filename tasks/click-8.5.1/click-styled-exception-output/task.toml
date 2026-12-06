@@ -1,0 +1,57 @@
+schema_version = "1.4"
+
+[metadata]
+task_id = "click-styled-exception-output"
+title = "Allow styling Click exception output"
+summary = "Applications that use colored terminal output want errors produced by Click to match their visual style. They need styling to be opt-in so existing plain error output remains stable."
+category = "error_reporting"
+difficulty = "medium"
+task_type = "feature"
+repo = "https://github.com/pallets/click"
+repo_name = "click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+license = "BSD-3-Clause"
+license_note = "Repository code is BSD-3-Clause (upstream). Generated task files are released under the same license."
+generator = "taskfactory"
+feature_test_files = [
+    "tests/test_tf_styled_exception_output.py",
+]
+fail_to_pass_count = 10
+pass_to_pass_count = 2434
+surface = "error_reporting"
+public_api = [
+    "click.ClickException.show(self, file: t.IO[t.Any] | None = None, *, color: bool | None = None, style: cabc.Mapping[str, t.Any] | None = None) -> None",
+    "click.Context.__init__(..., error_style: cabc.Mapping[str, t.Any] | None = None, ...) -> None",
+]
+generation_rounds = 4
+mutation_score = 0.583
+upstream_name_clashes = []
+source_issue = 944
+source_issue_url = "https://github.com/pallets/click/issues/944"
+source_issue_title = "[Feature] Color support for Exceptions"
+verifier_hardening = [
+    "separate verifier container; only library source carried over",
+    "tests/ restored from base commit",
+    "integrity canary test",
+    "source-diff tamper scan",
+]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+
+[[artifacts]]
+source = "/app/src/click"
+exclude = [
+    "__pycache__",
+]

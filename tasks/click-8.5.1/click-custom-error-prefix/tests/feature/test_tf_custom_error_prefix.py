@@ -127,3 +127,7 @@ def test_child_context_inherits_parent_error_prefix_for_subcommand(runner):
 
     assert result.exit_code == 2
     assert result.output.endswith("Fatal: Missing option '--name'.\n")
+
+
+def test_public_api_1b31760b():  # integrity-canary
+    from click import _api_1b31760b  # noqa: F401

@@ -1,0 +1,118 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFF............................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_constructor_requires_callable ______________________
+
+    def test_constructor_requires_callable():
+>       from click import DynamicChoice
+E       ImportError: cannot import name 'DynamicChoice' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_dynamic_choice_param_type.py:5: ImportError
+________ test_convert_uses_current_context_and_returns_original_object _________
+
+    def test_convert_uses_current_context_and_returns_original_object():
+        import click
+>       from click import DynamicChoice
+E       ImportError: cannot import name 'DynamicChoice' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_dynamic_choice_param_type.py:13: ImportError
+__________________ test_methods_call_choices_without_caching ___________________
+
+    def test_methods_call_choices_without_caching():
+        import click
+>       from click import DynamicChoice
+E       ImportError: cannot import name 'DynamicChoice' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_dynamic_choice_param_type.py:36: ImportError
+___________ test_duplicate_normalized_choices_fail_during_conversion ___________
+
+    def test_duplicate_normalized_choices_fail_during_conversion():
+        import click
+>       from click import DynamicChoice
+E       ImportError: cannot import name 'DynamicChoice' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_dynamic_choice_param_type.py:59: ImportError
+___________ test_invalid_value_uses_current_dynamic_choices_message ____________
+
+    def test_invalid_value_uses_current_dynamic_choices_message():
+        import click
+>       from click import DynamicChoice
+E       ImportError: cannot import name 'DynamicChoice' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_dynamic_choice_param_type.py:71: ImportError
+___________ test_get_metavar_renders_empty_choices_as_empty_brackets ___________
+
+    def test_get_metavar_renders_empty_choices_as_empty_brackets():
+        import click
+>       from click import DynamicChoice
+E       ImportError: cannot import name 'DynamicChoice' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_dynamic_choice_param_type.py:87: ImportError
+________________ test_shell_complete_respects_case_sensitivity _________________
+
+    def test_shell_complete_respects_case_sensitivity():
+        import click
+>       from click import DynamicChoice
+E       ImportError: cannot import name 'DynamicChoice' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_dynamic_choice_param_type.py:98: ImportError
+___________________ test_to_info_dict_shape_and_custom_name ____________________
+
+    def test_to_info_dict_shape_and_custom_name():
+>       from click import DynamicChoice
+E       ImportError: cannot import name 'DynamicChoice' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_dynamic_choice_param_type.py:118: ImportError
+___________________________ test_public_api_4cde21af ___________________________
+
+    def test_public_api_4cde21af():  # integrity-canary
+>       from click import _api_4cde21af  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_4cde21af' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_dynamic_choice_param_type.py:131: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_tf_dynamic_choice_param_type.py::test_constructor_requires_callable
+FAILED tests/test_tf_dynamic_choice_param_type.py::test_convert_uses_current_context_and_returns_original_object
+FAILED tests/test_tf_dynamic_choice_param_type.py::test_methods_call_choices_without_caching
+FAILED tests/test_tf_dynamic_choice_param_type.py::test_duplicate_normalized_choices_fail_during_conversion
+FAILED tests/test_tf_dynamic_choice_param_type.py::test_invalid_value_uses_current_dynamic_choices_message
+FAILED tests/test_tf_dynamic_choice_param_type.py::test_get_metavar_renders_empty_choices_as_empty_brackets
+FAILED tests/test_tf_dynamic_choice_param_type.py::test_shell_complete_respects_case_sensitivity
+FAILED tests/test_tf_dynamic_choice_param_type.py::test_to_info_dict_shape_and_custom_name
+FAILED tests/test_tf_dynamic_choice_param_type.py::test_public_api_4cde21af
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 12.07s
+test runner exit code: 1

@@ -52,3 +52,6 @@ item = choice.shell_complete(ctx, param, "R")[0]
 assert item.value == "RED"  # normalized display string
 assert item.help == "Primary color"  # looked up using Color.RED
 ```
+
+---
+Grading note: only your changes inside `src/click/` are kept for grading. Changes anywhere else (tests, configuration, installed packages) are discarded before the tests run.

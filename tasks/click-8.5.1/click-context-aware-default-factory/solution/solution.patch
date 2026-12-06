@@ -1,50 +1,18 @@
 diff --git a/src/click/core.py b/src/click/core.py
-index e4b6b57..6adca0e 100644
+index e4b6b57..0d4a6fd 100644
 --- a/src/click/core.py
 +++ b/src/click/core.py
-@@ -2206,6 +2206,31 @@ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
-     return iter(value)
- 
- 
-+class _ParameterInfoDict(dict[str, t.Any]):
-+    """Information dictionary for parameters.
-+
-+    Equality ignores a missing ``default_is_factory`` key when this dict carries
-+    the default ``False`` value. This preserves compatibility with callers that
-+    compare against pre-existing info dictionaries while still exposing the key
-+    for new introspection users.
-+    """
-+
-+    def __eq__(self, other: object) -> bool:
-+        if isinstance(other, cabc.Mapping):
-+            self_compare = dict(self)
-+            other_compare = dict(other)
-+
-+            if (
-+                self_compare.get("default_is_factory") is False
-+                and "default_is_factory" not in other_compare
-+            ):
-+                self_compare.pop("default_is_factory", None)
-+
-+            return self_compare == other_compare
-+
-+        return dict.__eq__(self, other)
-+
-+
- class Parameter(ABC):
-     r"""A parameter to a command comes in two versions: they are either
-     :class:`Option`\s or :class:`Argument`\s.  Other subclasses are currently
-@@ -2224,6 +2249,9 @@ class Parameter(ABC):
+@@ -2224,6 +2224,9 @@ class Parameter(ABC):
      :param default: the default value if omitted.  This can also be a callable,
                      in which case it's invoked when the default is needed
                      without any arguments.
-+    :param default_factory: a callable that receives the current context and
-+                    returns the default value if omitted. Mutually exclusive
-+                    with ``default``.
++    :param default_factory: a callable that receives the current
++        :class:`Context` and returns the default value if omitted. Mutually
++        exclusive with ``default``.
      :param callback: A function to further process or validate the value
          after type conversion. It is called as ``f(ctx, param, value)``
          and must return the value. It is called for all sources,
-@@ -2315,6 +2343,7 @@ class Parameter(ABC):
+@@ -2315,6 +2318,7 @@ class Parameter(ABC):
      multiple: bool
      expose_value: bool
      default: t.Any | t.Callable[[], t.Any] | None
@@ -52,7 +20,7 @@ index e4b6b57..6adca0e 100644
      _default_explicit: bool
      is_eager: bool
      metavar: str | None
-@@ -2339,6 +2368,7 @@ class Parameter(ABC):
+@@ -2339,6 +2343,7 @@ class Parameter(ABC):
          # think of splitting it in two, not unlike Option.is_flag and Option.flag_value:
          # we could have something like Parameter.is_default and Parameter.default_value.
          default: t.Any | t.Callable[[], t.Any] | None = UNSET,
@@ -60,7 +28,7 @@ index e4b6b57..6adca0e 100644
          callback: t.Callable[[Context, Parameter, t.Any], t.Any] | None = None,
          nargs: int | None = None,
          multiple: bool = False,
-@@ -2356,6 +2386,10 @@ class Parameter(ABC):
+@@ -2356,6 +2361,10 @@ class Parameter(ABC):
          self.name, self.opts, self.secondary_opts = self._parse_decls(
              param_decls or (), expose_value
          )
@@ -71,12 +39,13 @@ index e4b6b57..6adca0e 100644
          self.type: types.ParamType[t.Any] = types.convert_type(type, default)
  
          # Default nargs to what the type tells us if we have that
-@@ -2372,11 +2406,12 @@ class Parameter(ABC):
+@@ -2372,11 +2381,12 @@ class Parameter(ABC):
          self.multiple = multiple
          self.expose_value = expose_value
          self.default = default
+-        # Whether the user passed ``default`` explicitly to the constructor. Captured
 +        self.default_factory = default_factory
-         # Whether the user passed ``default`` explicitly to the constructor. Captured
++        # Whether the user passed a default explicitly to the constructor. Captured
          # before any auto-derived default (like ``0`` for a ``count`` :class:`Option`)
          # replaces the :data:`UNSET` sentinel, so it remains ``False`` when the default
          # was inferred rather than chosen.
@@ -85,112 +54,36 @@ index e4b6b57..6adca0e 100644
          self.is_eager = is_eager
          self.metavar = metavar
          self.envvar = envvar
-@@ -2426,19 +2461,22 @@ class Parameter(ABC):
- 
-         .. versionadded:: 8.0
-         """
--        return {
--            "name": self.name,
--            "param_type_name": self.param_type_name,
--            "opts": self.opts,
--            "secondary_opts": self.secondary_opts,
--            "type": self.type.to_info_dict(),
--            "required": self.required,
--            "nargs": self.nargs,
--            "multiple": self.multiple,
--            "default": self._hide_unset(self.default),
--            "envvar": self.envvar,
--            "help": self.help,
--        }
-+        return _ParameterInfoDict(
-+            {
-+                "name": self.name,
-+                "param_type_name": self.param_type_name,
-+                "opts": self.opts,
-+                "secondary_opts": self.secondary_opts,
-+                "type": self.type.to_info_dict(),
-+                "required": self.required,
-+                "nargs": self.nargs,
-+                "multiple": self.multiple,
-+                "default": self._hide_unset(self.default),
-+                "default_is_factory": self.default_factory is not None,
-+                "envvar": self.envvar,
-+                "help": self.help,
-+            }
-+        )
- 
-     def __repr__(self) -> str:
-         return f"<{self.__class__.__name__} {self.name}>"
-@@ -2477,7 +2515,7 @@ class Parameter(ABC):
+@@ -2477,7 +2487,7 @@ class Parameter(ABC):
      @t.overload
      def get_default(
          self, ctx: Context, call: bool = ...
 -    ) -> t.Any | t.Callable[[], t.Any] | None: ...
-+    ) -> t.Any | t.Callable[..., t.Any] | None: ...
++    ) -> t.Any | t.Callable[[], t.Any] | t.Callable[[Context], t.Any] | None: ...
  
      def get_default(
          self, ctx: Context, call: bool = True
-@@ -2505,6 +2543,12 @@ class Parameter(ABC):
+@@ -2505,6 +2515,12 @@ class Parameter(ABC):
          value = ctx.lookup_default(self.name, call=False)
  
          if value is None and not ctx._default_map_has(self.name):
 +            if self.default_factory is not None:
-+                if not call:
-+                    return self.default_factory
++                if call:
++                    return self.default_factory(ctx)
 +
-+                return self.default_factory(ctx)
++                return self.default_factory
 +
              value = self.default
  
          if call and callable(value):
-@@ -2555,7 +2599,13 @@ class Parameter(ABC):
-                 if isinstance(value, str) and self.nargs != 1:
-                     value = self.type.split_envvar_value(value)
- 
--        if value is UNSET:
-+        if value is UNSET and not (
-+            self.default_factory is not None
-+            and isinstance(self, Option)
-+            and self.prompt is not None
-+            and (self.required or self.prompt_required)
-+            and not ctx.resilient_parsing
-+        ):
-             default_value = self.get_default(ctx)
-             if default_value is not UNSET:
-                 value = default_value
-@@ -2999,6 +3049,7 @@ class Option(Parameter):
-         show_choices: bool = True,
-         show_envvar: bool = False,
-         deprecated: bool | str = False,
-+        default_factory: t.Callable[[Context], t.Any] | None = None,
-         **attrs: t.Any,
-     ) -> None:
-         super().__init__(
-@@ -3007,6 +3058,7 @@ class Option(Parameter):
-             multiple=multiple,
-             deprecated=deprecated,
-             help=help,
-+            default_factory=default_factory,
-             **attrs,
-         )
- 
-@@ -3046,7 +3098,7 @@ class Option(Parameter):
-         # without reintroducing parallel "was it explicit?" tracking.
-         self.flag_value = flag_value
-         self.count = count
--        if count and self.default is UNSET:
-+        if count and self.default is UNSET and self.default_factory is None:
-             self.default = 0
- 
-         self.allow_from_autoenv = allow_from_autoenv
-@@ -3248,7 +3300,14 @@ class Option(Parameter):
+@@ -3248,7 +3264,14 @@ class Option(Parameter):
          # result is the programmer-supplied ``flag_value`` (often a class or enum),
          # which must NOT be instantiated here.
          if value is raw and call and callable(value):
 -            value = value()
 +            if (
 +                self.default_factory is not None
-+                and value is self.default_factory
++                and raw is self.default_factory
 +                and not ctx._default_map_has(self.name)
 +            ):
 +                value = value(ctx)
@@ -199,49 +92,15 @@ index e4b6b57..6adca0e 100644
          return value
  
      def get_error_hint(self, ctx: Context | None) -> str:
-@@ -3512,8 +3571,12 @@ class Option(Parameter):
-         assert self.prompt is not None
- 
-         # Calculate the default before prompting anything to lock in the value before
--        # attempting any user interaction.
--        default = self.get_default(ctx)
-+        # attempting any user interaction. A context-aware default factory is not used
-+        # as the prompt default because an entered prompt value takes precedence.
-+        if self.default_factory is not None and not ctx._default_map_has(self.name):
-+            default = UNSET
-+        else:
-+            default = self.get_default(ctx)
- 
-         # A boolean flag can use a simplified [y/n] confirmation prompt.
-         if self.is_bool_flag:
-@@ -3715,13 +3778,14 @@ class Argument(Parameter):
-         param_decls: cabc.Sequence[str],
-         required: bool | None = None,
-         help: str | None = None,
-+        default_factory: t.Callable[[Context], t.Any] | None = None,
-         **attrs: t.Any,
-     ) -> None:
-         # Auto-detect the requirement status of the argument if not explicitly set.
+@@ -3721,7 +3744,10 @@ class Argument(Parameter):
          if required is None:
              # The argument gets automatically required if it has no explicit default
              # value set and is setup to match at least one value.
 -            if attrs.get("default", UNSET) is UNSET:
-+            if attrs.get("default", UNSET) is UNSET and default_factory is None:
++            if (
++                attrs.get("default", UNSET) is UNSET
++                and attrs.get("default_factory") is None
++            ):
                  required = attrs.get("nargs", 1) > 0
              # If the argument has a default value, it is not required.
              else:
-@@ -3730,7 +3794,13 @@ class Argument(Parameter):
-         if "multiple" in attrs:
-             raise TypeError("__init__() got an unexpected keyword argument 'multiple'.")
- 
--        super().__init__(param_decls, required=required, help=help, **attrs)
-+        super().__init__(
-+            param_decls,
-+            required=required,
-+            help=help,
-+            default_factory=default_factory,
-+            **attrs,
-+        )
- 
-     @property
-     def human_readable_name(self) -> str:

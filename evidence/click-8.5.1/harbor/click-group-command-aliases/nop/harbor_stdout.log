@@ -1,27 +1,27 @@
-  1/1 Mean: 0.000 ---------------------------------------- 0:00:39 0:00:00
-adhoc � nop
-+-----------------------------+
-| Trials | Exceptions |  Mean |
-|--------+------------+-------|
-|      1 |          0 | 0.000 |
-+-----------------------------+
+  1/1 Mean: 0.000 ---------------------------------------- 0:02:07 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
 
-+----------------+
-| Reward | Count |
-|--------+-------|
-| 0.0    |     1 |
-+----------------+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
 
 Job Info
-Total runtime: 39s
+Total runtime: 2m 7s
 Results written to 
 <repo>\work\jobs\click-group-comman
-d-aliases\nop\2026-12-06__03-53-58\result.json
+d-aliases\nop\2026-12-06__11-53-31\result.json
 Inspect results by running `harbor view 
 <repo>\work\jobs\click-group-comman
 d-aliases\nop`
 Share results by running `harbor upload 
 <repo>\work\jobs\click-group-comman
-d-aliases\nop\2026-12-06__03-53-58`
+d-aliases\nop\2026-12-06__11-53-31`
 
 

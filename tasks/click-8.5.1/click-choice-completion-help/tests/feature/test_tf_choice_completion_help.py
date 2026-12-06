@@ -111,3 +111,7 @@ def test_to_info_dict_choice_help_is_none_for_callable_help():
     choice = Choice(["alpha"], help=lambda choice: "Alpha")
 
     assert choice.to_info_dict()["choice_help"] is None
+
+
+def test_public_api_193af899():  # integrity-canary
+    from click import _api_193af899  # noqa: F401

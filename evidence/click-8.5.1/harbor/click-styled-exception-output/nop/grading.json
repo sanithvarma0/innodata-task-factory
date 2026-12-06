@@ -1,0 +1,24 @@
+{
+  "reward": 0.0,
+  "tamper_detected": false,
+  "tamper_reasons": [],
+  "tamper_diff_lines": [],
+  "fail_to_pass_total": 10,
+  "fail_to_pass_passed": 0,
+  "fail_to_pass_failing": [
+    "tests/test_tf_styled_exception_output.py::test_bad_parameter_uses_context_error_style",
+    "tests/test_tf_styled_exception_output.py::test_click_exception_show_accepts_new_keywords_without_style",
+    "tests/test_tf_styled_exception_output.py::test_click_exception_show_styles_error_line_when_color_true",
+    "tests/test_tf_styled_exception_output.py::test_click_exception_show_suppresses_style_when_color_false",
+    "tests/test_tf_styled_exception_output.py::test_context_color_false_suppresses_error_style",
+    "tests/test_tf_styled_exception_output.py::test_error_style_is_inherited_by_subcontexts",
+    "tests/test_tf_styled_exception_output.py::test_file_error_uses_context_error_style",
+    "tests/test_tf_styled_exception_output.py::test_invalid_style_mapping_raises_same_error_as_click_style",
+    "tests/test_tf_styled_exception_output.py::test_no_args_is_help_accepts_color_and_style_keywords",
+    "tests/test_tf_styled_exception_output.py::test_usage_error_from_context_settings_styles_only_error_line"
+  ],
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_failed": [],
+  "integrity_canaries": 1,
+  "report_found": true
+}

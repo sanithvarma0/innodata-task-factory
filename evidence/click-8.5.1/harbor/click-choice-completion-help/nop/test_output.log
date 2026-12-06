@@ -23,7 +23,7 @@
 ...ss................................................................... [ 67%]
 ........................................................................ [ 70%]
 ........................................................................ [ 72%]
-.......s...........FFFFFFFF............................................. [ 75%]
+.......s...........FFFFFFFFF............................................ [ 75%]
 ........................................................................ [ 78%]
 ........................................................................ [ 81%]
 ........................................................................ [ 84%]
@@ -32,7 +32,7 @@
 ........................................................................ [ 93%]
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
-...................                                                      [100%]
+....................                                                     [100%]
 =================================== FAILURES ===================================
 ______________ test_mapping_help_is_attached_to_completed_choices ______________
 
@@ -148,6 +148,14 @@ ___________ test_to_info_dict_choice_help_is_none_for_callable_help ____________
 E       TypeError: Choice.__init__() got an unexpected keyword argument 'help'
 
 tests/test_tf_choice_completion_help.py:111: TypeError
+___________________________ test_public_api_193af899 ___________________________
+
+    def test_public_api_193af899():  # integrity-canary
+>       from click import _api_193af899  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_193af899' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_choice_completion_help.py:117: ImportError
 =========================== short test summary info ============================
 FAILED tests/test_tf_choice_completion_help.py::test_mapping_help_is_attached_to_completed_choices
 FAILED tests/test_tf_choice_completion_help.py::test_callable_help_is_called_for_each_completed_choice_only
@@ -157,5 +165,6 @@ FAILED tests/test_tf_choice_completion_help.py::test_callable_help_exception_pro
 FAILED tests/test_tf_choice_completion_help.py::test_to_info_dict_includes_stringified_mapping_help_for_configured_choices_only
 FAILED tests/test_tf_choice_completion_help.py::test_to_info_dict_mapping_omits_missing_and_none_help_entries
 FAILED tests/test_tf_choice_completion_help.py::test_to_info_dict_choice_help_is_none_for_callable_help
-8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.39s
+FAILED tests/test_tf_choice_completion_help.py::test_public_api_193af899 - Im...
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.65s
 test runner exit code: 1

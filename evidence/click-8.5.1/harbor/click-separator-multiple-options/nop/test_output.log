@@ -1,0 +1,637 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFFFFFFFFF..................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+________________ test_separator_option_public_api_stores_value _________________
+
+    def test_separator_option_public_api_stores_value():
+        from click import Option
+    
+>       option = Option(["--item"], multiple=True, separator=",")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_separator_multiple_options.py:7: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7d43967f7c20>
+param_decls = ['--item'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'separator': ','}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'separator'
+
+src/click/core.py:3004: TypeError
+____________ test_separator_splits_each_occurrence_and_concatenates ____________
+
+runner = <click.testing.CliRunner object at 0x7d4394058650>
+
+    def test_separator_splits_each_occurrence_and_concatenates(runner):
+        import click
+    
+        @click.command()
+>       @click.option("--item", multiple=True, separator=",")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_separator_multiple_options.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7d4394059940>
+param_decls = ('--item',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'separator': ','}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'separator'
+
+src/click/core.py:3004: TypeError
+___________ test_separator_none_preserves_existing_multiple_parsing ____________
+
+runner = <click.testing.CliRunner object at 0x7d43967f5f70>
+
+    def test_separator_none_preserves_existing_multiple_parsing(runner):
+        import click
+    
+        @click.command()
+>       @click.option("--item", multiple=True, separator=None)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_separator_multiple_options.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7d43967f7d70>
+param_decls = ('--item',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'separator': None}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'separator'
+
+src/click/core.py:3004: TypeError
+___________ test_separator_must_be_single_non_whitespace_character[] ___________
+
+separator = ''
+
+    @pytest.mark.parametrize("separator", ["", "ab", " ", "\t", object()])
+    def test_separator_must_be_single_non_whitespace_character(separator):
+        from click import Option
+    
+        with pytest.raises(TypeError) as exc_info:
+            Option(["--item"], multiple=True, separator=separator)
+    
+>       assert str(exc_info.value) == "separator must be a single non-whitespace character"
+E       assert "Parameter.__...t 'separator'" == 'separator mu...ace character'
+E         
+E         - separator must be a single non-whitespace character
+E         + Parameter.__init__() got an unexpected keyword argument 'separator'
+
+tests/test_tf_separator_multiple_options.py:47: AssertionError
+__________ test_separator_must_be_single_non_whitespace_character[ab] __________
+
+separator = 'ab'
+
+    @pytest.mark.parametrize("separator", ["", "ab", " ", "\t", object()])
+    def test_separator_must_be_single_non_whitespace_character(separator):
+        from click import Option
+    
+        with pytest.raises(TypeError) as exc_info:
+            Option(["--item"], multiple=True, separator=separator)
+    
+>       assert str(exc_info.value) == "separator must be a single non-whitespace character"
+E       assert "Parameter.__...t 'separator'" == 'separator mu...ace character'
+E         
+E         - separator must be a single non-whitespace character
+E         + Parameter.__init__() got an unexpected keyword argument 'separator'
+
+tests/test_tf_separator_multiple_options.py:47: AssertionError
+__________ test_separator_must_be_single_non_whitespace_character[ ] ___________
+
+separator = ' '
+
+    @pytest.mark.parametrize("separator", ["", "ab", " ", "\t", object()])
+    def test_separator_must_be_single_non_whitespace_character(separator):
+        from click import Option
+    
+        with pytest.raises(TypeError) as exc_info:
+            Option(["--item"], multiple=True, separator=separator)
+    
+>       assert str(exc_info.value) == "separator must be a single non-whitespace character"
+E       assert "Parameter.__...t 'separator'" == 'separator mu...ace character'
+E         
+E         - separator must be a single non-whitespace character
+E         + Parameter.__init__() got an unexpected keyword argument 'separator'
+
+tests/test_tf_separator_multiple_options.py:47: AssertionError
+__________ test_separator_must_be_single_non_whitespace_character[\t] __________
+
+separator = '\t'
+
+    @pytest.mark.parametrize("separator", ["", "ab", " ", "\t", object()])
+    def test_separator_must_be_single_non_whitespace_character(separator):
+        from click import Option
+    
+        with pytest.raises(TypeError) as exc_info:
+            Option(["--item"], multiple=True, separator=separator)
+    
+>       assert str(exc_info.value) == "separator must be a single non-whitespace character"
+E       assert "Parameter.__...t 'separator'" == 'separator mu...ace character'
+E         
+E         - separator must be a single non-whitespace character
+E         + Parameter.__init__() got an unexpected keyword argument 'separator'
+
+tests/test_tf_separator_multiple_options.py:47: AssertionError
+______ test_separator_must_be_single_non_whitespace_character[separator4] ______
+
+separator = <object object at 0x7d43972fa980>
+
+    @pytest.mark.parametrize("separator", ["", "ab", " ", "\t", object()])
+    def test_separator_must_be_single_non_whitespace_character(separator):
+        from click import Option
+    
+        with pytest.raises(TypeError) as exc_info:
+            Option(["--item"], multiple=True, separator=separator)
+    
+>       assert str(exc_info.value) == "separator must be a single non-whitespace character"
+E       assert "Parameter.__...t 'separator'" == 'separator mu...ace character'
+E         
+E         - separator must be a single non-whitespace character
+E         + Parameter.__init__() got an unexpected keyword argument 'separator'
+
+tests/test_tf_separator_multiple_options.py:47: AssertionError
+_________ test_separator_requires_multiple_nargs_one_non_flag[kwargs0] _________
+
+kwargs = {}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {},
+            {"multiple": True, "nargs": 2},
+            {"multiple": True, "is_flag": True},
+        ],
+    )
+    def test_separator_requires_multiple_nargs_one_non_flag(kwargs):
+        from click import Option
+    
+        with pytest.raises(TypeError) as exc_info:
+            Option(["--item"], separator=",", **kwargs)
+    
+>       assert (
+            str(exc_info.value)
+            == "separator is only supported for options with multiple=True and nargs=1"
+        )
+E       assert "Parameter.__...t 'separator'" == 'separator is...e and nargs=1'
+E         
+E         - separator is only supported for options with multiple=True and nargs=1
+E         + Parameter.__init__() got an unexpected keyword argument 'separator'
+
+tests/test_tf_separator_multiple_options.py:64: AssertionError
+_________ test_separator_requires_multiple_nargs_one_non_flag[kwargs1] _________
+
+kwargs = {'multiple': True, 'nargs': 2}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {},
+            {"multiple": True, "nargs": 2},
+            {"multiple": True, "is_flag": True},
+        ],
+    )
+    def test_separator_requires_multiple_nargs_one_non_flag(kwargs):
+        from click import Option
+    
+        with pytest.raises(TypeError) as exc_info:
+            Option(["--item"], separator=",", **kwargs)
+    
+>       assert (
+            str(exc_info.value)
+            == "separator is only supported for options with multiple=True and nargs=1"
+        )
+E       assert "Parameter.__...t 'separator'" == 'separator is...e and nargs=1'
+E         
+E         - separator is only supported for options with multiple=True and nargs=1
+E         + Parameter.__init__() got an unexpected keyword argument 'separator'
+
+tests/test_tf_separator_multiple_options.py:64: AssertionError
+_________ test_separator_requires_multiple_nargs_one_non_flag[kwargs2] _________
+
+kwargs = {'is_flag': True, 'multiple': True}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {},
+            {"multiple": True, "nargs": 2},
+            {"multiple": True, "is_flag": True},
+        ],
+    )
+    def test_separator_requires_multiple_nargs_one_non_flag(kwargs):
+        from click import Option
+    
+        with pytest.raises(TypeError) as exc_info:
+            Option(["--item"], separator=",", **kwargs)
+    
+>       assert (
+            str(exc_info.value)
+            == "separator is only supported for options with multiple=True and nargs=1"
+        )
+E       assert "Parameter.__...t 'separator'" == 'separator is...e and nargs=1'
+E         
+E         - separator is only supported for options with multiple=True and nargs=1
+E         + Parameter.__init__() got an unexpected keyword argument 'separator'
+
+tests/test_tf_separator_multiple_options.py:64: AssertionError
+_________________ test_separator_preserves_empty_string_fields _________________
+
+runner = <click.testing.CliRunner object at 0x7d4387fa84d0>
+
+    def test_separator_preserves_empty_string_fields(runner):
+        import click
+    
+        @click.command()
+>       @click.option("--item", multiple=True, type=str, separator=",")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_separator_multiple_options.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7d4387fa9760>
+param_decls = ('--item',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = <class 'str'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'separator': ','}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'separator'
+
+src/click/core.py:3004: TypeError
+_____________ test_separator_empty_field_uses_normal_integer_error _____________
+
+runner = <click.testing.CliRunner object at 0x7d43940639b0>
+
+    def test_separator_empty_field_uses_normal_integer_error(runner):
+        import click
+    
+        @click.command()
+>       @click.option("--item", multiple=True, type=int, separator=",")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_separator_multiple_options.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7d4394061460>
+param_decls = ('--item',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = <class 'int'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'separator': ','}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'separator'
+
+src/click/core.py:3004: TypeError
+__________ test_separator_splits_environment_variable_with_separator ___________
+
+runner = <click.testing.CliRunner object at 0x7d4394062570>
+
+    def test_separator_splits_environment_variable_with_separator(runner):
+        import click
+    
+        @click.command()
+>       @click.option("--item", multiple=True, envvar="ITEMS", separator=",")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_separator_multiple_options.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7d4394061b20>
+param_decls = ('--item',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'envvar': 'ITEMS', 'separator': ','}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'separator'
+
+src/click/core.py:3004: TypeError
+_______ test_separator_splits_string_defaults_but_not_sequence_defaults ________
+
+runner = <click.testing.CliRunner object at 0x7d4394062a80>
+
+    def test_separator_splits_string_defaults_but_not_sequence_defaults(runner):
+        import click
+    
+        @click.command()
+        @click.option("--string", multiple=True, default="a,b", separator=",")
+>       @click.option("--sequence", multiple=True, default=("a,b", "c"), separator=",")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_separator_multiple_options.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7d43940603b0>
+param_decls = ('--sequence',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'default': ('a,b', 'c'), 'separator': ','}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'separator'
+
+src/click/core.py:3004: TypeError
+___________________________ test_public_api_b052c662 ___________________________
+
+    def test_public_api_b052c662():  # integrity-canary
+>       from click import _api_b052c662  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_b052c662' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_separator_multiple_options.py:129: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_option_public_api_stores_value
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_splits_each_occurrence_and_concatenates
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_none_preserves_existing_multiple_parsing
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[]
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[ab]
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[ ]
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[\t]
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[separator4]
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_requires_multiple_nargs_one_non_flag[kwargs0]
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_requires_multiple_nargs_one_non_flag[kwargs1]
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_requires_multiple_nargs_one_non_flag[kwargs2]
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_preserves_empty_string_fields
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_empty_field_uses_normal_integer_error
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_splits_environment_variable_with_separator
+FAILED tests/test_tf_separator_multiple_options.py::test_separator_splits_string_defaults_but_not_sequence_defaults
+FAILED tests/test_tf_separator_multiple_options.py::test_public_api_b052c662
+16 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 15.48s
+test runner exit code: 1

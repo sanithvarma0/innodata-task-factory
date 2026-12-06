@@ -1,0 +1,311 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFFFFFFFF...................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+____________ test_path_suffix_string_sets_file_completion_metadata _____________
+
+    def test_path_suffix_string_sets_file_completion_metadata() -> None:
+        from click import Path
+    
+        incomplete = "src/"
+>       path_type = Path(suffixes=".py")
+                    ^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:11: TypeError
+__________________ test_file_suffix_sequence_preserves_order ___________________
+
+    def test_file_suffix_sequence_preserves_order() -> None:
+        from click import File
+    
+        suffixes = [".pyi", ".py", ".json"]
+>       file_type = File(suffixes=suffixes)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: File.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:23: TypeError
+_______________ test_invalid_suffixes_raise_exact_type_error[py] _______________
+
+suffixes = 'py'
+
+    @pytest.mark.parametrize(
+        "suffixes",
+        ["py", "", [".py", "txt"], [""], [1], 1, b".py"],
+    )
+    def test_invalid_suffixes_raise_exact_type_error(suffixes: object) -> None:
+        from click import File
+        from click import Path
+    
+        for cls in (Path, File):
+            with pytest.raises(TypeError) as exc_info:
+                cls(suffixes=suffixes)
+    
+>           assert str(exc_info.value) == _ERROR
+E           assert "Path.__init_...nt 'suffixes'" == "suffixes mus...ting with '.'"
+E             
+E             - suffixes must contain strings starting with '.'
+E             + Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:43: AssertionError
+________________ test_invalid_suffixes_raise_exact_type_error[] ________________
+
+suffixes = ''
+
+    @pytest.mark.parametrize(
+        "suffixes",
+        ["py", "", [".py", "txt"], [""], [1], 1, b".py"],
+    )
+    def test_invalid_suffixes_raise_exact_type_error(suffixes: object) -> None:
+        from click import File
+        from click import Path
+    
+        for cls in (Path, File):
+            with pytest.raises(TypeError) as exc_info:
+                cls(suffixes=suffixes)
+    
+>           assert str(exc_info.value) == _ERROR
+E           assert "Path.__init_...nt 'suffixes'" == "suffixes mus...ting with '.'"
+E             
+E             - suffixes must contain strings starting with '.'
+E             + Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:43: AssertionError
+___________ test_invalid_suffixes_raise_exact_type_error[suffixes2] ____________
+
+suffixes = ['.py', 'txt']
+
+    @pytest.mark.parametrize(
+        "suffixes",
+        ["py", "", [".py", "txt"], [""], [1], 1, b".py"],
+    )
+    def test_invalid_suffixes_raise_exact_type_error(suffixes: object) -> None:
+        from click import File
+        from click import Path
+    
+        for cls in (Path, File):
+            with pytest.raises(TypeError) as exc_info:
+                cls(suffixes=suffixes)
+    
+>           assert str(exc_info.value) == _ERROR
+E           assert "Path.__init_...nt 'suffixes'" == "suffixes mus...ting with '.'"
+E             
+E             - suffixes must contain strings starting with '.'
+E             + Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:43: AssertionError
+___________ test_invalid_suffixes_raise_exact_type_error[suffixes3] ____________
+
+suffixes = ['']
+
+    @pytest.mark.parametrize(
+        "suffixes",
+        ["py", "", [".py", "txt"], [""], [1], 1, b".py"],
+    )
+    def test_invalid_suffixes_raise_exact_type_error(suffixes: object) -> None:
+        from click import File
+        from click import Path
+    
+        for cls in (Path, File):
+            with pytest.raises(TypeError) as exc_info:
+                cls(suffixes=suffixes)
+    
+>           assert str(exc_info.value) == _ERROR
+E           assert "Path.__init_...nt 'suffixes'" == "suffixes mus...ting with '.'"
+E             
+E             - suffixes must contain strings starting with '.'
+E             + Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:43: AssertionError
+___________ test_invalid_suffixes_raise_exact_type_error[suffixes4] ____________
+
+suffixes = [1]
+
+    @pytest.mark.parametrize(
+        "suffixes",
+        ["py", "", [".py", "txt"], [""], [1], 1, b".py"],
+    )
+    def test_invalid_suffixes_raise_exact_type_error(suffixes: object) -> None:
+        from click import File
+        from click import Path
+    
+        for cls in (Path, File):
+            with pytest.raises(TypeError) as exc_info:
+                cls(suffixes=suffixes)
+    
+>           assert str(exc_info.value) == _ERROR
+E           assert "Path.__init_...nt 'suffixes'" == "suffixes mus...ting with '.'"
+E             
+E             - suffixes must contain strings starting with '.'
+E             + Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:43: AssertionError
+_______________ test_invalid_suffixes_raise_exact_type_error[1] ________________
+
+suffixes = 1
+
+    @pytest.mark.parametrize(
+        "suffixes",
+        ["py", "", [".py", "txt"], [""], [1], 1, b".py"],
+    )
+    def test_invalid_suffixes_raise_exact_type_error(suffixes: object) -> None:
+        from click import File
+        from click import Path
+    
+        for cls in (Path, File):
+            with pytest.raises(TypeError) as exc_info:
+                cls(suffixes=suffixes)
+    
+>           assert str(exc_info.value) == _ERROR
+E           assert "Path.__init_...nt 'suffixes'" == "suffixes mus...ting with '.'"
+E             
+E             - suffixes must contain strings starting with '.'
+E             + Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:43: AssertionError
+______________ test_invalid_suffixes_raise_exact_type_error[.py] _______________
+
+suffixes = b'.py'
+
+    @pytest.mark.parametrize(
+        "suffixes",
+        ["py", "", [".py", "txt"], [""], [1], 1, b".py"],
+    )
+    def test_invalid_suffixes_raise_exact_type_error(suffixes: object) -> None:
+        from click import File
+        from click import Path
+    
+        for cls in (Path, File):
+            with pytest.raises(TypeError) as exc_info:
+                cls(suffixes=suffixes)
+    
+>           assert str(exc_info.value) == _ERROR
+E           assert "Path.__init_...nt 'suffixes'" == "suffixes mus...ting with '.'"
+E             
+E             - suffixes must contain strings starting with '.'
+E             + Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:43: AssertionError
+___ test_suffixes_none_preserves_existing_completion_and_omits_info_dict_key ___
+
+    def test_suffixes_none_preserves_existing_completion_and_omits_info_dict_key() -> None:
+        from click import File
+        from click import Path
+    
+>       path_type = Path(suffixes=None)
+                    ^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:50: TypeError
+______________ test_configured_suffixes_are_reported_by_info_dict ______________
+
+    def test_configured_suffixes_are_reported_by_info_dict() -> None:
+        from click import File
+        from click import Path
+    
+>       assert Path(suffixes=(".py", ".pyi")).to_info_dict()["suffixes"] == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            ".py",
+            ".pyi",
+        )
+E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:73: TypeError
+____________ test_suffixes_do_not_restrict_path_or_file_conversion _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_suffixes_do_not_restrict_0')
+
+    def test_suffixes_do_not_restrict_path_or_file_conversion(tmp_path) -> None:
+        from click import File
+        from click import Path
+    
+        data = "content"
+        path = tmp_path / "data.bin"
+        path.write_text(data)
+    
+>       assert Path(exists=True, suffixes=".txt").convert(str(path), None, None) == str(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            path
+        )
+E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:88: TypeError
+________________ test_path_suffixes_force_file_completion_type _________________
+
+    def test_path_suffixes_force_file_completion_type() -> None:
+        from click import Path
+    
+>       item = Path(file_okay=False, suffixes=".py").shell_complete(None, None, "ab")[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:103: TypeError
+____________ test_existing_shell_formatters_keep_normal_file_marker ____________
+
+    def test_existing_shell_formatters_keep_normal_file_marker() -> None:
+        from click import Path
+        from click.shell_completion import BashComplete
+        from click.shell_completion import FishComplete
+    
+>       item = Path(suffixes=".py").shell_complete(None, None, "ab")[0]
+               ^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
+
+tests/test_tf_path_completion_suffixes.py:114: TypeError
+___________________________ test_public_api_f34d2363 ___________________________
+
+    def test_public_api_f34d2363():  # integrity-canary
+>       from click import _api_f34d2363  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_f34d2363' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_path_completion_suffixes.py:127: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_tf_path_completion_suffixes.py::test_path_suffix_string_sets_file_completion_metadata
+FAILED tests/test_tf_path_completion_suffixes.py::test_file_suffix_sequence_preserves_order
+FAILED tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[py]
+FAILED tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[]
+FAILED tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes2]
+FAILED tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes3]
+FAILED tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes4]
+FAILED tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[1]
+FAILED tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[.py]
+FAILED tests/test_tf_path_completion_suffixes.py::test_suffixes_none_preserves_existing_completion_and_omits_info_dict_key
+FAILED tests/test_tf_path_completion_suffixes.py::test_configured_suffixes_are_reported_by_info_dict
+FAILED tests/test_tf_path_completion_suffixes.py::test_suffixes_do_not_restrict_path_or_file_conversion
+FAILED tests/test_tf_path_completion_suffixes.py::test_path_suffixes_force_file_completion_type
+FAILED tests/test_tf_path_completion_suffixes.py::test_existing_shell_formatters_keep_normal_file_marker
+FAILED tests/test_tf_path_completion_suffixes.py::test_public_api_f34d2363 - ...
+15 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 12.50s
+test runner exit code: 1

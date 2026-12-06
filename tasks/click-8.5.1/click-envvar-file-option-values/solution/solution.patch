@@ -1,0 +1,140 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..3eb2d3c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2904,6 +2904,10 @@ class Option(Parameter):
+     :param show_envvar: Controls if an environment variable should be
+         shown on the help page and error messages.
+         Normally, environment variables are not shown.
++    :param envvar_file: If ``True``, an environment variable pointing to
++        a file containing the option value is derived from ``envvar`` or
++        ``auto_envvar_prefix``. If a non-empty string, that exact
++        environment variable name is used for the file path.
+     :param prompt: If set to ``True`` or a non empty string then the
+         user will be prompted for input. If set to ``True`` the prompt
+         will be the option name capitalized. A deprecated option cannot be
+@@ -2979,6 +2983,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    envvar_file: bool | str
+ 
+     def __init__(
+         self,
+@@ -2998,6 +3003,7 @@ class Option(Parameter):
+         hidden: bool = False,
+         show_choices: bool = True,
+         show_envvar: bool = False,
++        envvar_file: bool | str = False,
+         deprecated: bool | str = False,
+         **attrs: t.Any,
+     ) -> None:
+@@ -3053,6 +3059,7 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.envvar_file = envvar_file
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+@@ -3261,6 +3268,53 @@ class Option(Parameter):
+             result += f" (env var: {var_str})"
+         return result
+ 
++    def _iter_envvar_names(self, ctx: Context) -> cabc.Iterator[str]:
++        """Yield explicit or auto-derived environment variable names for this option."""
++        if self.envvar:
++            if isinstance(self.envvar, str):
++                yield self.envvar
++            else:
++                for envvar in self.envvar:
++                    yield str(envvar)
++        elif self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:
++            yield f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
++
++    def _resolve_envvar_file_names(self, ctx: Context) -> tuple[str, ...]:
++        """Return environment variable names that can hold a value-file path."""
++        if not self.envvar_file:
++            return ()
++
++        if isinstance(self.envvar_file, str):
++            return (self.envvar_file,)
++
++        return tuple(f"{envvar}_FILE" for envvar in self._iter_envvar_names(ctx))
++
++    def _read_value_from_envvar_file(self, ctx: Context) -> str | None:
++        for envvar_file in self._resolve_envvar_file_names(ctx):
++            file_path = os.environ.get(envvar_file)
++
++            if not file_path:
++                continue
++
++            try:
++                with open(file_path, newline="") as f:
++                    value = f.read()
++            except OSError as e:
++                raise BadParameter(
++                    f"could not read environment file '{file_path}': {e}",
++                    ctx=ctx,
++                    param=self,
++                ) from e
++
++            if value.endswith("\r\n"):
++                value = value[:-2]
++            elif value.endswith(("\n", "\r")):
++                value = value[:-1]
++
++            return value
++
++        return None
++
+     def _parse_decls(
+         self, decls: cabc.Sequence[str], expose_value: bool
+     ) -> tuple[str, list[str], list[str]]:
+@@ -3407,6 +3461,8 @@ class Option(Parameter):
+             extra_items.append(
+                 _("env var: {var}").format(var=", ".join(extra["envvars"]))
+             )
++        if "envvar_file" in extra:
++            extra_items.append(_("env var file: {var}").format(var=extra["envvar_file"]))
+         if "default" in extra:
+             extra_items.append(_("default: {default}").format(default=extra["default"]))
+         if "range" in extra:
+@@ -3439,6 +3495,11 @@ class Option(Parameter):
+                 else:
+                     extra["envvars"] = tuple(str(d) for d in envvar)
+ 
++            envvar_file_names = self._resolve_envvar_file_names(ctx)
++
++            if envvar_file_names:
++                extra["envvar_file"] = ", ".join(envvar_file_names)
++
+         # Temporarily enable resilient parsing to avoid type casting
+         # failing for the default. Might be possible to extend this to
+         # help formatting in general.
+@@ -3574,6 +3635,11 @@ class Option(Parameter):
+             if rv:
+                 return rv
+ 
++        rv = self._read_value_from_envvar_file(ctx)
++
++        if rv is not None:
++            return rv
++
+         return None
+ 
+     def value_from_envvar(self, ctx: Context) -> t.Any:
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..16fd27e 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -359,7 +359,8 @@ def option(
+     and attaching it to the :attr:`Command.params` list.
+ 
+     For the default option class, refer to :class:`Option` and
+-    :class:`Parameter` for descriptions of parameters.
++    :class:`Parameter` for descriptions of parameters, including
++    ``envvar_file``.
+ 
+     :param cls: the option class to instantiate.  This defaults to
+                 :class:`Option`.

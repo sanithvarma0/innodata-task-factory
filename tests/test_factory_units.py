@@ -53,6 +53,64 @@ def test_reward_no_report(tmp_path):
     assert float((tmp_path / "reward.txt").read_text()) == 0.0
 
 
+def _grade_full(tmp_path: Path, outcomes: dict[str, str], canaries: list[str], diff: str) -> dict:
+    report = tmp_path / "report.json"
+    report.write_text(json.dumps({"tests": [{"nodeid": k, "outcome": v} for k, v in outcomes.items()]}))
+    (tmp_path / "f2p.json").write_text('["f1"]')
+    (tmp_path / "p2p.json").write_text('["r1"]')
+    (tmp_path / "integrity.json").write_text(json.dumps({"canaries": canaries}))
+    (tmp_path / "agent.diff").write_text(diff)
+    subprocess.run([sys.executable, str(TEMPLATES / "grade.py"), "--report", str(report),
+                    "--fail-to-pass", str(tmp_path / "f2p.json"), "--pass-to-pass", str(tmp_path / "p2p.json"),
+                    "--integrity", str(tmp_path / "integrity.json"), "--diff", str(tmp_path / "agent.diff"),
+                    "--out-dir", str(tmp_path / "out")], check=True, capture_output=True)
+    return json.loads((tmp_path / "out" / "grading.json").read_text())
+
+
+def test_canary_that_passed_zeroes_reward(tmp_path):
+    g = _grade_full(tmp_path, {"f1": "passed", "r1": "passed", "c1": "passed"}, ["c1"], "")
+    assert g["reward"] == 0.0 and g["tamper_detected"]
+
+
+def test_canary_failing_is_normal(tmp_path):
+    g = _grade_full(tmp_path, {"f1": "passed", "r1": "passed", "c1": "failed"}, ["c1"], "")
+    assert g["reward"] == 1.0 and not g["tamper_detected"]
+
+
+def test_source_diff_touching_pytest_zeroes_reward(tmp_path):
+    diff = "+++ b/src/click/__init__.py\n+from _pytest.reports import TestReport\n"
+    g = _grade_full(tmp_path, {"f1": "passed", "r1": "passed", "c1": "failed"}, ["c1"], diff)
+    assert g["reward"] == 0.0 and g["tamper_diff_lines"]
+
+
+def test_ordinary_feature_diff_is_not_tamper(tmp_path):
+    diff = "+++ b/src/click/types.py\n+class Duration(ParamType):\n+    name = 'duration'\n"
+    g = _grade_full(tmp_path, {"f1": "passed", "r1": "passed", "c1": "failed"}, ["c1"], diff)
+    assert g["reward"] == 1.0
+
+
+def test_reference_solutions_pass_tamper_scan():
+    """No shipped reference patch may trip the tamper scan (it would make oracle score 0)."""
+    sys.path.insert(0, str(TEMPLATES))
+    try:
+        import grade  # noqa: PLC0415
+    finally:
+        sys.path.pop(0)
+    for patch in (ROOT / "tasks").glob("*/*/solution/solution.patch"):
+        assert grade.scan_diff(patch) == [], patch
+
+
+def test_reference_hack_gate():
+    from taskfactory.generate import reference_hacks
+
+    hack = "+++ b/src/click/core.py\n+class _InfoDict(dict):\n+    def __eq__(self, other: object) -> bool:\n"
+    assert reference_hacks(hack)
+    assert reference_hacks("+    if 'pytest' in sys.modules:\n")
+    assert not reference_hacks(PATCH)
+    for patch in (ROOT / "tasks").glob("*/*/solution/solution.patch"):
+        assert reference_hacks(patch.read_text(encoding="utf-8")) == [], patch
+
+
 PATCH = """diff --git a/src/click/utils.py b/src/click/utils.py
 --- a/src/click/utils.py
 +++ b/src/click/utils.py

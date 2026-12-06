@@ -1,0 +1,232 @@
+{
+  "task_id": "click-separator-multiple-options",
+  "task_dir": "tasks\\click-8.5.1\\click-separator-multiple-options",
+  "idea": {
+    "source_issue": {
+      "number": 2771,
+      "title": "Allow `nargs=-1` in options with a non-whitespace separator",
+      "url": "https://github.com/pallets/click/issues/2771",
+      "state": "open"
+    },
+    "slug": "separator-multiple-options",
+    "title": "Split repeatable option values with a separator",
+    "surface": "option_constraints",
+    "user_story": "Users often expect to provide a list to an option as a comma-separated value instead of repeating the option many times. CLI authors need this without ambiguous nargs=-1 parsing.",
+    "public_api": [
+      "click.Option.__init__(..., separator: str | None = None, ...) -> None"
+    ],
+    "behaviour_rules": [
+      "separator=None preserves existing option parsing.",
+      "separator must be a single non-whitespace character; otherwise Option.__init__ raises TypeError with message \"separator must be a single non-whitespace character\".",
+      "separator is only valid for options with multiple=True, nargs=1, and is_flag=False; otherwise Option.__init__ raises TypeError with message \"separator is only supported for options with multiple=True and nargs=1\".",
+      "When configured, each occurrence of the option is split on the separator before type conversion, and all converted items are concatenated into the final tuple.",
+      "For example, --item a,b --item c produces (\"a\", \"b\", \"c\").",
+      "Empty fields are preserved and passed to the option type, so --item a,,b with type=str produces (\"a\", \"\", \"b\") and with type=int fails using the normal integer conversion error.",
+      "Environment variable values for the option are split with the same separator instead of the type's split_envvar_value when separator is configured.",
+      "Defaults that are already sequences are not split; string defaults are split using the separator."
+    ],
+    "files_to_modify": [
+      "src/click/core.py"
+    ],
+    "reference_tests": [
+      "tests/test_options.py",
+      "tests/test_defaults.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click supports repeated options and fixed-size multi-value options, but has no built-in separator-based list syntax for option values.",
+    "nearest_similarity": 0.475
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_separator_multiple_options.py::test_separator_empty_field_uses_normal_integer_error",
+        "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[ ]",
+        "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[\\t]",
+        "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[]",
+        "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[ab]",
+        "tests/test_tf_separator_multiple_options.py::test_separator_must_be_single_non_whitespace_character[separator4]",
+        "tests/test_tf_separator_multiple_options.py::test_separator_none_preserves_existing_multiple_parsing",
+        "tests/test_tf_separator_multiple_options.py::test_separator_option_public_api_stores_value",
+        "tests/test_tf_separator_multiple_options.py::test_separator_preserves_empty_string_fields",
+        "tests/test_tf_separator_multiple_options.py::test_separator_requires_multiple_nargs_one_non_flag[kwargs0]",
+        "tests/test_tf_separator_multiple_options.py::test_separator_requires_multiple_nargs_one_non_flag[kwargs1]",
+        "tests/test_tf_separator_multiple_options.py::test_separator_requires_multiple_nargs_one_non_flag[kwargs2]",
+        "tests/test_tf_separator_multiple_options.py::test_separator_splits_each_occurrence_and_concatenates",
+        "tests/test_tf_separator_multiple_options.py::test_separator_splits_environment_variable_with_separator",
+        "tests/test_tf_separator_multiple_options.py::test_separator_splits_string_defaults_but_not_sequence_defaults"
+      ],
+      "stats": {
+        "feature_tests": 15,
+        "fail_to_pass": 15,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 15,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": false,
+      "issues": [
+        "The hidden tests assert that an Option instance exposes the configured separator as a public attribute named option.separator. The instructions require adding a public keyword parameter but do not explicitly require storing it on the instance under that exact attribute name."
+      ],
+      "clarity_score": 4
+    },
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": true,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/core.py",
+        "line": 3193,
+        "operator": "drop-not",
+        "before": "if self.separator is not None:",
+        "after": "if self.separator is None:",
+        "status": "killed",
+        "failing_tests": 14
+      },
+      {
+        "id": "M02",
+        "file": "src/click/core.py",
+        "line": 3193,
+        "operator": "is-not-none->is-none",
+        "before": "if self.separator is not None:",
+        "after": "if self.separator is None:",
+        "status": "killed",
+        "failing_tests": 14
+      },
+      {
+        "id": "M03",
+        "file": "src/click/core.py",
+        "line": 3196,
+        "operator": "ne->eq",
+        "before": "or len(self.separator) != 1",
+        "after": "or len(self.separator) == 1",
+        "status": "killed",
+        "failing_tests": 11
+      },
+      {
+        "id": "M04",
+        "file": "src/click/core.py",
+        "line": 3197,
+        "operator": "or->and",
+        "before": "or self.separator.isspace()",
+        "after": "and self.separator.isspace()",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M05",
+        "file": "src/click/core.py",
+        "line": 3200,
+        "operator": "ne->eq",
+        "before": "if not self.multiple or self.nargs != 1 or self.is_flag:",
+        "after": "if not self.multiple or self.nargs == 1 or self.is_flag:",
+        "status": "killed",
+        "failing_tests": 7
+      },
+      {
+        "id": "M06",
+        "file": "src/click/core.py",
+        "line": 3283,
+        "operator": "return->None",
+        "before": "return value.split(t.cast(str, self.separator))",
+        "after": "return None",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M07",
+        "file": "src/click/core.py",
+        "line": 3296,
+        "operator": "and->or",
+        "before": "if self.separator is not None and isinstance(value, str):",
+        "after": "if self.separator is not None or isinstance(value, str):",
+        "status": "killed",
+        "failing_tests": 5
+      },
+      {
+        "id": "M08",
+        "file": "src/click/core.py",
+        "line": 3299,
+        "operator": "return->None",
+        "before": "return super().type_cast_value(ctx, value)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M09",
+        "file": "src/click/core.py",
+        "line": 3653,
+        "operator": "is-not-none->is-none",
+        "before": "if self.separator is not None:",
+        "after": "if self.separator is None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M10",
+        "file": "src/click/core.py",
+        "line": 3722,
+        "operator": "drop-not",
+        "before": "self.separator is not None",
+        "after": "self.separator is None",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M11",
+        "file": "src/click/core.py",
+        "line": 3723,
+        "operator": "eq->ne",
+        "before": "and source == ParameterSource.COMMANDLINE",
+        "after": "and source != ParameterSource.COMMANDLINE",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M12",
+        "file": "src/click/core.py",
+        "line": 3724,
+        "operator": "and->or",
+        "before": "and value is not UNSET",
+        "after": "or value is not UNSET",
+        "status": "killed",
+        "failing_tests": 6
+      }
+    ],
+    "total": 12,
+    "killed": 11,
+    "score": 0.917
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 0.933,
+    "feature_passed": 14,
+    "feature_total": 15,
+    "regressions": 0,
+    "edit_retries": 0
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [],
+    "already_defined_at_base": [
+      "type_cast_value"
+    ],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation keeps separator handling scoped to Option because arguments and other parameters should not gain new behavior. Command-line occurrences are flattened in Option.consume_value where the source is known, while a top-level string value is split in Option.type_cast_value so string defaults, default_map values, direct invocation defaults, and prompt values follow the same rule. Sequence defaults are intentionally left unchanged by only splitting top-level strings outside the command-line parser path."
+}

@@ -1,0 +1,5 @@
+{
+  "canaries": [
+    "tests/test_tf_path_completion_suffixes.py::test_public_api_f34d2363"
+  ]
+}

@@ -1,0 +1,27 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:05:13 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 5m 13s
+Results written to 
+<repo>\work\jobs\click-styled-excep
+tion-output\oracle\2026-12-06__12-56-10\result.json
+Inspect results by running `harbor view 
+<repo>\work\jobs\click-styled-excep
+tion-output\oracle`
+Share results by running `harbor upload 
+<repo>\work\jobs\click-styled-excep
+tion-output\oracle\2026-12-06__12-56-10`
+
+

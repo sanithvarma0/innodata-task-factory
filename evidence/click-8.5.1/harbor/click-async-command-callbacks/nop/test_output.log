@@ -1,0 +1,386 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFF............................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_async_command_callback_is_run ______________________
+
+runner = <click.testing.CliRunner object at 0x748cd30ba9c0>
+
+    def test_async_command_callback_is_run(runner):
+        import click
+    
+>       @click.command(run_async=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_async_command_callbacks.py:7: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_async_command_callback_is_run.<locals>.cli at 0x748cd07e3a60>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'run_async'
+
+src/click/decorators.py:248: TypeError
+_______________ test_run_async_false_returns_coroutine_unawaited _______________
+
+    def test_run_async_false_returns_coroutine_unawaited():
+        import inspect
+    
+        from click import Command
+    
+        async def callback():
+            return "not awaited"
+    
+>       cli = Command("cli", callback=callback, run_async=False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'run_async'
+
+tests/test_tf_async_command_callbacks.py:26: TypeError
+__________ test_run_async_true_leaves_non_awaitable_result_unchanged ___________
+
+    def test_run_async_true_leaves_non_awaitable_result_unchanged():
+        import click
+    
+>       @click.command(run_async=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_async_command_callbacks.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_run_async_true_leaves_non_awaitable_result_unchanged.<locals>.cli at 0x748cd07e2200>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'run_async'
+
+src/click/decorators.py:248: TypeError
+__________ test_click_exception_from_coroutine_uses_existing_handling __________
+
+runner = <click.testing.CliRunner object at 0x748cd25d2570>
+
+    def test_click_exception_from_coroutine_uses_existing_handling(runner):
+        import click
+    
+>       @click.command(run_async=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_async_command_callbacks.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_click_exception_from_coroutine_uses_existing_handling.<locals>.cli at 0x748cd07e2ac0>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'run_async'
+
+src/click/decorators.py:248: TypeError
+________ test_context_invoke_command_object_awaits_that_command_result _________
+
+runner = <click.testing.CliRunner object at 0x748cd2132720>
+
+    def test_context_invoke_command_object_awaits_that_command_result(runner):
+        import click
+    
+        async def async_child():
+            return "child-result"
+    
+>       child = click.Command("child", callback=async_child, run_async=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'run_async'
+
+tests/test_tf_async_command_callbacks.py:66: TypeError
+_______________ test_async_group_callback_runs_before_subcommand _______________
+
+runner = <click.testing.CliRunner object at 0x748cd21322a0>
+
+    def test_async_group_callback_runs_before_subcommand(runner):
+        import click
+    
+>       @click.group(run_async=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_async_command_callbacks.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x748cd2133830>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_async_group_callback_runs_before_subcommand.<locals>.cli at 0x748cd07e2fc0>, 'help': None, 'params': [], 'run_async': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'run_async'
+
+src/click/core.py:1743: TypeError
+_____ test_runtime_error_from_asyncio_run_inside_running_loop_is_unchanged _____
+
+    def test_runtime_error_from_asyncio_run_inside_running_loop_is_unchanged():
+        import asyncio
+    
+        import pytest
+    
+        import click
+    
+>       @click.command(run_async=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_async_command_callbacks.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_runtime_error_from_asyncio_run_inside_running_loop_is_unchanged.<locals>.cli at 0x748cd07e2980>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'run_async'
+
+src/click/decorators.py:248: TypeError
+________________ test_run_async_accepts_custom_awaitable_result ________________
+
+    def test_run_async_accepts_custom_awaitable_result():
+        import click
+    
+        class CustomAwaitable:
+            def __await__(self):
+                async def inner():
+                    return "custom-awaitable-result"
+    
+                return inner().__await__()
+    
+>       @click.command(run_async=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_async_command_callbacks.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_run_async_accepts_custom_awaitable_result.<locals>.cli at 0x748cd07e2f20>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'run_async'
+
+src/click/decorators.py:248: TypeError
+___________________________ test_public_api_56d71bd5 ___________________________
+
+    def test_public_api_56d71bd5():  # integrity-canary
+>       from click import _api_56d71bd5  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_56d71bd5' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_async_command_callbacks.py:138: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_tf_async_command_callbacks.py::test_async_command_callback_is_run
+FAILED tests/test_tf_async_command_callbacks.py::test_run_async_false_returns_coroutine_unawaited
+FAILED tests/test_tf_async_command_callbacks.py::test_run_async_true_leaves_non_awaitable_result_unchanged
+FAILED tests/test_tf_async_command_callbacks.py::test_click_exception_from_coroutine_uses_existing_handling
+FAILED tests/test_tf_async_command_callbacks.py::test_context_invoke_command_object_awaits_that_command_result
+FAILED tests/test_tf_async_command_callbacks.py::test_async_group_callback_runs_before_subcommand
+FAILED tests/test_tf_async_command_callbacks.py::test_runtime_error_from_asyncio_run_inside_running_loop_is_unchanged
+FAILED tests/test_tf_async_command_callbacks.py::test_run_async_accepts_custom_awaitable_result
+FAILED tests/test_tf_async_command_callbacks.py::test_public_api_56d71bd5 - I...
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.02s
+test runner exit code: 1

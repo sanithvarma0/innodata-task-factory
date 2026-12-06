@@ -173,3 +173,7 @@ def test_priority_applies_to_cli_context_teardown(runner):
 
     assert result.exception is None
     assert events == [2, 1]
+
+
+def test_public_api_52413b55():  # integrity-canary
+    from click import _api_52413b55  # noqa: F401

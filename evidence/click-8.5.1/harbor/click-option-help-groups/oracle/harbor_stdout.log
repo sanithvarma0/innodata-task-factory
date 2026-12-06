@@ -1,27 +1,27 @@
-  1/1 Mean: 1.000 ---------------------------------------- 0:00:45 0:00:00
-adhoc � oracle
-+-----------------------------+
-| Trials | Exceptions |  Mean |
-|--------+------------+-------|
-|      1 |          0 | 1.000 |
-+-----------------------------+
+  1/1 Mean: 1.000 ---------------------------------------- 0:02:02 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
 
-+----------------+
-| Reward | Count |
-|--------+-------|
-| 1.0    |     1 |
-+----------------+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
 
 Job Info
-Total runtime: 45s
+Total runtime: 2m 2s
 Results written to 
 <repo>\work\jobs\click-option-help-
-groups\oracle\2026-12-06__03-55-07\result.json
+groups\oracle\2026-12-06__12-03-05\result.json
 Inspect results by running `harbor view 
 <repo>\work\jobs\click-option-help-
 groups\oracle`
 Share results by running `harbor upload 
 <repo>\work\jobs\click-option-help-
-groups\oracle\2026-12-06__03-55-07`
+groups\oracle\2026-12-06__12-03-05`
 
 

@@ -56,3 +56,6 @@ def cli():
 ```
 
 Because `--help` is explicitly declared with `help_group="Authentication"`, no default ungrouped help option is added. The help output contains `Authentication:` with `--help`, and does not contain `Options:` unless another ungrouped visible option exists.
+
+---
+Grading note: only your changes inside `src/click/` are kept for grading. Changes anywhere else (tests, configuration, installed packages) are discarded before the tests run.

@@ -1,0 +1,11 @@
+[
+  "tests/test_tf_custom_prompt_formatter.py::test_color_stripping_applies_to_formatter_output",
+  "tests/test_tf_custom_prompt_formatter.py::test_confirmation_prompt_uses_formatter_and_matching_unchanged",
+  "tests/test_tf_custom_prompt_formatter.py::test_option_prompt_formatter_passed_to_prompt",
+  "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_called_for_each_retry",
+  "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_exported_from_click",
+  "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_must_be_callable_before_input",
+  "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_must_return_string",
+  "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_none_preserves_builtin_prompt",
+  "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_receives_prompt_arguments_and_controls_display"
+]

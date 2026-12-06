@@ -1,0 +1,16 @@
+[
+  "tests/test_tf_path_completion_suffixes.py::test_configured_suffixes_are_reported_by_info_dict",
+  "tests/test_tf_path_completion_suffixes.py::test_existing_shell_formatters_keep_normal_file_marker",
+  "tests/test_tf_path_completion_suffixes.py::test_file_suffix_sequence_preserves_order",
+  "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[.py]",
+  "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[1]",
+  "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[]",
+  "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[py]",
+  "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes2]",
+  "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes3]",
+  "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes4]",
+  "tests/test_tf_path_completion_suffixes.py::test_path_suffix_string_sets_file_completion_metadata",
+  "tests/test_tf_path_completion_suffixes.py::test_path_suffixes_force_file_completion_type",
+  "tests/test_tf_path_completion_suffixes.py::test_suffixes_do_not_restrict_path_or_file_conversion",
+  "tests/test_tf_path_completion_suffixes.py::test_suffixes_none_preserves_existing_completion_and_omits_info_dict_key"
+]

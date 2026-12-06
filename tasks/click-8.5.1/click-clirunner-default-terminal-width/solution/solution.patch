@@ -1,0 +1,71 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..b6d49b7 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -336,6 +336,12 @@ class CliRunner:
+         ``1`` and ``2`` via :func:`os.dup2` to a temporary file, also catching
+         output from stale stream references, C extensions, and subprocesses.
+         ``fd`` is not supported on Windows.
++    :param terminal_width: Default width to pass to the command context when
++        :meth:`invoke` is called without an explicit ``terminal_width`` extra.
++        A value of ``0`` disables practical wrapping by using a very large width.
++
++    .. versionchanged:: 8.5.0
++        Added the ``terminal_width`` parameter.
+ 
+     .. versionchanged:: 8.4.0
+         Added the ``capture`` parameter. The default ``sys`` mode no longer exposes the
+@@ -355,6 +361,7 @@ class CliRunner:
+     echo_stdin: bool
+     catch_exceptions: bool
+     capture: CaptureMode
++    terminal_width: int | None
+ 
+     def __init__(
+         self,
+@@ -363,6 +370,7 @@ class CliRunner:
+         echo_stdin: bool = False,
+         catch_exceptions: bool = True,
+         capture: CaptureMode = "sys",
++        terminal_width: int | None = None,
+     ) -> None:
+         if capture not in {"sys", "fd"}:
+             raise ValueError(
+@@ -372,11 +380,18 @@ class CliRunner:
+             raise ValueError(
+                 f"capture={capture!r} is not supported on Windows. Use 'sys'."
+             )
++        if terminal_width is not None and (
++            not isinstance(terminal_width, int)
++            or isinstance(terminal_width, bool)
++            or terminal_width < 0
++        ):
++            raise ValueError("terminal_width must be None or a non-negative integer")
+         self.charset = charset
+         self.env = env or {}
+         self.echo_stdin = echo_stdin
+         self.catch_exceptions = catch_exceptions
+         self.capture = capture
++        self.terminal_width = terminal_width
+ 
+     def get_default_prog_name(self, cli: Command) -> str:
+         """Given a command object it will return the default program name
+@@ -662,6 +677,18 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
++        if "terminal_width" in extra:
++            if (
++                isinstance(extra["terminal_width"], int)
++                and not isinstance(extra["terminal_width"], bool)
++                and extra["terminal_width"] == 0
++            ):
++                extra["terminal_width"] = 1000000
++        elif self.terminal_width is not None:
++            extra["terminal_width"] = (
++                1000000 if self.terminal_width == 0 else self.terminal_width
++            )
++
+         with self.isolation(input=input, env=env, color=color) as outstreams:
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working

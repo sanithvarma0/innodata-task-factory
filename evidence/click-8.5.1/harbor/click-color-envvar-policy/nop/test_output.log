@@ -1,0 +1,277 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFFFF.......................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+_____________________ test_context_accepts_standard_policy _____________________
+
+    def test_context_accepts_standard_policy():
+        from click import Command, Context
+    
+>       ctx = Context(Command("cli"), color_envvar_policy="standard")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'color_envvar_policy'
+
+tests/test_tf_color_envvar_policy.py:7: TypeError
+_____________________ test_context_rejects_unknown_policy ______________________
+
+    def test_context_rejects_unknown_policy():
+        from click import Command, Context
+    
+        with pytest.raises(ValueError) as e:
+>           Context(Command("cli"), color_envvar_policy="other")
+E           TypeError: Context.__init__() got an unexpected keyword argument 'color_envvar_policy'
+
+tests/test_tf_color_envvar_policy.py:16: TypeError
+__________________ test_force_color_keeps_ansi_for_color_none __________________
+
+runner = <click.testing.CliRunner object at 0x7e18ecfd2690>
+
+    def test_force_color_keeps_ansi_for_color_none(runner):
+        import click
+    
+        @click.command(context_settings={"color_envvar_policy": "standard"})
+        def cli():
+            click.secho("ok", fg="green")
+    
+        result = runner.invoke(cli, env={"FORCE_COLOR": "1"})
+    
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'color_envvar_policy'")>.exit_code
+
+tests/test_tf_color_envvar_policy.py:30: AssertionError
+________________ test_no_color_strips_ansi_and_takes_precedence ________________
+
+runner = <click.testing.CliRunner object at 0x7e18ecfd1130>
+
+    def test_no_color_strips_ansi_and_takes_precedence(runner):
+        import click
+    
+        @click.command(context_settings={"color_envvar_policy": "standard"})
+        def cli():
+            click.secho("stop", fg="red")
+    
+        result = runner.invoke(cli, env={"NO_COLOR": "1", "FORCE_COLOR": "1"})
+    
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'color_envvar_policy'")>.exit_code
+
+tests/test_tf_color_envvar_policy.py:43: AssertionError
+_______________ test_empty_color_environment_values_are_ignored ________________
+
+runner = <click.testing.CliRunner object at 0x7e18ecfd13d0>
+
+    def test_empty_color_environment_values_are_ignored(runner):
+        import click
+    
+        @click.command(context_settings={"color_envvar_policy": "standard"})
+        def cli():
+            click.secho("tty", fg="blue")
+    
+        result = runner.invoke(cli, env={"NO_COLOR": "", "FORCE_COLOR": ""})
+    
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'color_envvar_policy'")>.exit_code
+
+tests/test_tf_color_envvar_policy.py:56: AssertionError
+____________ test_explicit_color_true_is_not_overridden_by_no_color ____________
+
+runner = <click.testing.CliRunner object at 0x7e18ecfd15e0>
+
+    def test_explicit_color_true_is_not_overridden_by_no_color(runner):
+        import click
+    
+        @click.command(context_settings={"color_envvar_policy": "standard"})
+        def cli():
+            click.secho("keep", fg="yellow", color=True)
+    
+        result = runner.invoke(cli, env={"NO_COLOR": "1"})
+    
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'color_envvar_policy'")>.exit_code
+
+tests/test_tf_color_envvar_policy.py:69: AssertionError
+___ test_explicit_command_main_color_false_is_not_overridden_by_force_color ____
+
+runner = <click.testing.CliRunner object at 0x7e18ecfd1fa0>
+
+    def test_explicit_command_main_color_false_is_not_overridden_by_force_color(runner):
+        import click
+    
+        @click.command(context_settings={"color_envvar_policy": "standard"})
+        def cli():
+            click.secho("plain", fg="cyan")
+    
+        with runner.isolation(env={"FORCE_COLOR": "1"}) as outstreams:
+>           cli.main(args=[], prog_name="cli", standalone_mode=False, color=False)
+
+tests/test_tf_color_envvar_policy.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1559: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = [], parent = None
+extra = {'color': False, 'color_envvar_policy': 'standard'}
+key = 'color_envvar_policy', value = 'standard'
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'color_envvar_policy'
+
+src/click/core.py:1361: TypeError
+_________ test_help_render_honors_force_color_when_policy_is_standard __________
+
+runner = <click.testing.CliRunner object at 0x7e18ef4f50d0>
+
+    def test_help_render_honors_force_color_when_policy_is_standard(runner):
+        import click
+    
+        @click.command(
+            context_settings={"color_envvar_policy": "standard"},
+            help=click.style("Colored help", fg="magenta"),
+        )
+        def cli():
+            pass
+    
+        result = runner.invoke(cli, ["--help"], env={"FORCE_COLOR": "1"})
+    
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'color_envvar_policy'")>.exit_code
+
+tests/test_tf_color_envvar_policy.py:99: AssertionError
+__________________ test_style_aware_prompt_honors_force_color __________________
+
+runner = <click.testing.CliRunner object at 0x7e18edff4d40>
+
+    def test_style_aware_prompt_honors_force_color(runner):
+        import click
+    
+        @click.command(context_settings={"color_envvar_policy": "standard"})
+        def cli():
+            click.prompt(click.style("Name", fg="red"))
+    
+        result = runner.invoke(cli, input="Ada\n", env={"FORCE_COLOR": "1"})
+    
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'color_envvar_policy'")>.exit_code
+
+tests/test_tf_color_envvar_policy.py:112: AssertionError
+________________ test_policy_is_inherited_and_can_be_overridden ________________
+
+runner = <click.testing.CliRunner object at 0x7e18edff6de0>
+
+    def test_policy_is_inherited_and_can_be_overridden(runner):
+        import click
+    
+        @click.group(context_settings={"color_envvar_policy": "standard"})
+        def cli():
+            pass
+    
+        @cli.command()
+        def inherited():
+            click.secho("child", fg="green")
+    
+        @cli.command(context_settings={"color_envvar_policy": "ignore"})
+        def overridden():
+            click.secho("child", fg="green")
+    
+        inherited_result = runner.invoke(cli, ["inherited"], env={"FORCE_COLOR": "1"})
+        overridden_result = runner.invoke(cli, ["overridden"], env={"FORCE_COLOR": "1"})
+    
+>       assert inherited_result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'color_envvar_policy'")>.exit_code
+
+tests/test_tf_color_envvar_policy.py:134: AssertionError
+___________________________ test_public_api_e57866c9 ___________________________
+
+    def test_public_api_e57866c9():  # integrity-canary
+>       from click import _api_e57866c9  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_e57866c9' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_color_envvar_policy.py:141: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_tf_color_envvar_policy.py::test_context_accepts_standard_policy
+FAILED tests/test_tf_color_envvar_policy.py::test_context_rejects_unknown_policy
+FAILED tests/test_tf_color_envvar_policy.py::test_force_color_keeps_ansi_for_color_none
+FAILED tests/test_tf_color_envvar_policy.py::test_no_color_strips_ansi_and_takes_precedence
+FAILED tests/test_tf_color_envvar_policy.py::test_empty_color_environment_values_are_ignored
+FAILED tests/test_tf_color_envvar_policy.py::test_explicit_color_true_is_not_overridden_by_no_color
+FAILED tests/test_tf_color_envvar_policy.py::test_explicit_command_main_color_false_is_not_overridden_by_force_color
+FAILED tests/test_tf_color_envvar_policy.py::test_help_render_honors_force_color_when_policy_is_standard
+FAILED tests/test_tf_color_envvar_policy.py::test_style_aware_prompt_honors_force_color
+FAILED tests/test_tf_color_envvar_policy.py::test_policy_is_inherited_and_can_be_overridden
+FAILED tests/test_tf_color_envvar_policy.py::test_public_api_e57866c9 - Impor...
+11 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 14.67s
+test runner exit code: 1

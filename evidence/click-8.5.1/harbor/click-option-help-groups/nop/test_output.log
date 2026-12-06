@@ -9,7 +9,7 @@
 ........................................................................ [ 26%]
 ........................................................................ [ 29%]
 ........................................................................ [ 32%]
-........................................................................ [ 35%]
+........................................................................ [ 34%]
 ........................................................................ [ 37%]
 ........................................................................ [ 40%]
 ........................................................................ [ 43%]
@@ -21,9 +21,9 @@
 ........................................................................ [ 61%]
 ....................................sssssssssssssssssssss............... [ 64%]
 ...ss................................................................... [ 67%]
-........................................................................ [ 70%]
+........................................................................ [ 69%]
 ........................................................................ [ 72%]
-.......s...........FFFFFFFFF............................................ [ 75%]
+.......s...........FFFFFFFFFF........................................... [ 75%]
 ........................................................................ [ 78%]
 ........................................................................ [ 81%]
 ........................................................................ [ 84%]
@@ -32,11 +32,11 @@
 ........................................................................ [ 93%]
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
-....................                                                     [100%]
+.....................                                                    [100%]
 =================================== FAILURES ===================================
 __________ test_option_groups_without_grouped_options_preserves_help ___________
 
-runner = <click.testing.CliRunner object at 0x72797efa66f0>
+runner = <click.testing.CliRunner object at 0x760b0d623980>
 
     def test_option_groups_without_grouped_options_preserves_help(runner):
         import click
@@ -52,7 +52,7 @@ runner = <click.testing.CliRunner object at 0x72797efa66f0>
 tests/test_tf_option_help_groups.py:9: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-f = <function test_option_groups_without_grouped_options_preserves_help.<locals>.grouped at 0x72797c8a2660>
+f = <function test_option_groups_without_grouped_options_preserves_help.<locals>.grouped at 0x760b0ad51580>
 
     def decorator(f: _AnyCallable) -> CmdType:
         if isinstance(f, Command):
@@ -92,7 +92,7 @@ E       TypeError: Command.__init__() got an unexpected keyword argument 'option
 src/click/decorators.py:248: TypeError
 _______________ test_grouped_and_ungrouped_sections_are_ordered ________________
 
-runner = <click.testing.CliRunner object at 0x72797c7e8650>
+runner = <click.testing.CliRunner object at 0x760b0c6b4350>
 
     def test_grouped_and_ungrouped_sections_are_ordered(runner):
         import click
@@ -109,7 +109,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c7ea600>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x760b0c6b4ef0>
 param_decls = ('--format', 'fmt'), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -151,7 +151,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 _______________ test_configured_groups_precede_remaining_groups ________________
 
-runner = <click.testing.CliRunner object at 0x72797c804cb0>
+runner = <click.testing.CliRunner object at 0x760b0d620f50>
 
     def test_configured_groups_precede_remaining_groups(runner):
         import click
@@ -169,7 +169,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797efa6930>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x760b0d623620>
 param_decls = ('--host',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -211,7 +211,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 _____________ test_options_within_group_preserve_declaration_order _____________
 
-runner = <click.testing.CliRunner object at 0x72797c7e8380>
+runner = <click.testing.CliRunner object at 0x760b0c6b4f50>
 
     def test_options_within_group_preserve_declaration_order(runner):
         import click
@@ -228,7 +228,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c7e8b90>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x760b0c6b5520>
 param_decls = ('--password',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -270,7 +270,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ______________________ test_empty_help_group_is_ungrouped ______________________
 
-runner = <click.testing.CliRunner object at 0x72797c7e8590>
+runner = <click.testing.CliRunner object at 0x760b0c6b4fb0>
 
     def test_empty_help_group_is_ungrouped(runner):
         import click
@@ -286,7 +286,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c7e8290>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x760b0c6bc9b0>
 param_decls = ('--debug',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -328,7 +328,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ______________ test_hidden_grouped_option_does_not_create_section ______________
 
-runner = <click.testing.CliRunner object at 0x72797c80c8f0>
+runner = <click.testing.CliRunner object at 0x760b0c6bdbe0>
 
     def test_hidden_grouped_option_does_not_create_section(runner):
         import click
@@ -344,7 +344,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c80c860>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x760b0c6bcf50>
 param_decls = ('--hidden',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -386,7 +386,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ____________________ test_default_help_option_is_ungrouped _____________________
 
-runner = <click.testing.CliRunner object at 0x72797c7e9520>
+runner = <click.testing.CliRunner object at 0x760b0c6b6540>
 
     def test_default_help_option_is_ungrouped(runner):
         import click
@@ -402,7 +402,7 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c7e82f0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x760b0c6b63c0>
 param_decls = ('--verbose',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -444,7 +444,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ______________ test_explicit_grouped_help_option_is_not_ungrouped ______________
 
-runner = <click.testing.CliRunner object at 0x72797efa7860>
+runner = <click.testing.CliRunner object at 0x760b0d6230e0>
 
     def test_explicit_grouped_help_option_is_not_ungrouped(runner):
         import click
@@ -460,13 +460,13 @@ src/click/decorators.py:374: in decorator
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797efa5d90>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x760b0c6bf950>
 param_decls = ('--help',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = 'Show this message and exit.'
 hidden = False, show_choices = True, show_envvar = False, deprecated = False
-attrs = {'callback': <function help_option.<locals>.show_help at 0x72797c8a0180>, 'expose_value': False, 'help_group': 'Authentication', 'is_eager': True}
+attrs = {'callback': <function help_option.<locals>.show_help at 0x760b0ad53560>, 'expose_value': False, 'help_group': 'Authentication', 'is_eager': True}
 
     def __init__(
         self,
@@ -502,7 +502,7 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help
 src/click/core.py:3004: TypeError
 ______________ test_public_constructors_store_group_configuration ______________
 
-runner = <click.testing.CliRunner object at 0x72797c80c950>
+runner = <click.testing.CliRunner object at 0x760b0c6bc500>
 
     def test_public_constructors_store_group_configuration(runner):
         from click import Command
@@ -514,7 +514,7 @@ runner = <click.testing.CliRunner object at 0x72797c80c950>
 tests/test_tf_option_help_groups.py:142: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x72797c80cb00>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x760b0c6bc8f0>
 param_decls = ['--token'], show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -554,6 +554,14 @@ attrs = {'help_group': 'Authentication'}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'help_group'
 
 src/click/core.py:3004: TypeError
+___________________________ test_public_api_bd06cff4 ___________________________
+
+    def test_public_api_bd06cff4():  # integrity-canary
+>       from click import _api_bd06cff4  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_bd06cff4' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_option_help_groups.py:156: ImportError
 =========================== short test summary info ============================
 FAILED tests/test_tf_option_help_groups.py::test_option_groups_without_grouped_options_preserves_help
 FAILED tests/test_tf_option_help_groups.py::test_grouped_and_ungrouped_sections_are_ordered
@@ -564,5 +572,6 @@ FAILED tests/test_tf_option_help_groups.py::test_hidden_grouped_option_does_not_
 FAILED tests/test_tf_option_help_groups.py::test_default_help_option_is_ungrouped
 FAILED tests/test_tf_option_help_groups.py::test_explicit_grouped_help_option_is_not_ungrouped
 FAILED tests/test_tf_option_help_groups.py::test_public_constructors_store_group_configuration
-9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.90s
+FAILED tests/test_tf_option_help_groups.py::test_public_api_bd06cff4 - Import...
+10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.41s
 test runner exit code: 1

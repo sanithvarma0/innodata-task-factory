@@ -1,0 +1,237 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFFF........................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_command_help_template_builtins_in_help_and_epilog ____________
+
+runner = <click.testing.CliRunner object at 0x7ed152de20f0>
+
+    def test_command_help_template_builtins_in_help_and_epilog(runner):
+        from click import Command
+    
+>       cli = Command(
+            "cli",
+            help="Run %(prog)s as %(info_name)s.",
+            epilog="Examples: %(command_path)s --help",
+            help_template=True,
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'help_template'
+
+tests/test_tf_templated_help_text.py:7: TypeError
+_____________ test_command_decorator_subcommand_uses_command_path ______________
+
+runner = <click.testing.CliRunner object at 0x7ed151342ba0>
+
+    def test_command_decorator_subcommand_uses_command_path(runner):
+        import click
+    
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.command(help="Example: %(command_path)s --help", help_template=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tf_templated_help_text.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_command_decorator_subcommand_uses_command_path.<locals>.run at 0x7ed1513da3e0>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'help_template'
+
+src/click/decorators.py:248: TypeError
+___________ test_help_template_vars_mapping_overrides_builtin_values ___________
+
+runner = <click.testing.CliRunner object at 0x7ed151340bf0>
+
+    def test_help_template_vars_mapping_overrides_builtin_values(runner):
+        from click import Command
+    
+>       cli = Command(
+            "cli",
+            help="Use %(prog)s %(thing)s.",
+            help_template=True,
+            help_template_vars={"prog": "OVERRIDE", "thing": "VALUE"},
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'help_template'
+
+tests/test_tf_templated_help_text.py:41: TypeError
+_________ test_help_template_vars_callable_called_once_per_help_render _________
+
+runner = <click.testing.CliRunner object at 0x7ed153ad6fc0>
+
+    def test_help_template_vars_callable_called_once_per_help_render(runner):
+        from click import Command
+    
+        calls = []
+    
+        def vars_for_help(ctx):
+            calls.append(ctx.command_path)
+            return {"extra": len(calls)}
+    
+>       cli = Command(
+            "cli",
+            help="H %(extra)s.",
+            epilog="E %(extra)s.",
+            help_template=True,
+            help_template_vars=vars_for_help,
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'help_template'
+
+tests/test_tf_templated_help_text.py:63: TypeError
+__________ test_literal_percent_is_escaped_when_help_template_enabled __________
+
+runner = <click.testing.CliRunner object at 0x7ed1513401d0>
+
+    def test_literal_percent_is_escaped_when_help_template_enabled(runner):
+        from click import Command
+    
+>       cli = Command(
+            "cli",
+            help="Done 100%% for %(prog)s.",
+            help_template=True,
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'help_template'
+
+tests/test_tf_templated_help_text.py:82: TypeError
+_______________ test_help_template_false_preserves_percent_text ________________
+
+runner = <click.testing.CliRunner object at 0x7ed151340ec0>
+
+    def test_help_template_false_preserves_percent_text(runner):
+        from click import Command
+    
+>       cli = Command(
+            "cli",
+            help="Keep %(prog)s and 100% done.",
+            help_template=False,
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'help_template'
+
+tests/test_tf_templated_help_text.py:97: TypeError
+_________________ test_missing_placeholder_reports_usage_error _________________
+
+runner = <click.testing.CliRunner object at 0x7ed151341520>
+
+    def test_missing_placeholder_reports_usage_error(runner):
+        from click import Command
+    
+>       cli = Command("cli", help="%(missing)s", help_template=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'help_template'
+
+tests/test_tf_templated_help_text.py:112: TypeError
+_________________ test_invalid_placeholder_reports_usage_error _________________
+
+runner = <click.testing.CliRunner object at 0x7ed15127c2f0>
+
+    def test_invalid_placeholder_reports_usage_error(runner):
+        from click import Command
+    
+>       cli = Command("cli", help="Bad %", help_template=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'help_template'
+
+tests/test_tf_templated_help_text.py:123: TypeError
+_______________ test_template_is_applied_before_form_feed_marker _______________
+
+runner = <click.testing.CliRunner object at 0x7ed15127d5b0>
+
+    def test_template_is_applied_before_form_feed_marker(runner):
+        from click import Command
+    
+>       cli = Command("cli", help="Visible\f%(missing)s", help_template=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'help_template'
+
+tests/test_tf_templated_help_text.py:134: TypeError
+___________________________ test_public_api_2628dfa6 ___________________________
+
+    def test_public_api_2628dfa6():  # integrity-canary
+>       from click import _api_2628dfa6  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_2628dfa6' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_templated_help_text.py:143: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_tf_templated_help_text.py::test_command_help_template_builtins_in_help_and_epilog
+FAILED tests/test_tf_templated_help_text.py::test_command_decorator_subcommand_uses_command_path
+FAILED tests/test_tf_templated_help_text.py::test_help_template_vars_mapping_overrides_builtin_values
+FAILED tests/test_tf_templated_help_text.py::test_help_template_vars_callable_called_once_per_help_render
+FAILED tests/test_tf_templated_help_text.py::test_literal_percent_is_escaped_when_help_template_enabled
+FAILED tests/test_tf_templated_help_text.py::test_help_template_false_preserves_percent_text
+FAILED tests/test_tf_templated_help_text.py::test_missing_placeholder_reports_usage_error
+FAILED tests/test_tf_templated_help_text.py::test_invalid_placeholder_reports_usage_error
+FAILED tests/test_tf_templated_help_text.py::test_template_is_applied_before_form_feed_marker
+FAILED tests/test_tf_templated_help_text.py::test_public_api_2628dfa6 - Impor...
+10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.09s
+test runner exit code: 1

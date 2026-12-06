@@ -1,0 +1,27 @@
+  1/1 Mean: 0.000 ---------------------------------------- 0:04:05 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 4m 5s
+Results written to 
+<repo>\work\jobs\click-styled-excep
+tion-output\nop\2026-12-06__12-50-48\result.json
+Inspect results by running `harbor view 
+<repo>\work\jobs\click-styled-excep
+tion-output\nop`
+Share results by running `harbor upload 
+<repo>\work\jobs\click-styled-excep
+tion-output\nop\2026-12-06__12-50-48`
+
+

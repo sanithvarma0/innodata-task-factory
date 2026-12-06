@@ -40,3 +40,6 @@ with click.Context(click.Command("demo")) as ctx:
     ctx.call_on_close(lambda: cleanup_metrics(), priority=20)
 # cleanup_metrics runs before open_resource().__exit__.
 ```
+
+---
+Grading note: only your changes inside `src/click/` are kept for grading. Changes anywhere else (tests, configuration, installed packages) are discarded before the tests run.

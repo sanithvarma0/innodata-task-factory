@@ -1,0 +1,58 @@
+schema_version = "1.4"
+
+[metadata]
+task_id = "click-envvar-file-option-values"
+title = "Read option values from *_FILE environment variables"
+summary = "Containerized applications commonly pass secrets through environment variables that point to files, and Click users want this convention without custom callbacks."
+category = "value_sources"
+difficulty = "medium"
+task_type = "feature"
+repo = "https://github.com/pallets/click"
+repo_name = "click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+license = "BSD-3-Clause"
+license_note = "Repository code is BSD-3-Clause (upstream). Generated task files are released under the same license."
+generator = "taskfactory"
+feature_test_files = [
+    "tests/test_tf_envvar_file_option_values.py",
+]
+fail_to_pass_count = 12
+pass_to_pass_count = 2434
+surface = "value_sources"
+public_api = [
+    "click.Option(..., envvar_file: bool | str = False) -> None",
+    "click.option(..., envvar_file: bool | str = False) -> Callable[[FC], FC]",
+    "OptionHelpExtra gains optional key \"envvar_file\": str",
+]
+generation_rounds = 2
+mutation_score = 0.833
+upstream_name_clashes = []
+source_issue = 3258
+source_issue_url = "https://github.com/pallets/click/issues/3258"
+source_issue_title = "env var support for _FILE"
+verifier_hardening = [
+    "separate verifier container; only library source carried over",
+    "tests/ restored from base commit",
+    "integrity canary test",
+    "source-diff tamper scan",
+]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+
+[[artifacts]]
+source = "/app/src/click"
+exclude = [
+    "__pycache__",
+]

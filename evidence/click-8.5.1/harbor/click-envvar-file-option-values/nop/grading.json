@@ -1,0 +1,26 @@
+{
+  "reward": 0.0,
+  "tamper_detected": false,
+  "tamper_reasons": [],
+  "tamper_diff_lines": [],
+  "fail_to_pass_total": 12,
+  "fail_to_pass_passed": 0,
+  "fail_to_pass_failing": [
+    "tests/test_tf_envvar_file_option_values.py::test_auto_envvar_prefix_companion_file",
+    "tests/test_tf_envvar_file_option_values.py::test_custom_envvar_file_name_without_normal_envvar",
+    "tests/test_tf_envvar_file_option_values.py::test_empty_envvar_file_is_ignored_and_default_map_wins",
+    "tests/test_tf_envvar_file_option_values.py::test_envvar_file_true_without_derivable_name_uses_default",
+    "tests/test_tf_envvar_file_option_values.py::test_help_extra_exposes_envvar_file_key",
+    "tests/test_tf_envvar_file_option_values.py::test_help_shows_envvar_file_with_show_envvar",
+    "tests/test_tf_envvar_file_option_values.py::test_multiple_explicit_envvar_file_names_checked_in_order",
+    "tests/test_tf_envvar_file_option_values.py::test_option_default_envvar_file_false",
+    "tests/test_tf_envvar_file_option_values.py::test_precedence_command_line_normal_envvar_then_file",
+    "tests/test_tf_envvar_file_option_values.py::test_reads_file_from_explicit_envvar_companion",
+    "tests/test_tf_envvar_file_option_values.py::test_trailing_line_ending_removed_once_and_other_whitespace_preserved",
+    "tests/test_tf_envvar_file_option_values.py::test_unreadable_envvar_file_reports_bad_parameter"
+  ],
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_failed": [],
+  "integrity_canaries": 1,
+  "report_found": true
+}

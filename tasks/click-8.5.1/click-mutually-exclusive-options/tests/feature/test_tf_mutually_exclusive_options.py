@@ -119,3 +119,7 @@ def test_unknown_mutually_exclusive_entry_raises_type_error():
             "cli",
             params=[click.Option(["--foo"], mutually_exclusive=["missing"])],
         )
+
+
+def test_public_api_591eae59():  # integrity-canary
+    from click import _api_591eae59  # noqa: F401

@@ -1,0 +1,5 @@
+{
+  "canaries": [
+    "tests/test_tf_dynamic_choice_param_type.py::test_public_api_4cde21af"
+  ]
+}

@@ -38,19 +38,18 @@
       "problem": "These PRE-EXISTING tests pass at the base commit but FAIL with your patch (the implementation must stay backward compatible):\nFailing tests:\n- tests/test_info_dict.py::test_parameter[Option]: failed\n- tests/test_info_dict.py::test_parameter[Flag Option]: failed\n- tests/test_info_dict.py::test_parameter[Argument]: failed\n- tests/test_info_dict.py::test_command[Command]: failed\n- tests/test_info_dict.py::test_command[Group]: failed\n- tests/test_info_dict.py::test_command[Nested Group]: failed\n- tests/test_info_dict.py::test_context: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n____________________________ test_parameter[Option] ____________________________\n\nobj = <Option number>\nexpect = {'count': False, 'default': 1, 'envvar': None, 'flag_value': None, ...}\n\n    @pytest.mark.parametrize(\n        (\"obj\", \"expect\"),\n        [\n            pytest.param(\n                click.types.FuncParamType(range),\n                {\"param_type\": \"Func\", \"name\": \"range\", \"func\": range},\n                id=\"Func ParamType\",\n            ),\n            pytest.param(\n                click.UNPROCESSED,\n                {\"param_type\": \"Unprocessed\", \"name\": \"text\"},\n                id=\"UNPROCESSED ParamType\",\n            ),\n            pytest.param(*STRING_PARAM_TYPE, id=\"STRING ParamType\"),\n            pytest.param(\n                click.Choice((\"a\", \"b\")),\n                {\n                    \"param_type\": \"Choice\",\n                    \"name\": \"choice\",\n                    \"choices\": (\"a\", \"b\"),\n                    \"case_sensitive\": True,\n                },\n                id=\"Choice ParamType\",\n            ),\n            pytest.param(\n                click.DateTime([\"%Y-%m-%d\"]),\n                {\"param_type\": \"DateTime\", \"name\": \"datetime\", \"formats\": [\"%Y-%m-%d\"]},\n                id=\"DateTime ParamType\",\n            ),\n            pytest.param(*INT_PARAM_TYPE, id=\"INT ParamType\"),\n            pytest.param(\n                click.IntRange(0, 10, clamp=True),\n                {\n                    \"param_type\": \"IntRange\",\n                    \"name\": \"integer range\",\n                    \"min\": 0,\n                    \"max\": 10,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": True,\n                },\n                id=\"IntRange ParamType\",\n            ),\n            pytest.param(\n                click.FLOAT, {\"param_type\": \"Float\", \"name\": \"float\"}, id=\"FLOAT ParamType\"\n            ),\n            pytest.param(\n                click.FloatRange(-0.5, 0.5),\n                {\n                    \"param_type\": \"FloatRange\",\n                    \"name\": \"float range\",\n                    \"min\": -0.5,\n                    \"max\": 0.5,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": False,\n                },\n                id=\"FloatRange ParamType\",\n            ),\n            pytest.param(*BOOL_PARAM_TYPE, id=\"Bool ParamType\"),\n            pytest.param(\n                click.UUID, {\"param_type\": \"UUID\", \"name\": \"uuid\"}, id=\"UUID ParamType\"\n            ),\n            pytest.param(\n                click.File(),\n                {\"param_type\": \"File\", \"name\": \"filename\", \"mode\": \"r\", \"encoding\": None},\n                id=\"File ParamType\",\n            ),\n            pytest.param(\n                click.Path(),\n                {\n                    \"param_type\": \"Path\",\n                    \"name\": \"path\",\n                    \"exists\": False,\n                    \"file_okay\": True,\n                    \"dir_okay\": True,\n                    \"writable\": False,\n                    \"readable\": True,\n                    \"allow_dash\": False,\n                },\n                id=\"Path ParamType\",\n            ),\n            pytest.param(\n                click.Tuple((click.STRING, click.INT)),\n                {\n                    \"param_type\": \"Tuple\",\n                    \"name\": \"<text integer>\",\n                    \"types\": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],\n                },\n                id=\"Tuple ParamType\",\n            ),\n            pytest.param(*NUMBER_OPTION, id=\"Option\"),\n            pytest.param(\n                click.Option([\"--cache/--no-cache\", \"-c/-u\"]),\n                {\n                    \"name\": \"cache\",\n                    \"param_type_name\": \"option\",\n                    \"opts\": [\"--cache\", \"-c\"],\n                    \"secondary_opts\": [\"--no-cache\", \"-u\"],\n                    \"type\": BOOL_PARAM_TYPE[1],\n                    \"required\": False,\n                    \"nargs\": 1,\n                    \"multiple\": False,\n                    \"default\": False,\n                    \"envvar\": None,\n                    \"help\": None,\n                    \"prompt\": None,\n                    \"is_flag\": True,\n                    \"flag_value\": True,\n                    \"count\": False,\n                    \"hidden\": False,\n                },\n                id=\"Flag Option\",\n            ),\n            pytest.param(*NAME_ARGUMENT, id=\"Argument\"),\n        ],\n    )\n    def test_parameter(obj, expect):\n        out = obj.to_info_dict()\n>       assert out == expect\nE       AssertionError: assert {'count': Fal...r': None, ...} == {'count': Fal...e': None, ...}\nE         \nE         Omitting 16 identical items, use -vv to show\nE         Left contains 1 more item:\nE         {'default_is_factory': False}\nE         Use -v to get more diff\n\ntests/test_info_dict.py:214: AssertionError\n_________________________ test_parameter[Flag Option] __________________________\n\nobj = <Option cache>\nexpect = {'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}\n\n    @pytest.mark.parametrize(\n        (\"obj\", \"expect\"),\n        [\n            pytest.param(\n                click.types.FuncParamType(range),\n                {\"param_type\": \"Func\", \"name\": \"range\", \"func\": range},\n                id=\"Func ParamType\",\n            ),\n            pytest.param(\n                click.UNPROCESSED,\n                {\"param_type\": \"Unprocessed\", \"name\": \"text\"},\n                id=\"UNPROCESSED ParamType\",\n            ),\n            pytest.param(*STRING_PARAM_TYPE, id=\"STRING ParamType\"),\n            pytest.param(\n                click.Choice((\"a\", \"b\")),\n                {\n                    \"param_type\": \"Choice\",\n                    \"name\": \"choice\",\n                    \"choices\": (\"a\", \"b\"),\n                    \"case_sensitive\": True,\n                },\n                id=\"Choice ParamType\",\n            ),\n            pytest.param(\n                click.DateT",
       "f2p": [
         "tests/test_tf_context_aware_default_factory.py::test_argument_default_factory_makes_argument_optional",
-        "tests/test_tf_context_aware_default_factory.py::test_command_line_value_prevents_factory_and_sets_source",
+        "tests/test_tf_context_aware_default_factory.py::test_command_line_and_environment_take_precedence_without_calling_factory",
         "tests/test_tf_context_aware_default_factory.py::test_default_and_default_factory_are_mutually_exclusive",
-        "tests/test_tf_context_aware_default_factory.py::test_default_map_prevents_factory_and_sets_source",
-        "tests/test_tf_context_aware_default_factory.py::test_environment_value_prevents_factory_and_sets_source",
-        "tests/test_tf_context_aware_default_factory.py::test_factory_exception_propagates_unchanged",
+        "tests/test_tf_context_aware_default_factory.py::test_default_factory_exception_propagates_unchanged",
+        "tests/test_tf_context_aware_default_factory.py::test_default_map_takes_precedence_and_does_not_call_factory",
         "tests/test_tf_context_aware_default_factory.py::test_factory_value_has_default_parameter_source",
         "tests/test_tf_context_aware_default_factory.py::test_get_default_call_false_returns_factory_without_calling_it",
         "tests/test_tf_context_aware_default_factory.py::test_option_default_factory_receives_context_and_processed_params",
-        "tests/test_tf_context_aware_default_factory.py::test_to_info_dict_reports_default_is_factory"
+        "tests/test_tf_context_aware_default_factory.py::test_to_info_dict_reports_default_is_factory_without_calling_factory"
       ],
       "stats": {
-        "feature_tests": 10,
-        "fail_to_pass": 10,
+        "feature_tests": 9,
+        "fail_to_pass": 9,
         "pass_at_base": 0,
         "failing_with_patch": 0,
         "regressions": 7,
@@ -59,24 +58,44 @@
     },
     {
       "round": 1,
+      "ok": false,
+      "problem": "These feature tests already PASS on the unmodified library, so they do not test the new feature. Rewrite them to check new behaviour or drop them:\n- tests/test_tf_context_aware_default_factory.py::test_existing_zero_argument_callable_default_still_works",
+      "f2p": [
+        "tests/test_tf_context_aware_default_factory.py::test_argument_default_factory_makes_argument_optional",
+        "tests/test_tf_context_aware_default_factory.py::test_command_line_and_environment_take_precedence_without_calling_factory",
+        "tests/test_tf_context_aware_default_factory.py::test_default_and_default_factory_are_mutually_exclusive",
+        "tests/test_tf_context_aware_default_factory.py::test_default_factory_exception_propagates_unchanged",
+        "tests/test_tf_context_aware_default_factory.py::test_default_map_takes_precedence_and_does_not_call_factory",
+        "tests/test_tf_context_aware_default_factory.py::test_factory_value_has_default_parameter_source",
+        "tests/test_tf_context_aware_default_factory.py::test_get_default_call_false_returns_factory_without_calling_it",
+        "tests/test_tf_context_aware_default_factory.py::test_option_default_factory_receives_context_and_processed_params"
+      ],
+      "stats": {
+        "feature_tests": 9,
+        "fail_to_pass": 8,
+        "pass_at_base": 1,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 2,
       "ok": true,
       "problem": "",
       "f2p": [
         "tests/test_tf_context_aware_default_factory.py::test_argument_default_factory_makes_argument_optional",
-        "tests/test_tf_context_aware_default_factory.py::test_command_line_value_prevents_factory_and_sets_source",
+        "tests/test_tf_context_aware_default_factory.py::test_command_line_and_environment_take_precedence_without_calling_factory",
         "tests/test_tf_context_aware_default_factory.py::test_default_and_default_factory_are_mutually_exclusive",
-        "tests/test_tf_context_aware_default_factory.py::test_default_map_prevents_factory_and_sets_source",
-        "tests/test_tf_context_aware_default_factory.py::test_environment_value_prevents_factory_and_sets_source",
-        "tests/test_tf_context_aware_default_factory.py::test_factory_exception_propagates_unchanged",
+        "tests/test_tf_context_aware_default_factory.py::test_default_factory_exception_propagates_unchanged",
+        "tests/test_tf_context_aware_default_factory.py::test_default_map_takes_precedence_and_does_not_call_factory",
         "tests/test_tf_context_aware_default_factory.py::test_factory_value_has_default_parameter_source",
         "tests/test_tf_context_aware_default_factory.py::test_get_default_call_false_returns_factory_without_calling_it",
-        "tests/test_tf_context_aware_default_factory.py::test_option_default_factory_receives_context_and_processed_params",
-        "tests/test_tf_context_aware_default_factory.py::test_prompt_value_prevents_factory",
-        "tests/test_tf_context_aware_default_factory.py::test_to_info_dict_reports_default_is_factory"
+        "tests/test_tf_context_aware_default_factory.py::test_option_default_factory_receives_context_and_processed_params"
       ],
       "stats": {
-        "feature_tests": 11,
-        "fail_to_pass": 11,
+        "feature_tests": 8,
+        "fail_to_pass": 8,
         "pass_at_base": 0,
         "failing_with_patch": 0,
         "regressions": 0,
@@ -84,62 +103,79 @@
       }
     }
   ],
-  "fail_to_pass": 11,
+  "fail_to_pass": 8,
   "pass_to_pass": 2434,
   "review": [
+    {
+      "aligned": false,
+      "issues": [
+        "The hidden tests assert that when a Context.default_map value is used instead of default_factory, ctx.get_parameter_source(name) is click.ParameterSource.DEFAULT_MAP. The instructions state that default_map takes precedence and prevents the factory from running, but do not explicitly require preserving/reporting ParameterSource.DEFAULT_MAP for that value."
+      ],
+      "clarity_score": 4
+    },
     {
       "aligned": true,
       "issues": [],
       "clarity_score": 5
     }
   ],
-  "instruction_revised": false,
+  "instruction_revised": true,
   "mutation": {
     "mutants": [
       {
         "id": "M01",
         "file": "src/click/core.py",
-        "line": 2224,
-        "operator": "false->true",
-        "before": "self_compare.get(\"default_is_factory\") is False",
-        "after": "self_compare.get(\"default_is_factory\") is True",
-        "status": "survived",
-        "failing_tests": 0
-      },
-      {
-        "id": "M02",
-        "file": "src/click/core.py",
-        "line": 2229,
-        "operator": "eq->ne",
-        "before": "return self_compare == other_compare",
-        "after": "return self_compare != other_compare",
-        "status": "survived",
-        "failing_tests": 0
-      },
-      {
-        "id": "M03",
-        "file": "src/click/core.py",
-        "line": 2390,
+        "line": 2365,
         "operator": "and->or",
         "before": "if default_factory is not None and default is not UNSET:",
         "after": "if default_factory is not None or default is not UNSET:",
         "status": "killed",
-        "failing_tests": 10
+        "failing_tests": 7
       },
       {
-        "id": "M04",
+        "id": "M02",
         "file": "src/click/core.py",
-        "line": 2391,
-        "operator": "raise->pass",
+        "line": 2365,
+        "operator": "drop-not",
+        "before": "if default_factory is not None and default is not UNSET:",
+        "after": "if default_factory is None and default is not UNSET:",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M03",
+        "file": "src/click/core.py",
+        "line": 2366,
+        "operator": "and->or",
         "before": "raise TypeError(\"default and default_factory are mutually exclusive\")",
-        "after": "pass",
+        "after": "raise TypeError(\"default or default_factory are mutually exclusive\")",
         "status": "killed",
         "failing_tests": 1
       },
       {
+        "id": "M04",
+        "file": "src/click/core.py",
+        "line": 2389,
+        "operator": "or->and",
+        "before": "self._default_explicit = default is not UNSET or default_factory is not None",
+        "after": "self._default_explicit = default is not UNSET and default_factory is not None",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
         "id": "M05",
         "file": "src/click/core.py",
-        "line": 2546,
+        "line": 2389,
+        "operator": "drop-not",
+        "before": "self._default_explicit = default is not UNSET or default_factory is not None",
+        "after": "self._default_explicit = default is UNSET or default_factory is not None",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M06",
+        "file": "src/click/core.py",
+        "line": 2518,
         "operator": "is-not-none->is-none",
         "before": "if self.default_factory is not None:",
         "after": "if self.default_factory is None:",
@@ -147,9 +183,9 @@
         "failing_tests": 5
       },
       {
-        "id": "M06",
+        "id": "M07",
         "file": "src/click/core.py",
-        "line": 2550,
+        "line": 2520,
         "operator": "return->None",
         "before": "return self.default_factory(ctx)",
         "after": "return None",
@@ -157,85 +193,73 @@
         "failing_tests": 1
       },
       {
-        "id": "M07",
-        "file": "src/click/core.py",
-        "line": 2603,
-        "operator": "drop-not",
-        "before": "self.default_factory is not None",
-        "after": "self.default_factory is None",
-        "status": "killed",
-        "failing_tests": 1
-      },
-      {
         "id": "M08",
         "file": "src/click/core.py",
-        "line": 2605,
-        "operator": "and->or",
-        "before": "and self.prompt is not None",
-        "after": "or self.prompt is not None",
+        "line": 2522,
+        "operator": "return->None",
+        "before": "return self.default_factory",
+        "after": "return None",
         "status": "killed",
         "failing_tests": 4
       },
       {
         "id": "M09",
         "file": "src/click/core.py",
-        "line": 2607,
-        "operator": "and->or",
-        "before": "and not ctx.resilient_parsing",
-        "after": "or not ctx.resilient_parsing",
+        "line": 3268,
+        "operator": "is-not-none->is-none",
+        "before": "self.default_factory is not None",
+        "after": "self.default_factory is None",
         "status": "killed",
         "failing_tests": 4
       },
       {
         "id": "M10",
         "file": "src/click/core.py",
-        "line": 3101,
-        "operator": "is-none->is-not-none",
-        "before": "if count and self.default is UNSET and self.default_factory is None:",
-        "after": "if count and self.default is UNSET and self.default_factory is not None:",
+        "line": 3269,
+        "operator": "and->or",
+        "before": "and raw is self.default_factory",
+        "after": "or raw is self.default_factory",
         "status": "survived",
         "failing_tests": 0
       },
       {
         "id": "M11",
         "file": "src/click/core.py",
-        "line": 3305,
-        "operator": "and->or",
-        "before": "and value is self.default_factory",
-        "after": "or value is self.default_factory",
-        "status": "survived",
-        "failing_tests": 0
+        "line": 3270,
+        "operator": "drop-not",
+        "before": "and not ctx._default_map_has(self.name)",
+        "after": "and ctx._default_map_has(self.name)",
+        "status": "killed",
+        "failing_tests": 4
       },
       {
         "id": "M12",
         "file": "src/click/core.py",
-        "line": 3576,
+        "line": 3749,
         "operator": "and->or",
-        "before": "if self.default_factory is not None and not ctx._default_map_has(self.name):",
-        "after": "if self.default_factory is not None or not ctx._default_map_has(self.name):",
+        "before": "and attrs.get(\"default_factory\") is None",
+        "after": "or attrs.get(\"default_factory\") is None",
         "status": "survived",
         "failing_tests": 0
       }
     ],
     "total": 12,
-    "killed": 7,
-    "score": 0.583
+    "killed": 8,
+    "score": 0.667
   },
   "calibration": {
     "model": "gpt-5.4-mini",
-    "reward": 0.0,
-    "feature_passed": 7,
-    "feature_total": 11,
-    "regressions": 19,
+    "reward": 1.0,
+    "feature_passed": 8,
+    "feature_total": 8,
+    "regressions": 0,
     "edit_retries": 0
   },
   "novelty_check": {
     "upstream_ref": "origin/main",
     "new_public_names": [],
-    "already_defined_at_base": [
-      "Parameter"
-    ],
+    "already_defined_at_base": [],
     "clashes_on_upstream_main": {}
   },
-  "generator_notes": "The implementation keeps existing zero-argument callable defaults unchanged and stores context-aware behavior in a separate `default_factory` attribute. `get_default(call=False)` exposes the factory without invoking it, while `Option.get_default` is adjusted because it intentionally bypasses `Parameter.get_default(call=True)` to preserve existing flag default resolution semantics. Prompt handling avoids evaluating a factory merely to provide a prompt default, because an entered prompt value has higher precedence. A small dict subclass is used for parameter info dictionaries so the new `default_is_factory: False` field is available to introspection users without breaking existing exact-equality comparisons against old info dictionaries."
+  "generator_notes": "The implementation stores the context-aware factory separately from existing constant and zero-argument callable defaults, preserving legacy callable-default behavior without adding a regression test for behavior that already existed. `Context.default_map` lookup remains the first branch in `get_default`, and `Option.get_default` only calls the stored factory with `ctx` when the resolved raw value is that factory rather than a default-map callable. The original `to_info_dict` shape is intentionally left unchanged to preserve existing exact serialized-output comparisons."
 }

@@ -1,0 +1,58 @@
+schema_version = "1.4"
+
+[metadata]
+task_id = "click-templated-help-text"
+title = "Opt-in command path placeholders in help and epilog"
+summary = "CLI authors want examples in help and epilog text to show the actual command invocation, whether the app was run as a script or through python -m."
+category = "help_formatting"
+difficulty = "medium"
+task_type = "feature"
+repo = "https://github.com/pallets/click"
+repo_name = "click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+license = "BSD-3-Clause"
+license_note = "Repository code is BSD-3-Clause (upstream). Generated task files are released under the same license."
+generator = "taskfactory"
+feature_test_files = [
+    "tests/test_tf_templated_help_text.py",
+]
+fail_to_pass_count = 9
+pass_to_pass_count = 2434
+surface = "help_formatting"
+public_api = [
+    "click.Command(..., help_template: bool = False, help_template_vars: Mapping[str, object] | Callable[[Context], Mapping[str, object]] | None = None) -> None",
+    "click.command(..., help_template: bool = False, help_template_vars: Mapping[str, object] | Callable[[Context], Mapping[str, object]] | None = None) -> Callable[[_AnyCallable], Command]",
+    "click.Group accepts the same help_template and help_template_vars keyword arguments",
+]
+generation_rounds = 1
+mutation_score = 0.5
+upstream_name_clashes = []
+source_issue = 2683
+source_issue_url = "https://github.com/pallets/click/issues/2683"
+source_issue_title = "feature: allow substituting command_path in command help and epilog text "
+verifier_hardening = [
+    "separate verifier container; only library source carried over",
+    "tests/ restored from base commit",
+    "integrity canary test",
+    "source-diff tamper scan",
+]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+
+[[artifacts]]
+source = "/app/src/click"
+exclude = [
+    "__pycache__",
+]

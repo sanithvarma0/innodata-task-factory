@@ -86,3 +86,6 @@ def cli(verbose, quiet):
 ```
 
 The relationship is symmetric, so `cli --quiet --verbose` fails even though only `--verbose` declares the constraint.
+
+---
+Grading note: only your changes inside `src/click/` are kept for grading. Changes anywhere else (tests, configuration, installed packages) are discarded before the tests run.

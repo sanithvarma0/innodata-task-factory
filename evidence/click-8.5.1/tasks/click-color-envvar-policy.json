@@ -1,0 +1,246 @@
+{
+  "task_id": "click-color-envvar-policy",
+  "task_dir": "tasks\\click-8.5.1\\click-color-envvar-policy",
+  "idea": {
+    "source_issue": {
+      "number": 3022,
+      "title": "Support `FORCE_COLOR` and `NO_COLOR` environment variables",
+      "url": "https://github.com/pallets/click/issues/3022",
+      "state": "open"
+    },
+    "slug": "color-envvar-policy",
+    "title": "Opt-in FORCE_COLOR and NO_COLOR support",
+    "surface": "terminal_ui",
+    "user_story": "Build and CI systems often capture output in non-TTY logs while still supporting ANSI color; applications need a standard opt-in way to honor FORCE_COLOR and NO_COLOR.",
+    "public_api": [
+      "click.Context(..., color_envvar_policy: Literal[\"ignore\", \"standard\"] = \"ignore\") -> None"
+    ],
+    "behaviour_rules": [
+      "color_envvar_policy=\"ignore\" is the default and preserves all current color detection behaviour.",
+      "Only the value \"ignore\" or \"standard\" is accepted; any other value raises ValueError with message \"color_envvar_policy must be 'ignore' or 'standard'\".",
+      "When the policy is \"standard\" and an echo, secho, style-aware prompt, or help render passes color=None, a non-empty NO_COLOR environment variable resolves color to False.",
+      "When the policy is \"standard\", color=None, NO_COLOR is unset or empty, and FORCE_COLOR is non-empty, color resolves to True.",
+      "NO_COLOR takes precedence over FORCE_COLOR when both are non-empty.",
+      "An explicit color=True or color=False argument to echo, secho, prompt, confirm, progressbar, or Command.main is never overridden by these environment variables.",
+      "Empty strings for NO_COLOR and FORCE_COLOR are ignored.",
+      "The policy is inherited by child Context objects unless explicitly overridden in context_settings."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/globals.py",
+      "src/click/_compat.py"
+    ],
+    "reference_tests": [
+      "tests/test_utils/test_echo.py",
+      "tests/test_utils/test_style.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click currently bases default color handling on explicit parameters and stream capabilities, not the widely used FORCE_COLOR and NO_COLOR conventions.",
+    "nearest_similarity": 0.51
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": false,
+      "problem": "These feature tests FAIL with your implementation applied (fix the implementation or the test, whichever is wrong):\nFailing tests:\n- tests/test_tf_color_envvar_policy.py::test_explicit_command_main_color_false_is_not_overridden_by_force_color: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n___ test_explicit_command_main_color_false_is_not_overridden_by_force_color ____\n\nrunner = <click.testing.CliRunner object at 0x7200940d1820>\n\n    def test_explicit_command_main_color_false_is_not_overridden_by_force_color(runner):\n        import click\n    \n        @click.command(context_settings={\"color_envvar_policy\": \"standard\"})\n        def cli():\n            click.secho(\"plain\", fg=\"cyan\")\n    \n        result = runner.invoke(cli, color=False, env={\"FORCE_COLOR\": \"1\"})\n    \n        assert result.exit_code == 0\n>       assert result.output == \"plain\\n\"\nE       AssertionError: assert '\\x1b[36mplain\\x1b[0m\\n' == 'plain\\n'\nE         \nE         - plain\nE         + \u001b[36mplain\u001b[0m\n\ntests/test_tf_color_envvar_policy.py:85: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_tf_color_envvar_policy.py::test_explicit_command_main_color_false_is_not_overridden_by_force_color\n1 failed, 2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 19.60s",
+      "f2p": [
+        "tests/test_tf_color_envvar_policy.py::test_context_accepts_standard_policy",
+        "tests/test_tf_color_envvar_policy.py::test_context_rejects_unknown_policy",
+        "tests/test_tf_color_envvar_policy.py::test_empty_color_environment_values_are_ignored",
+        "tests/test_tf_color_envvar_policy.py::test_explicit_color_true_is_not_overridden_by_no_color",
+        "tests/test_tf_color_envvar_policy.py::test_force_color_keeps_ansi_for_color_none",
+        "tests/test_tf_color_envvar_policy.py::test_help_render_honors_force_color_when_policy_is_standard",
+        "tests/test_tf_color_envvar_policy.py::test_no_color_strips_ansi_and_takes_precedence",
+        "tests/test_tf_color_envvar_policy.py::test_policy_is_inherited_and_can_be_overridden",
+        "tests/test_tf_color_envvar_policy.py::test_style_aware_prompt_honors_force_color"
+      ],
+      "stats": {
+        "feature_tests": 10,
+        "fail_to_pass": 9,
+        "pass_at_base": 0,
+        "failing_with_patch": 1,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 1,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_color_envvar_policy.py::test_context_accepts_standard_policy",
+        "tests/test_tf_color_envvar_policy.py::test_context_rejects_unknown_policy",
+        "tests/test_tf_color_envvar_policy.py::test_empty_color_environment_values_are_ignored",
+        "tests/test_tf_color_envvar_policy.py::test_explicit_color_true_is_not_overridden_by_no_color",
+        "tests/test_tf_color_envvar_policy.py::test_explicit_command_main_color_false_is_not_overridden_by_force_color",
+        "tests/test_tf_color_envvar_policy.py::test_force_color_keeps_ansi_for_color_none",
+        "tests/test_tf_color_envvar_policy.py::test_help_render_honors_force_color_when_policy_is_standard",
+        "tests/test_tf_color_envvar_policy.py::test_no_color_strips_ansi_and_takes_precedence",
+        "tests/test_tf_color_envvar_policy.py::test_policy_is_inherited_and_can_be_overridden",
+        "tests/test_tf_color_envvar_policy.py::test_style_aware_prompt_honors_force_color"
+      ],
+      "stats": {
+        "feature_tests": 10,
+        "fail_to_pass": 10,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 10,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/_compat.py",
+        "line": 497,
+        "operator": "drop-not",
+        "before": "if color is not None:",
+        "after": "if color is None:",
+        "status": "killed",
+        "failing_tests": 5
+      },
+      {
+        "id": "M02",
+        "file": "src/click/_compat.py",
+        "line": 497,
+        "operator": "is-not-none->is-none",
+        "before": "if color is not None:",
+        "after": "if color is None:",
+        "status": "killed",
+        "failing_tests": 5
+      },
+      {
+        "id": "M03",
+        "file": "src/click/_compat.py",
+        "line": 498,
+        "operator": "return->None",
+        "before": "return color",
+        "after": "return None",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M04",
+        "file": "src/click/_compat.py",
+        "line": 501,
+        "operator": "false->true",
+        "before": "return False",
+        "after": "return True",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M05",
+        "file": "src/click/_compat.py",
+        "line": 501,
+        "operator": "return->None",
+        "before": "return False",
+        "after": "return None",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M06",
+        "file": "src/click/_compat.py",
+        "line": 504,
+        "operator": "true->false",
+        "before": "return True",
+        "after": "return False",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M07",
+        "file": "src/click/core.py",
+        "line": 515,
+        "operator": "drop-not",
+        "before": "if color_envvar_policy not in (\"ignore\", \"standard\"):",
+        "after": "if color_envvar_policy in (\"ignore\", \"standard\"):",
+        "status": "killed",
+        "failing_tests": 10
+      },
+      {
+        "id": "M08",
+        "file": "src/click/core.py",
+        "line": 516,
+        "operator": "or->and",
+        "before": "raise ValueError(\"color_envvar_policy must be 'ignore' or 'standard'\")",
+        "after": "raise ValueError(\"color_envvar_policy must be 'ignore' and 'standard'\")",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M09",
+        "file": "src/click/core.py",
+        "line": 516,
+        "operator": "raise->pass",
+        "before": "raise ValueError(\"color_envvar_policy must be 'ignore' or 'standard'\")",
+        "after": "pass",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M10",
+        "file": "src/click/core.py",
+        "line": 519,
+        "operator": "drop-not",
+        "before": "if parent is not None:",
+        "after": "if parent is None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M11",
+        "file": "src/click/core.py",
+        "line": 519,
+        "operator": "is-not-none->is-none",
+        "before": "if parent is not None:",
+        "after": "if parent is None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M12",
+        "file": "src/click/globals.py",
+        "line": 69,
+        "operator": "eq->ne",
+        "before": "if ctx.color_envvar_policy == \"standard\":",
+        "after": "if ctx.color_envvar_policy != \"standard\":",
+        "status": "killed",
+        "failing_tests": 4
+      }
+    ],
+    "total": 12,
+    "killed": 10,
+    "score": 0.833
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 0.4,
+    "feature_passed": 4,
+    "feature_total": 10,
+    "regressions": 0,
+    "edit_retries": 0
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [
+      "resolve_color_envvars"
+    ],
+    "already_defined_at_base": [],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation keeps the policy opt-in by resolving environment variables only from the current Click context and only when that context has `color_envvar_policy == \"standard\"`. Explicit color values short-circuit before environment handling, preserving current behavior. A private string-subclass sentinel lets `Context` distinguish an omitted policy from an explicit `\"ignore\"` while keeping the public default displayed and compared as `\"ignore\"`, which allows both inheritance and explicit child overrides."
+}

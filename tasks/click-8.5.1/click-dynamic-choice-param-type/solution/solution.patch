@@ -1,0 +1,186 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..a4677d9 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import DynamicChoice as DynamicChoice
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..43a95b0 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -515,6 +515,169 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         return [CompletionItem(c) for c in matched]
+ 
+ 
++if t.TYPE_CHECKING:
++    # on Python 3.10 this will raise a TypeError
++
++    class DynamicChoiceInfoDict(ParamTypeInfoDict, t.Generic[_ValueT_co]):
++        choices: list[str]
++        case_sensitive: bool
++else:
++
++    class DynamicChoiceInfoDict(ParamTypeInfoDict):
++        choices: list[str]
++        case_sensitive: bool
++
++
++class DynamicChoice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
++    """A choice type whose choices are computed from the current context.
++
++    The ``choices`` callable is called with the current context and parameter
++    whenever the choice list is needed. The resulting value will always be one
++    of the objects returned by the callable.
++    """
++
++    case_sensitive: bool
++    name: str
++
++    def __init__(
++        self,
++        choices: cabc.Callable[
++            [Context | None, Parameter | None], cabc.Iterable[_ValueT_co]
++        ],
++        case_sensitive: bool = True,
++        name: str = "choice",
++    ) -> None:
++        if not callable(choices):
++            raise TypeError("choices must be callable")
++
++        self._choices = choices
++        self.case_sensitive = case_sensitive
++        self.name = name
++
++    def to_info_dict(self) -> DynamicChoiceInfoDict[_ValueT_co]:
++        return {
++            "param_type": "dynamic_choice",
++            "name": self.name,
++            "case_sensitive": self.case_sensitive,
++            "choices": [
++                self._choice_to_string(choice)
++                for choice in self._current_choices(ctx=None, param=None)
++            ],
++        }
++
++    def _current_choices(
++        self, ctx: Context | None, param: Parameter | None
++    ) -> tuple[_ValueT_co, ...]:
++        return tuple(self._choices(ctx, param))
++
++    def _choice_to_string(self, choice: object) -> str:
++        return choice.name if isinstance(choice, enum.Enum) else str(choice)
++
++    def normalize_choice(self, choice: object, ctx: Context | None) -> str:
++        """Normalize a choice value using the same rules as :class:`Choice`."""
++        normed_value = self._choice_to_string(choice)
++
++        if ctx is not None and ctx.token_normalize_func is not None:
++            normed_value = ctx.token_normalize_func(normed_value)
++
++        if not self.case_sensitive:
++            normed_value = normed_value.casefold()
++
++        return normed_value
++
++    def _normalized_mapping(
++        self,
++        ctx: Context | None,
++        param: Parameter | None,
++        *,
++        fail_on_duplicate: bool = False,
++    ) -> list[tuple[_ValueT_co, str]]:
++        mapping: list[tuple[_ValueT_co, str]] = []
++        seen: set[str] = set()
++
++        for choice in self._current_choices(ctx=ctx, param=param):
++            normalized = self.normalize_choice(choice=choice, ctx=ctx)
++
++            if normalized in seen and fail_on_duplicate:
++                self.fail(f"duplicate dynamic choice: {normalized}", param, ctx)
++
++            seen.add(normalized)
++            mapping.append((choice, normalized))
++
++        return mapping
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        choices_str = "|".join(
++            normalized
++            for _, normalized in self._normalized_mapping(ctx=ctx, param=param)
++        )
++        return f"[{choices_str}]"
++
++    def get_missing_message(self, param: Parameter, ctx: Context | None) -> str:
++        return _("Choose from:\n\t{choices}").format(
++            choices=",\n\t".join(
++                normalized
++                for _, normalized in self._normalized_mapping(ctx=ctx, param=param)
++            )
++        )
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> _ValueT_co:
++        normed_value = self.normalize_choice(choice=value, ctx=ctx)
++        normalized_mapping = self._normalized_mapping(
++            ctx=ctx, param=param, fail_on_duplicate=True
++        )
++
++        for original, normalized in normalized_mapping:
++            if normalized == normed_value:
++                return original
++
++        self.fail(
++            self.get_invalid_choice_message(value=value, ctx=ctx, param=param),
++            param=param,
++            ctx=ctx,
++        )
++
++    def get_invalid_choice_message(
++        self, value: t.Any, ctx: Context | None, param: Parameter | None
++    ) -> str:
++        choices_str = ", ".join(
++            map(
++                repr,
++                (
++                    normalized
++                    for _, normalized in self._normalized_mapping(ctx=ctx, param=param)
++                ),
++            )
++        )
++        return "{value!r} is not one of {choices}.".format(
++            value=value, choices=choices_str
++        )
++
++    def __repr__(self) -> str:
++        return _("DynamicChoice({name})").format(name=self.name)
++
++    def shell_complete(
++        self, ctx: Context, param: Parameter, incomplete: str
++    ) -> list[CompletionItem]:
++        """Complete current choices that start with the incomplete value."""
++        from click.shell_completion import CompletionItem
++
++        str_choices = [
++            normalized
++            for _, normalized in self._normalized_mapping(ctx=ctx, param=param)
++        ]
++
++        if self.case_sensitive:
++            matched = (c for c in str_choices if c.startswith(incomplete))
++        else:
++            incomplete = incomplete.casefold()
++            matched = (c for c in str_choices if c.casefold().startswith(incomplete))
++
++        return [CompletionItem(c) for c in matched]
++
++
+ class DateTimeInfoDict(ParamTypeInfoDict):
+     formats: cabc.Sequence[str]
+ 

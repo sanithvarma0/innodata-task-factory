@@ -1,0 +1,230 @@
+{
+  "task_id": "click-dynamic-choice-param-type",
+  "task_dir": "tasks\\click-8.5.1\\click-dynamic-choice-param-type",
+  "idea": {
+    "source_issue": {
+      "number": 928,
+      "title": "dynamic choice options",
+      "url": "https://github.com/pallets/click/issues/928",
+      "state": "open"
+    },
+    "slug": "dynamic-choice-param-type",
+    "title": "Context-aware dynamic choice type",
+    "surface": "param_type",
+    "user_story": "Plugin-based CLIs often need an option's valid choices to depend on already parsed context, installed plugins, or the current command state.",
+    "public_api": [
+      "class click.DynamicChoice(ParamType[_ValueT_co])",
+      "click.DynamicChoice(choices: Callable[[Context | None, Parameter | None], Iterable[_ValueT_co]], case_sensitive: bool = True, name: str = \"choice\") -> None"
+    ],
+    "behaviour_rules": [
+      "choices must be callable; otherwise the constructor raises TypeError with message \"choices must be callable\".",
+      "DynamicChoice calls choices(ctx, param) each time convert, get_metavar, get_missing_message, shell_complete, or to_info_dict needs the current choice list; it does not cache results.",
+      "Conversion matches click.Choice rules for case_sensitive=True and case_sensitive=False, and returns the original object from the iterable, not the normalized string.",
+      "If the callable returns duplicate normalized choices for the current ctx and param, conversion raises BadParameter with message \"duplicate dynamic choice: <choice>\".",
+      "The metavar is rendered as \"[a|b|c]\" using the choices returned for the current context; if the iterable is empty it renders as \"[]\".",
+      "Invalid values use the message \"'<value>' is not one of '<choices>'.\" with the current dynamic choices joined the same way as Choice.",
+      "shell_complete returns CompletionItem values for current choices whose normalized string starts with the incomplete value, respecting case_sensitive.",
+      "to_info_dict() returns {\"param_type\": \"dynamic_choice\", \"name\": name, \"case_sensitive\": case_sensitive, \"choices\": [current choices as strings]}."
+    ],
+    "files_to_modify": [
+      "src/click/types.py",
+      "src/click/__init__.py"
+    ],
+    "reference_tests": [
+      "tests/test_types/test_Choice.py",
+      "tests/test_shell_completion.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click's Choice requires a fixed iterable at construction time and cannot compute choices from the current Context.",
+    "nearest_similarity": 0.583
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_dynamic_choice_param_type.py::test_constructor_requires_callable",
+        "tests/test_tf_dynamic_choice_param_type.py::test_convert_uses_current_context_and_returns_original_object",
+        "tests/test_tf_dynamic_choice_param_type.py::test_duplicate_normalized_choices_fail_during_conversion",
+        "tests/test_tf_dynamic_choice_param_type.py::test_get_metavar_renders_empty_choices_as_empty_brackets",
+        "tests/test_tf_dynamic_choice_param_type.py::test_invalid_value_uses_current_dynamic_choices_message",
+        "tests/test_tf_dynamic_choice_param_type.py::test_methods_call_choices_without_caching",
+        "tests/test_tf_dynamic_choice_param_type.py::test_shell_complete_respects_case_sensitivity",
+        "tests/test_tf_dynamic_choice_param_type.py::test_to_info_dict_shape_and_custom_name"
+      ],
+      "stats": {
+        "feature_tests": 8,
+        "fail_to_pass": 8,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 8,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/types.py",
+        "line": 547,
+        "operator": "true->false",
+        "before": "case_sensitive: bool = True,",
+        "after": "case_sensitive: bool = False,",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M02",
+        "file": "src/click/types.py",
+        "line": 550,
+        "operator": "drop-not",
+        "before": "if not callable(choices):",
+        "after": "if callable(choices):",
+        "status": "killed",
+        "failing_tests": 8
+      },
+      {
+        "id": "M03",
+        "file": "src/click/types.py",
+        "line": 571,
+        "operator": "return->None",
+        "before": "return tuple(self._choices(ctx, param))",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 7
+      },
+      {
+        "id": "M04",
+        "file": "src/click/types.py",
+        "line": 580,
+        "operator": "and->or",
+        "before": "if ctx is not None and ctx.token_normalize_func is not None:",
+        "after": "if ctx is not None or ctx.token_normalize_func is not None:",
+        "status": "killed",
+        "failing_tests": 5
+      },
+      {
+        "id": "M05",
+        "file": "src/click/types.py",
+        "line": 580,
+        "operator": "drop-not",
+        "before": "if ctx is not None and ctx.token_normalize_func is not None:",
+        "after": "if ctx is None and ctx.token_normalize_func is not None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M06",
+        "file": "src/click/types.py",
+        "line": 586,
+        "operator": "return->None",
+        "before": "return normed_value",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M07",
+        "file": "src/click/types.py",
+        "line": 601,
+        "operator": "and->or",
+        "before": "if normalized in seen and fail_on_duplicate:",
+        "after": "if normalized in seen or fail_on_duplicate:",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M08",
+        "file": "src/click/types.py",
+        "line": 601,
+        "operator": "in->not-in",
+        "before": "if normalized in seen and fail_on_duplicate:",
+        "after": "if normalized not in seen and fail_on_duplicate:",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M09",
+        "file": "src/click/types.py",
+        "line": 614,
+        "operator": "return->None",
+        "before": "return f\"[{choices_str}]\"",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M10",
+        "file": "src/click/types.py",
+        "line": 633,
+        "operator": "eq->ne",
+        "before": "if normalized == normed_value:",
+        "after": "if normalized != normed_value:",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M11",
+        "file": "src/click/types.py",
+        "line": 634,
+        "operator": "return->None",
+        "before": "return original",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M12",
+        "file": "src/click/types.py",
+        "line": 659,
+        "operator": "return->None",
+        "before": "return _(\"DynamicChoice({name})\").format(name=self.name)",
+        "after": "return None",
+        "status": "survived",
+        "failing_tests": 0
+      }
+    ],
+    "total": 12,
+    "killed": 11,
+    "score": 0.917
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 1.0,
+    "feature_passed": 8,
+    "feature_total": 8,
+    "regressions": 0,
+    "edit_retries": 0
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [
+      "DynamicChoice",
+      "DynamicChoiceInfoDict"
+    ],
+    "already_defined_at_base": [
+      "DateTimeInfoDict",
+      "convert",
+      "get_invalid_choice_message",
+      "get_metavar",
+      "get_missing_message",
+      "normalize_choice",
+      "shell_complete",
+      "to_info_dict"
+    ],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation mirrors Choice normalization while keeping the dynamic callable uncached by converting each returned iterable only within the active method call. DynamicChoice has a custom info-dict param_type because the default ParamType naming would expose the class name rather than the requested stable identifier."
+}

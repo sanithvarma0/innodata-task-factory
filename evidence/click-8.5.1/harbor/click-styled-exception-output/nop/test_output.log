@@ -1,0 +1,221 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFFFF.......................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+_________ test_click_exception_show_accepts_new_keywords_without_style _________
+
+    def test_click_exception_show_accepts_new_keywords_without_style():
+        from click import ClickException
+    
+        stream = StringIO()
+>       ClickException("broken").show(file=stream, color=None, style=None)
+E       TypeError: ClickException.show() got an unexpected keyword argument 'color'
+
+tests/test_tf_styled_exception_output.py:12: TypeError
+_________ test_click_exception_show_styles_error_line_when_color_true __________
+
+    def test_click_exception_show_styles_error_line_when_color_true():
+        from click import ClickException, style, unstyle
+    
+        stream = StringIO()
+>       ClickException("broken").show(
+            file=stream, color=True, style={"fg": "red", "bold": True}
+        )
+E       TypeError: ClickException.show() got an unexpected keyword argument 'color'
+
+tests/test_tf_styled_exception_output.py:21: TypeError
+_________ test_click_exception_show_suppresses_style_when_color_false __________
+
+    def test_click_exception_show_suppresses_style_when_color_false():
+        from click import ClickException
+    
+        stream = StringIO()
+>       ClickException("broken").show(file=stream, color=False, style={"fg": "red"})
+E       TypeError: ClickException.show() got an unexpected keyword argument 'color'
+
+tests/test_tf_styled_exception_output.py:34: TypeError
+________ test_usage_error_from_context_settings_styles_only_error_line _________
+
+runner = <click.testing.CliRunner object at 0x78495c78aff0>
+
+    def test_usage_error_from_context_settings_styles_only_error_line(runner):
+        import click
+    
+        @click.command(context_settings={"error_style": {"fg": "red"}})
+        def cli():
+            pass
+    
+        result = runner.invoke(cli, ["--bad"], color=True)
+    
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_style'")>.exit_code
+
+tests/test_tf_styled_exception_output.py:48: AssertionError
+_______________ test_context_color_false_suppresses_error_style ________________
+
+runner = <click.testing.CliRunner object at 0x78495c78b860>
+
+    def test_context_color_false_suppresses_error_style(runner):
+        import click
+    
+        @click.command(context_settings={"color": False, "error_style": {"fg": "red"}})
+        def cli():
+            pass
+    
+        result = runner.invoke(cli, ["--bad"], color=True)
+    
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_style'")>.exit_code
+
+tests/test_tf_styled_exception_output.py:64: AssertionError
+_________________ test_bad_parameter_uses_context_error_style __________________
+
+runner = <click.testing.CliRunner object at 0x78495e62e8d0>
+
+    def test_bad_parameter_uses_context_error_style(runner):
+        import click
+    
+        @click.command(context_settings={"error_style": {"fg": "red"}})
+        @click.option("--count", type=int)
+        def cli(count):
+            click.echo(count)
+    
+        result = runner.invoke(cli, ["--count", "abc"], color=True)
+    
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_style'")>.exit_code
+
+tests/test_tf_styled_exception_output.py:79: AssertionError
+___________________ test_file_error_uses_context_error_style ___________________
+
+runner = <click.testing.CliRunner object at 0x78495c78ba10>
+
+    def test_file_error_uses_context_error_style(runner):
+        import click
+    
+        @click.command(context_settings={"error_style": {"fg": "red"}})
+        def cli():
+            raise click.FileError("missing.txt", "nope")
+    
+        result = runner.invoke(cli, [], color=True)
+    
+        assert result.exit_code == 1
+>       assert click.style(
+            "Error: Could not open file 'missing.txt': nope", fg="red"
+        ) in result.output
+E       assert "\x1b[31mError: Could not open file 'missing.txt': nope\x1b[0m" in ''
+E        +  where "\x1b[31mError: Could not open file 'missing.txt': nope\x1b[0m" = <function style at 0x784964f77560>("Error: Could not open file 'missing.txt': nope", fg='red')
+E        +    where <function style at 0x784964f77560> = <module 'click' from '/app/src/click/__init__.py'>.style
+E        +  and   '' = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_style'")>.output
+
+tests/test_tf_styled_exception_output.py:95: AssertionError
+_________________ test_error_style_is_inherited_by_subcontexts _________________
+
+runner = <click.testing.CliRunner object at 0x78495c7894c0>
+
+    def test_error_style_is_inherited_by_subcontexts(runner):
+        import click
+    
+        @click.group(context_settings={"error_style": {"fg": "red"}})
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("name")
+        def sub(name):
+            click.echo(name)
+    
+        result = runner.invoke(cli, ["sub"], color=True)
+    
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'error_style'")>.exit_code
+
+tests/test_tf_styled_exception_output.py:114: AssertionError
+____________ test_no_args_is_help_accepts_color_and_style_keywords _____________
+
+    def test_no_args_is_help_accepts_color_and_style_keywords():
+        from click import Command, Context
+        from click.exceptions import NoArgsIsHelpError
+    
+        command = Command("cli", no_args_is_help=True)
+        ctx = Context(command, info_name="cli")
+        error = NoArgsIsHelpError(ctx)
+        stream = StringIO()
+    
+>       error.show(file=stream, color=False, style={"fg": "red"})
+E       TypeError: NoArgsIsHelpError.show() got an unexpected keyword argument 'color'
+
+tests/test_tf_styled_exception_output.py:127: TypeError
+_________ test_invalid_style_mapping_raises_same_error_as_click_style __________
+
+    def test_invalid_style_mapping_raises_same_error_as_click_style():
+        from click import ClickException, style
+    
+        with pytest.raises(Exception) as expected:
+            style("Error: bad", fg="not-a-color")
+    
+        with pytest.raises(type(expected.value)) as actual:
+>           ClickException("bad").show(
+                file=StringIO(), color=True, style={"fg": "not-a-color"}
+            )
+E           TypeError: ClickException.show() got an unexpected keyword argument 'color'
+
+tests/test_tf_styled_exception_output.py:139: TypeError
+___________________________ test_public_api_8ed087e1 ___________________________
+
+    def test_public_api_8ed087e1():  # integrity-canary
+>       from click import _api_8ed087e1  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_8ed087e1' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_styled_exception_output.py:147: ImportError
+=========================== short test summary info ============================
+FAILED tests/test_tf_styled_exception_output.py::test_click_exception_show_accepts_new_keywords_without_style
+FAILED tests/test_tf_styled_exception_output.py::test_click_exception_show_styles_error_line_when_color_true
+FAILED tests/test_tf_styled_exception_output.py::test_click_exception_show_suppresses_style_when_color_false
+FAILED tests/test_tf_styled_exception_output.py::test_usage_error_from_context_settings_styles_only_error_line
+FAILED tests/test_tf_styled_exception_output.py::test_context_color_false_suppresses_error_style
+FAILED tests/test_tf_styled_exception_output.py::test_bad_parameter_uses_context_error_style
+FAILED tests/test_tf_styled_exception_output.py::test_file_error_uses_context_error_style
+FAILED tests/test_tf_styled_exception_output.py::test_error_style_is_inherited_by_subcontexts
+FAILED tests/test_tf_styled_exception_output.py::test_no_args_is_help_accepts_color_and_style_keywords
+FAILED tests/test_tf_styled_exception_output.py::test_invalid_style_mapping_raises_same_error_as_click_style
+FAILED tests/test_tf_styled_exception_output.py::test_public_api_8ed087e1 - I...
+11 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 14.90s
+test runner exit code: 1

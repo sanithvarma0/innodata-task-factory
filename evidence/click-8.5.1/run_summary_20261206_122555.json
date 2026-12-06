@@ -1,0 +1,37 @@
+{
+  "profile": "click",
+  "base_ref": "8.5.1",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "target": 18,
+  "tasks_on_disk": [
+    "click-async-command-callbacks",
+    "click-choice-completion-help",
+    "click-clirunner-default-terminal-width",
+    "click-close-callback-priority",
+    "click-color-envvar-policy",
+    "click-context-aware-default-factory",
+    "click-custom-error-prefix",
+    "click-custom-prompt-formatter",
+    "click-duration-param-type",
+    "click-dynamic-choice-param-type",
+    "click-envvar-file-option-values",
+    "click-group-command-aliases",
+    "click-mutually-exclusive-options",
+    "click-option-help-groups",
+    "click-path-completion-suffixes",
+    "click-separator-multiple-options",
+    "click-styled-exception-output",
+    "click-templated-help-text"
+  ],
+  "generated_this_run": [
+    "click-path-completion-suffixes",
+    "click-styled-exception-output",
+    "click-separator-multiple-options",
+    "click-async-command-callbacks",
+    "click-clirunner-default-terminal-width"
+  ],
+  "failed_this_run": [],
+  "harbor_valid": null,
+  "llm_cost_usd_total": 19.391,
+  "seconds": 1295.1
+}

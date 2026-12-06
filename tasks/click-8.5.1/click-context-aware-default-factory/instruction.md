@@ -1,65 +1,49 @@
-## Feature: Context-aware parameter default factories
+## Feature: context-aware parameter default factories
 
-Some defaults depend on the current `click.Context`, such as `ctx.obj`, `ctx.params` values that have already been processed, or `ctx.info_name`. Add a context-aware default factory so users do not need eager global state or awkward callbacks for these cases.
-
-### Public API
-
-1. Add a new constructor parameter accepted by all parameter classes:
-   - `click.Parameter(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None`
-   - `click.Option(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None`
-   - `click.Argument(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None`
-2. `Parameter`, `Option`, and `Argument` continue to be exported from both `click` and `click.core`.
+Some defaults depend on the current `click.Context`, for example `ctx.obj`, `ctx.params` that have already been processed, or `ctx.info_name`. Add a context-aware default factory so users do not need eager global state or awkward callbacks.
 
 ### Required behavior
 
-1. Passing both `default_factory` and a user-supplied `default` raises `TypeError` with the exact message `default and default_factory are mutually exclusive`.
-2. When no command-line, environment, prompt, or `default_map` value is available, `get_default(ctx, call=True)` calls `default_factory(ctx)` and uses its return value.
-3. `get_default(ctx, call=False)` returns the `default_factory` callable itself without calling it.
-4. A command-line value takes precedence over `default_factory` and prevents the factory from being called.
-5. An environment value takes precedence over `default_factory` and prevents the factory from being called.
-6. A prompted value takes precedence over `default_factory` and prevents the factory from being called.
-7. A `default_map` value takes precedence over `default_factory` and prevents the factory from being called.
-8. A value produced by `default_factory` has `ParameterSource.DEFAULT`.
-9. Exceptions raised by `default_factory` propagate unchanged, including their original type and message, such as `factory boom`.
-10. `Parameter.to_info_dict()` includes `"default_is_factory": True` when `default_factory` is set, and `"default_is_factory": False` otherwise.
-11. `click.Argument` with `default_factory` and no explicit `required` is treated as not required, the same way an argument with `default` is not required.
-12. Existing callable `default` behavior is unchanged: callable `default` values are still called with no arguments when `call=True`.
+1. Add a new constructor parameter accepted by parameters and their subclasses:
+   - `click.Parameter(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None`
+   - `click.Option(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None`
+   - `click.Argument(..., default_factory: Callable[[click.Context], Any] | None = None, **attrs) -> None`
+   `Parameter`, `Option`, and `Argument` are available from both `click` and `click.core` as before.
+2. `default_factory` is mutually exclusive with a user-supplied `default`, including `default=None`. Passing both must raise `TypeError` with exactly this message: `default and default_factory are mutually exclusive`.
+3. When no command-line, environment, or `Context.default_map` value is available, `Parameter.get_default(ctx, call=True)` must call `default_factory(ctx)` and use its return value.
+4. `Parameter.get_default(ctx, call=False)` must return the `default_factory` callable itself without calling it.
+5. A `Context.default_map` value takes precedence over `default_factory`. If a default map contains a value for the parameter, the factory must not be called, and the parameter source must remain `click.ParameterSource.DEFAULT_MAP`.
+6. Command-line values and environment values take precedence over `default_factory`; if either is used, the factory must not be called.
+7. A value produced by `default_factory` has `click.ParameterSource.DEFAULT`.
+8. Exceptions raised by `default_factory` must propagate unchanged.
+9. For `click.Argument`, a `default_factory` counts as a default for automatic `required` detection, so an argument with a factory and no explicit `required=True` is optional.
 
 ### Examples
 
 ```python
 import click
 
-@click.command(name="child")
-@click.option("--prefix", default="before")
-@click.option(
-    "--value",
-    default_factory=lambda ctx: f"{ctx.info_name}:{ctx.params['prefix']}:{ctx.obj['tag']}",
-)
-def cli(prefix, value):
+@click.command()
+@click.option("--base", default="B")
+@click.option("--value", default_factory=lambda ctx: f"{ctx.info_name}:{ctx.obj['prefix']}:{ctx.params['base']}")
+def cli(base, value):
     click.echo(value)
 
-# Invoked with obj={"tag": "CTX"} and no arguments, this prints:
-# child:before:CTX
+# Invoked as program name "tool" with obj={"prefix": "P"} and no arguments,
+# this prints: tool:P:B
 ```
 
 ```python
 import click
 
-@click.command()
-@click.option("--name", default_factory=lambda ctx: "fallback")
-@click.pass_context
-def cli(ctx, name):
-    click.echo(f"{name}:{ctx.get_parameter_source('name').name}")
+param = click.Option(["--value"], default_factory=lambda ctx: "made")
+ctx = click.Context(click.Command("cmd", params=[param]))
 
-# With no value from CLI, environment, prompt, or default_map, this prints:
-# fallback:DEFAULT
-# With a default_map value {"name": "from-map"}, this prints:
-# from-map:DEFAULT_MAP
-# With envvar value "from-env", this prints:
-# from-env:ENVIRONMENT
-# With command-line value "from-cli", this prints:
-# from-cli:COMMANDLINE
+assert param.get_default(ctx, call=False) is param.default_factory
+assert param.get_default(ctx) == "made"
 ```
 
-Other observable strings used by this feature include `OPT=made`, `ARG=made-arg`, `prompted`, and `Name: prompted`.
+A `default_map` value such as `{"value": "map"}` produces `map`, has parameter source `click.ParameterSource.DEFAULT_MAP`, and prevents the factory from running. A command-line value such as `cli`, an environment value such as `env`, and an argument factory that derives `CLI` from `ctx.info_name` are all supported.
+
+---
+Grading note: only your changes inside `src/click/` are kept for grading. Changes anywhere else (tests, configuration, installed packages) are discarded before the tests run.

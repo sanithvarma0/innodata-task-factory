@@ -1,0 +1,117 @@
+diff --git a/src/click/_compat.py b/src/click/_compat.py
+index 8507a50..65f80d4 100644
+--- a/src/click/_compat.py
++++ b/src/click/_compat.py
+@@ -492,6 +492,20 @@ def strip_ansi(value: str) -> str:
+     return _ansi_re.sub("", value)
+ 
+ 
++def resolve_color_envvars(color: bool | None = None) -> bool | None:
++    """Resolve standard color environment variables when color is unset."""
++    if color is not None:
++        return color
++
++    if os.environ.get("NO_COLOR"):
++        return False
++
++    if os.environ.get("FORCE_COLOR"):
++        return True
++
++    return None
++
++
+ def _is_jupyter_kernel_output(stream: t.IO[t.Any]) -> bool:
+     while isinstance(stream, (_FixupStream, _NonClosingTextIOWrapper)):
+         stream = stream._stream
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..cf8b2d1 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -60,6 +60,13 @@ V = t.TypeVar("V")
+ _HELP_OPTION_STORAGE_NAME = "_click_default_help"
+ 
+ 
++class _ColorEnvvarPolicyDefault(str):
++    pass
++
++
++_COLOR_ENVVAR_POLICY_DEFAULT = _ColorEnvvarPolicyDefault("ignore")
++
++
+ def _complete_visible_commands(
+     ctx: Context, incomplete: str
+ ) -> cabc.Iterator[tuple[str, Command]]:
+@@ -276,6 +283,9 @@ class Context:
+                   codes are used in texts that Click prints which is by
+                   default not the case.  This for instance would affect
+                   help output.
++    :param color_envvar_policy: controls whether ``NO_COLOR`` and
++                  ``FORCE_COLOR`` are ignored, or interpreted using their
++                  standard precedence when color was not explicitly set.
+     :param show_default: Show the default value for commands. If this
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+@@ -335,6 +345,7 @@ class Context:
+     resilient_parsing: bool
+     auto_envvar_prefix: str | None
+     color: bool | None
++    color_envvar_policy: t.Literal["ignore", "standard"]
+     show_default: bool | None
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+@@ -360,6 +371,9 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        color_envvar_policy: t.Literal["ignore", "standard"] = t.cast(
++            t.Literal["ignore"], _COLOR_ENVVAR_POLICY_DEFAULT
++        ),
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -498,8 +512,19 @@ class Context:
+         if color is None and parent is not None:
+             color = parent.color
+ 
++        if color_envvar_policy not in ("ignore", "standard"):
++            raise ValueError("color_envvar_policy must be 'ignore' or 'standard'")
++
++        if color_envvar_policy is _COLOR_ENVVAR_POLICY_DEFAULT:
++            if parent is not None:
++                color_envvar_policy = parent.color_envvar_policy
++            else:
++                color_envvar_policy = "ignore"
++
+         #: Controls if styling output is wanted or not.
+         self.color = color
++        #: Controls whether standard color environment variables are honored.
++        self.color_envvar_policy = color_envvar_policy
+ 
+         if show_default is None and parent is not None:
+             show_default = parent.show_default
+diff --git a/src/click/globals.py b/src/click/globals.py
+index a2f9172..e75c34c 100644
+--- a/src/click/globals.py
++++ b/src/click/globals.py
+@@ -3,6 +3,8 @@ from __future__ import annotations
+ import typing as t
+ from threading import local
+ 
++from ._compat import resolve_color_envvars
++
+ if t.TYPE_CHECKING:
+     from .core import Context
+ 
+@@ -62,6 +64,11 @@ def resolve_color_default(color: bool | None = None) -> bool | None:
+     ctx = get_current_context(silent=True)
+ 
+     if ctx is not None:
+-        return ctx.color
++        color = ctx.color
++
++        if ctx.color_envvar_policy == "standard":
++            color = resolve_color_envvars(color)
++
++        return color
+ 
+     return None

@@ -1,0 +1,27 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:04:58 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 4m 58s
+Results written to 
+<repo>\work\jobs\click-envvar-file-
+option-values\oracle\2026-12-06__12-53-57\result.json
+Inspect results by running `harbor view 
+<repo>\work\jobs\click-envvar-file-
+option-values\oracle`
+Share results by running `harbor upload 
+<repo>\work\jobs\click-envvar-file-
+option-values\oracle\2026-12-06__12-53-57`
+
+

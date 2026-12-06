@@ -1,0 +1,177 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ebe1794 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -276,6 +276,9 @@ class Context:
+                   codes are used in texts that Click prints which is by
+                   default not the case.  This for instance would affect
+                   help output.
++    :param error_style: a dictionary of keyword arguments passed to
++        :func:`style` for exception output. This defaults to the value
++        from the parent context.
+     :param show_default: Show the default value for commands. If this
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+@@ -335,6 +338,7 @@ class Context:
+     resilient_parsing: bool
+     auto_envvar_prefix: str | None
+     color: bool | None
++    error_style: cabc.Mapping[str, t.Any] | None
+     show_default: bool | None
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+@@ -359,6 +363,7 @@ class Context:
+         help_option_names: list[str] | None = None,
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
++        error_style: cabc.Mapping[str, t.Any] | None = None,
+         show_default: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+@@ -501,6 +506,12 @@ class Context:
+         #: Controls if styling output is wanted or not.
+         self.color = color
+ 
++        if error_style is None and parent is not None:
++            error_style = parent.error_style
++
++        #: Style keyword arguments for exception output.
++        self.error_style = error_style
++
+         if show_default is None and parent is not None:
+             show_default = parent.show_default
+ 
+@@ -1553,6 +1564,7 @@ class Command:
+         # message may be lost, the intended exit code still wins.
+         report: cabc.Callable[[], None] | None = None
+         exit_code = 1
++        ctx: Context | None = None
+ 
+         try:
+             try:
+@@ -1598,7 +1610,23 @@ class Command:
+                 if not standalone_mode:
+                     raise
+ 
+-                report, exit_code = e.show, e.exit_code
++                err_ctx = getattr(e, "ctx", None) or ctx
++                error_style = err_ctx.error_style if err_ctx is not None else None
++                color = err_ctx.color if err_ctx is not None else None
++                show_params = inspect.signature(e.show).parameters
++                accepts_style = any(
++                    param.kind == inspect.Parameter.VAR_KEYWORD
++                    for param in show_params.values()
++                ) or {"color", "style"}.issubset(show_params)
++
++                if accepts_style:
++                    report = lambda e=e, color=color, error_style=error_style: e.show(
++                        color=color, style=error_style
++                    )
++                else:
++                    report = e.show
++
++                exit_code = e.exit_code
+             except OSError as e:
+                 if e.errno != errno.EPIPE:
+                     raise
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..d3deee8 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -54,15 +54,27 @@ class ClickException(Exception):
+     def __str__(self) -> str:
+         return self.message
+ 
+-    def show(self, file: t.IO[t.Any] | None = None) -> None:
++    def show(
++        self,
++        file: t.IO[t.Any] | None = None,
++        *,
++        color: bool | None = None,
++        style: cabc.Mapping[str, t.Any] | None = None,
++    ) -> None:
+         if file is None:
+             file = get_text_stderr()
+ 
+-        echo(
+-            _("Error: {message}").format(message=self.format_message()),
+-            file=file,
+-            color=self.show_color,
+-        )
++        if color is None:
++            color = self.show_color
++
++        message = _("Error: {message}").format(message=self.format_message())
++
++        if style is not None:
++            from .termui import style as style_text
++
++            message = style_text(message, **style)
++
++        echo(message, file=file, color=color)
+ 
+ 
+ class UsageError(ClickException):
+@@ -84,10 +96,17 @@ class UsageError(ClickException):
+         self.ctx = ctx
+         self.cmd = self.ctx.command if self.ctx else None
+ 
+-    def show(self, file: t.IO[t.Any] | None = None) -> None:
++    def show(
++        self,
++        file: t.IO[t.Any] | None = None,
++        *,
++        color: bool | None = None,
++        style: cabc.Mapping[str, t.Any] | None = None,
++    ) -> None:
+         if file is None:
+             file = get_text_stderr()
+-        color = None
++        if color is None and self.ctx is not None:
++            color = self.ctx.color
+         hint = ""
+         if (
+             self.ctx is not None
+@@ -102,13 +121,16 @@ class UsageError(ClickException):
+             )
+             hint = f"{hint}\n"
+         if self.ctx is not None:
+-            color = self.ctx.color
+             echo(f"{self.ctx.get_usage()}\n{hint}", file=file, color=color)
+-        echo(
+-            _("Error: {message}").format(message=self.format_message()),
+-            file=file,
+-            color=color,
+-        )
++
++        message = _("Error: {message}").format(message=self.format_message())
++
++        if style is not None:
++            from .termui import style as style_text
++
++            message = style_text(message, **style)
++
++        echo(message, file=file, color=color)
+ 
+ 
+ class BadParameter(UsageError):
+@@ -335,8 +357,17 @@ class NoArgsIsHelpError(UsageError):
+     def __init__(self, ctx: Context) -> None:
+         super().__init__(ctx.get_help(), ctx=ctx)
+ 
+-    def show(self, file: t.IO[t.Any] | None = None) -> None:
+-        echo(self.format_message(), file=file, err=True, color=self.ctx.color)
++    def show(
++        self,
++        file: t.IO[t.Any] | None = None,
++        *,
++        color: bool | None = None,
++        style: cabc.Mapping[str, t.Any] | None = None,
++    ) -> None:
++        if color is None:
++            color = self.ctx.color
++
++        echo(self.format_message(), file=file, err=True, color=color)
+ 
+ 
+ class FileError(ClickException):

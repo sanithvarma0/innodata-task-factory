@@ -1,0 +1,203 @@
+{
+  "task_id": "click-custom-prompt-formatter",
+  "task_dir": "tasks\\click-8.5.1\\click-custom-prompt-formatter",
+  "idea": {
+    "source_issue": {
+      "number": 2875,
+      "title": "Method used to build prompts under the hood does not allow for full format customization",
+      "url": "https://github.com/pallets/click/issues/2875",
+      "state": "open"
+    },
+    "slug": "custom-prompt-formatter",
+    "title": "Customize prompt text construction",
+    "surface": "terminal_ui",
+    "user_story": "Applications with strict UX requirements need to change how defaults and choices appear in prompts without monkeypatching Click internals.",
+    "public_api": [
+      "type click.PromptFormatter = Callable[[str, str, bool | str, Any | None, bool, ParamType[Any] | None], str]",
+      "click.prompt(..., prompt_formatter: PromptFormatter | None = None) -> V",
+      "click.Option(..., prompt_formatter: PromptFormatter | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "prompt_formatter defaults to None, preserving Click's current prompt text exactly.",
+      "When provided to click.prompt, prompt_formatter is called as prompt_formatter(text, prompt_suffix, show_default, default, show_choices, type) and must return the complete prompt string to write to the terminal.",
+      "When provided to Option, Option.prompt_for_value passes it through to click.prompt for that option's prompt.",
+      "The formatter is called for each prompt attempt, including retries after invalid input, so it can reflect changing state if desired.",
+      "If prompt_formatter is not callable and not None, prompt() raises TypeError with message \"prompt_formatter must be callable\" before reading input.",
+      "If the formatter returns a non-string value, prompt() raises TypeError with message \"prompt_formatter must return a string\".",
+      "hide_input, confirmation_prompt, err, and color stripping continue to work on the formatter's returned text exactly as they do for the built-in prompt text.",
+      "The formatter only changes prompt display; default values, type conversion, confirmation matching, and abort behaviour are unchanged."
+    ],
+    "files_to_modify": [
+      "src/click/termui.py",
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "reference_tests": [
+      "tests/test_utils/test_prompt.py",
+      "tests/test_options.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click has a private _build_prompt helper, but no public hook for replacing its formatting logic.",
+    "nearest_similarity": 0.548
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_custom_prompt_formatter.py::test_color_stripping_applies_to_formatter_output",
+        "tests/test_tf_custom_prompt_formatter.py::test_confirmation_prompt_uses_formatter_and_matching_unchanged",
+        "tests/test_tf_custom_prompt_formatter.py::test_option_prompt_formatter_passed_to_prompt",
+        "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_called_for_each_retry",
+        "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_exported_from_click",
+        "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_must_be_callable_before_input",
+        "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_must_return_string",
+        "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_none_preserves_builtin_prompt",
+        "tests/test_tf_custom_prompt_formatter.py::test_prompt_formatter_receives_prompt_arguments_and_controls_display"
+      ],
+      "stats": {
+        "feature_tests": 9,
+        "fail_to_pass": 9,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 9,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/termui.py",
+        "line": 259,
+        "operator": "and->or",
+        "before": "if prompt_formatter is not None and not callable(prompt_formatter):",
+        "after": "if prompt_formatter is not None or not callable(prompt_formatter):",
+        "status": "killed",
+        "failing_tests": 7
+      },
+      {
+        "id": "M02",
+        "file": "src/click/termui.py",
+        "line": 259,
+        "operator": "drop-not",
+        "before": "if prompt_formatter is not None and not callable(prompt_formatter):",
+        "after": "if prompt_formatter is None and not callable(prompt_formatter):",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M03",
+        "file": "src/click/termui.py",
+        "line": 260,
+        "operator": "raise->pass",
+        "before": "raise TypeError(\"prompt_formatter must be callable\")",
+        "after": "pass",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M04",
+        "file": "src/click/termui.py",
+        "line": 265,
+        "operator": "false->true",
+        "before": "show_default: bool | str = False,",
+        "after": "show_default: bool | str = True,",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M05",
+        "file": "src/click/termui.py",
+        "line": 267,
+        "operator": "true->false",
+        "before": "show_choices: bool = True,",
+        "after": "show_choices: bool = False,",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M06",
+        "file": "src/click/termui.py",
+        "line": 270,
+        "operator": "is-none->is-not-none",
+        "before": "if prompt_formatter is None:",
+        "after": "if prompt_formatter is not None:",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M07",
+        "file": "src/click/termui.py",
+        "line": 271,
+        "operator": "return->None",
+        "before": "return _build_prompt(text, suffix, show_default, default, show_choices, type)",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M08",
+        "file": "src/click/termui.py",
+        "line": 277,
+        "operator": "drop-not",
+        "before": "if not isinstance(prompt, str):",
+        "after": "if isinstance(prompt, str):",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M09",
+        "file": "src/click/termui.py",
+        "line": 278,
+        "operator": "raise->pass",
+        "before": "raise TypeError(\"prompt_formatter must return a string\")",
+        "after": "pass",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M10",
+        "file": "src/click/termui.py",
+        "line": 280,
+        "operator": "return->None",
+        "before": "return prompt",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 5
+      }
+    ],
+    "total": 10,
+    "killed": 8,
+    "score": 0.8
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 1.0,
+    "feature_passed": 9,
+    "feature_total": 9,
+    "regressions": 0,
+    "edit_retries": 0
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [
+      "build_prompt"
+    ],
+    "already_defined_at_base": [],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation keeps the existing private _build_prompt path for the default None case, but routes prompt display through a small local builder when a formatter is supplied. The builder is invoked immediately before each visible or hidden prompt read, so retries and confirmation prompts can reflect formatter state. Option stores the formatter and forwards it only to the existing click.prompt path for non-boolean prompts; boolean prompts continue using confirm, preserving current yes/no behavior."
+}

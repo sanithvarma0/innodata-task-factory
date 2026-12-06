@@ -1,0 +1,57 @@
+schema_version = "1.4"
+
+[metadata]
+task_id = "click-path-completion-suffixes"
+title = "Advertise file suffix filters for Path and File shell completion"
+summary = "Commands that accept only certain file formats want shell completion to show matching files where supported by the shell. Authors should not need to replace the whole parameter type only to attach suffix metadata."
+category = "shell_completion"
+difficulty = "medium"
+task_type = "feature"
+repo = "https://github.com/pallets/click"
+repo_name = "click"
+base_ref = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "python"
+license = "BSD-3-Clause"
+license_note = "Repository code is BSD-3-Clause (upstream). Generated task files are released under the same license."
+generator = "taskfactory"
+feature_test_files = [
+    "tests/test_tf_path_completion_suffixes.py",
+]
+fail_to_pass_count = 14
+pass_to_pass_count = 2434
+surface = "shell_completion"
+public_api = [
+    "click.Path.__init__(..., suffixes: str | cabc.Sequence[str] | None = None, ...) -> None",
+    "click.File.__init__(mode: str = \"r\", encoding: str | None = None, errors: str | None = \"strict\", lazy: bool | None = None, atomic: bool = False, *, suffixes: str | cabc.Sequence[str] | None = None) -> None",
+]
+generation_rounds = 4
+mutation_score = 1.0
+upstream_name_clashes = []
+source_issue = 2664
+source_issue_url = "https://github.com/pallets/click/issues/2664"
+source_issue_title = "Filter file/path completions by file suffix"
+verifier_hardening = [
+    "separate verifier container; only library source carried over",
+    "tests/ restored from base commit",
+    "integrity canary test",
+    "source-diff tamper scan",
+]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+
+[[artifacts]]
+source = "/app/src/click"
+exclude = [
+    "__pycache__",
+]

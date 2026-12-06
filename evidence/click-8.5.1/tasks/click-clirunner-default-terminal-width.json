@@ -1,0 +1,245 @@
+{
+  "task_id": "click-clirunner-default-terminal-width",
+  "task_dir": "tasks\\click-8.5.1\\click-clirunner-default-terminal-width",
+  "idea": {
+    "source_issue": {
+      "number": 1997,
+      "title": "Testing output is dependent on terminal width",
+      "url": "https://github.com/pallets/click/issues/1997",
+      "state": "open"
+    },
+    "slug": "clirunner-default-terminal-width",
+    "title": "Configure a default terminal width on CliRunner",
+    "surface": "testing_utils",
+    "user_story": "Tests should not depend on the developer's or CI terminal width. Test authors need a runner-level way to make help wrapping deterministic without passing terminal_width to every invocation.",
+    "public_api": [
+      "click.testing.CliRunner.__init__(..., terminal_width: int | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "terminal_width=None preserves existing CliRunner behavior.",
+      "When CliRunner is constructed with terminal_width=N and invoke is called without a terminal_width extra, N is passed to the command context.",
+      "An explicit terminal_width passed to invoke overrides the runner default.",
+      "terminal_width must be None or an integer greater than or equal to 0; otherwise CliRunner.__init__ raises ValueError with message \"terminal_width must be None or a non-negative integer\".",
+      "A terminal_width of 0 means no practical wrapping in tests and is implemented by passing a very large width of 1000000 to the context.",
+      "The configured width affects help text, usage, and error output generated through the normal Click formatter.",
+      "The value is stored on the runner as runner.terminal_width for introspection."
+    ],
+    "files_to_modify": [
+      "src/click/testing.py"
+    ],
+    "reference_tests": [
+      "tests/test_testing.py",
+      "tests/test_basic.py"
+    ],
+    "difficulty": "easy",
+    "why_new": "CliRunner.invoke can receive context extras, but CliRunner has no built-in default width and no special no-wrap width for stable test output.",
+    "nearest_similarity": 0.434
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": false,
+      "problem": "These feature tests FAIL with your implementation applied (fix the implementation or the test, whichever is wrong):\nFailing tests:\n- tests/test_tf_clirunner_default_terminal_width.py::test_runner_terminal_width_affects_usage_wrapping: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n______________ test_runner_terminal_width_affects_usage_wrapping _______________\n\n    def test_runner_terminal_width_affects_usage_wrapping():\n        import click\n        from click.testing import CliRunner\n    \n        @click.command()\n        @click.argument(\"very_long_argument_name\")\n        @click.pass_context\n        def cli(ctx, very_long_argument_name):\n            click.echo(ctx.get_usage())\n    \n        result = CliRunner(terminal_width=30).invoke(cli, [\"value\"])\n    \n        assert result.exit_code == 0\n>       assert (\n            \"Usage: cli \\n           [OPTIONS]\\n           VERY_LONG_ARGUMENT_NAME\"\n            in result.output\n        )\nE       AssertionError: assert 'Usage: cli \\n           [OPTIONS]\\n           VERY_LONG_ARGUMENT_NAME' in 'Usage: cli \\n           [OPTIONS] VERY_LONG\\n           _ARGUMENT_NAME\\n'\nE        +  where 'Usage: cli \\n           [OPTIONS] VERY_LONG\\n           _ARGUMENT_NAME\\n' = <Result okay>.output\n\ntests/test_tf_clirunner_default_terminal_width.py:118: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_tf_clirunner_default_terminal_width.py::test_runner_terminal_width_affects_usage_wrapping\n1 failed, 2445 passed, 24 skipped, 31000 deselected, 1 xfailed in 28.61s",
+      "f2p": [
+        "tests/test_tf_clirunner_default_terminal_width.py::test_explicit_invoke_terminal_width_zero_overrides_default_with_large_width",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invalid_runner_terminal_width_raises_value_error[-1]",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invalid_runner_terminal_width_raises_value_error[1.5]",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invalid_runner_terminal_width_raises_value_error[80]",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invalid_runner_terminal_width_raises_value_error[True]",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invoke_terminal_width_overrides_runner_default",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_runner_default_terminal_width_is_passed_to_context",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_runner_terminal_width_affects_error_usage_wrapping",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_runner_terminal_width_affects_help_wrapping",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_runner_terminal_width_zero_passes_large_width_to_context",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_terminal_width_none_is_stored_and_preserves_context_default"
+      ],
+      "stats": {
+        "feature_tests": 12,
+        "fail_to_pass": 11,
+        "pass_at_base": 0,
+        "failing_with_patch": 1,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 1,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_clirunner_default_terminal_width.py::test_explicit_invoke_terminal_width_zero_overrides_default_with_large_width",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invalid_runner_terminal_width_raises_value_error[-1]",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invalid_runner_terminal_width_raises_value_error[1.5]",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invalid_runner_terminal_width_raises_value_error[80]",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invalid_runner_terminal_width_raises_value_error[True]",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_invoke_terminal_width_overrides_runner_default",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_runner_default_terminal_width_is_passed_to_context",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_runner_terminal_width_affects_error_usage_wrapping",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_runner_terminal_width_affects_help_wrapping",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_runner_terminal_width_affects_usage_wrapping",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_runner_terminal_width_zero_passes_large_width_to_context",
+        "tests/test_tf_clirunner_default_terminal_width.py::test_terminal_width_none_is_stored_and_preserves_context_default"
+      ],
+      "stats": {
+        "feature_tests": 12,
+        "fail_to_pass": 12,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 12,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/testing.py",
+        "line": 383,
+        "operator": "and->or",
+        "before": "if terminal_width is not None and (",
+        "after": "if terminal_width is not None or (",
+        "status": "killed",
+        "failing_tests": 8
+      },
+      {
+        "id": "M02",
+        "file": "src/click/testing.py",
+        "line": 383,
+        "operator": "drop-not",
+        "before": "if terminal_width is not None and (",
+        "after": "if terminal_width is None and (",
+        "status": "killed",
+        "failing_tests": 5
+      },
+      {
+        "id": "M03",
+        "file": "src/click/testing.py",
+        "line": 385,
+        "operator": "or->and",
+        "before": "or isinstance(terminal_width, bool)",
+        "after": "and isinstance(terminal_width, bool)",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M04",
+        "file": "src/click/testing.py",
+        "line": 386,
+        "operator": "lt->le",
+        "before": "or terminal_width < 0",
+        "after": "or terminal_width <= 0",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M05",
+        "file": "src/click/testing.py",
+        "line": 388,
+        "operator": "or->and",
+        "before": "raise ValueError(\"terminal_width must be None or a non-negative integer\")",
+        "after": "raise ValueError(\"terminal_width must be None and a non-negative integer\")",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M06",
+        "file": "src/click/testing.py",
+        "line": 388,
+        "operator": "raise->pass",
+        "before": "raise ValueError(\"terminal_width must be None or a non-negative integer\")",
+        "after": "pass",
+        "status": "killed",
+        "failing_tests": 4
+      },
+      {
+        "id": "M07",
+        "file": "src/click/testing.py",
+        "line": 683,
+        "operator": "and->or",
+        "before": "and not isinstance(extra[\"terminal_width\"], bool)",
+        "after": "or not isinstance(extra[\"terminal_width\"], bool)",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M08",
+        "file": "src/click/testing.py",
+        "line": 683,
+        "operator": "drop-not",
+        "before": "and not isinstance(extra[\"terminal_width\"], bool)",
+        "after": "and isinstance(extra[\"terminal_width\"], bool)",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M09",
+        "file": "src/click/testing.py",
+        "line": 684,
+        "operator": "and->or",
+        "before": "and extra[\"terminal_width\"] == 0",
+        "after": "or extra[\"terminal_width\"] == 0",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M10",
+        "file": "src/click/testing.py",
+        "line": 686,
+        "operator": "int+1",
+        "before": "extra[\"terminal_width\"] = 1000000",
+        "after": "extra[\"terminal_width\"] = 1000001",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M11",
+        "file": "src/click/testing.py",
+        "line": 687,
+        "operator": "is-not-none->is-none",
+        "before": "elif self.terminal_width is not None:",
+        "after": "elif self.terminal_width is None:",
+        "status": "killed",
+        "failing_tests": 5
+      },
+      {
+        "id": "M12",
+        "file": "src/click/testing.py",
+        "line": 689,
+        "operator": "eq->ne",
+        "before": "1000000 if self.terminal_width == 0 else self.terminal_width",
+        "after": "1000000 if self.terminal_width != 0 else self.terminal_width",
+        "status": "killed",
+        "failing_tests": 5
+      }
+    ],
+    "total": 12,
+    "killed": 12,
+    "score": 1.0
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 0.833,
+    "feature_passed": 10,
+    "feature_total": 12,
+    "regressions": 0,
+    "edit_retries": 0
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [],
+    "already_defined_at_base": [],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation keeps the new setting local to CliRunner and injects it into invoke extras only when the caller did not provide an explicit terminal_width, preserving the existing invoke override mechanism. The special zero-width no-wrap behavior is normalized immediately before command execution so both the runner default and an explicit invoke value of 0 reach the context as 1000000, while constructor validation is limited to the new runner-level API."
+}

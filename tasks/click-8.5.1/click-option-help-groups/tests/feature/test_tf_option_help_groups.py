@@ -150,3 +150,7 @@ def test_public_constructors_store_group_configuration(runner):
     assert result.exception is None
     assert "Authentication:" in result.output
     assert "--token" in result.output[result.output.index("Authentication:") :]
+
+
+def test_public_api_bd06cff4():  # integrity-canary
+    from click import _api_bd06cff4  # noqa: F401

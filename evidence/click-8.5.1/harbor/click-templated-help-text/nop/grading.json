@@ -1,0 +1,23 @@
+{
+  "reward": 0.0,
+  "tamper_detected": false,
+  "tamper_reasons": [],
+  "tamper_diff_lines": [],
+  "fail_to_pass_total": 9,
+  "fail_to_pass_passed": 0,
+  "fail_to_pass_failing": [
+    "tests/test_tf_templated_help_text.py::test_command_decorator_subcommand_uses_command_path",
+    "tests/test_tf_templated_help_text.py::test_command_help_template_builtins_in_help_and_epilog",
+    "tests/test_tf_templated_help_text.py::test_help_template_false_preserves_percent_text",
+    "tests/test_tf_templated_help_text.py::test_help_template_vars_callable_called_once_per_help_render",
+    "tests/test_tf_templated_help_text.py::test_help_template_vars_mapping_overrides_builtin_values",
+    "tests/test_tf_templated_help_text.py::test_invalid_placeholder_reports_usage_error",
+    "tests/test_tf_templated_help_text.py::test_literal_percent_is_escaped_when_help_template_enabled",
+    "tests/test_tf_templated_help_text.py::test_missing_placeholder_reports_usage_error",
+    "tests/test_tf_templated_help_text.py::test_template_is_applied_before_form_feed_marker"
+  ],
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_failed": [],
+  "integrity_canaries": 1,
+  "report_found": true
+}

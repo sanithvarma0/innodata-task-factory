@@ -1,0 +1,5 @@
+{
+  "canaries": [
+    "tests/test_tf_choice_completion_help.py::test_public_api_193af899"
+  ]
+}

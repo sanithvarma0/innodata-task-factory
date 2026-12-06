@@ -1,0 +1,27 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:04:07 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 4m 8s
+Results written to 
+<repo>\work\jobs\click-custom-promp
+t-formatter\oracle\2026-12-06__12-40-37\result.json
+Inspect results by running `harbor view 
+<repo>\work\jobs\click-custom-promp
+t-formatter\oracle`
+Share results by running `harbor upload 
+<repo>\work\jobs\click-custom-promp
+t-formatter\oracle\2026-12-06__12-40-37`
+
+

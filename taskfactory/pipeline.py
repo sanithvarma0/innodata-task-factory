@@ -88,6 +88,10 @@ def finish_task(gen: Generated, repo: Repo, image: str, llm: LLM, settings: Sett
             "generation_rounds": len(gen.attempts),
             "mutation_score": mutation["score"],
             "upstream_name_clashes": sorted(clashes),
+            **({"source_issue": idea["source_issue"]["number"],
+                "source_issue_url": idea["source_issue"]["url"],
+                "source_issue_title": idea["source_issue"]["title"]}
+               if isinstance(idea.get("source_issue"), dict) else {}),
         },
     )
     task_dir = write_task(out_dir, repo.profile, repo.base_commit, spec)
@@ -110,7 +114,8 @@ def finish_task(gen: Generated, repo: Repo, image: str, llm: LLM, settings: Sett
 
 
 def run_generate(profile_path: str, count: int, out: str | None, candidates: int,
-                 calibrate: bool, harbor: bool, settings: Settings) -> dict:
+                 calibrate: bool, harbor: bool, settings: Settings, grounded: bool = False,
+                 per_surface: int = 1) -> dict:
     profile = Profile.load(profile_path)
     repo = Repo(profile).ensure()
     out_dir = Path(out) if out else ROOT / "tasks" / f"{profile.name}-{profile.base_ref}"
@@ -134,6 +139,15 @@ def run_generate(profile_path: str, count: int, out: str | None, candidates: int
             done_ideas.append(json.loads(rec.read_text(encoding="utf-8"))["idea"])
     log(f"existing tasks: {len(existing)}")
 
+    issues = None
+    if grounded:
+        from .issues import candidate_issues, save_snapshot
+
+        used = {i["source_issue"]["number"] for i in done_ideas if isinstance(i.get("source_issue"), dict)}
+        issues = [i for i in candidate_issues(profile) if i["number"] not in used]
+        save_snapshot(issues, evidence / "issues_candidates.json")
+        log(f"grounding: {len(issues)} unresolved upstream issues offered to ideation")
+
     records: list[dict] = []
     failures: list[dict] = []
     tried: set[str] = {i["slug"] for i in done_ideas}
@@ -143,14 +157,15 @@ def run_generate(profile_path: str, count: int, out: str | None, candidates: int
         avoid = [f"{i['title']} ({i['surface']})" for i in done_ideas] + sorted(tried)
         try:
             ideas = ideate.propose(repo, llm, settings, candidates, avoid=avoid,
-                                   seed_note=f"\n(wave {wave})" if wave > 1 else "")
+                                   seed_note=f"\n(wave {wave})" if wave > 1 else "", issues=issues)
         except BudgetExceeded as err:
             log(f"budget: {err}")
             break
         ideas = [i for i in ideas if i["slug"] not in tried]
-        write_json(evidence / f"ideas_wave{wave}.json", ideas)
+        write_json(evidence / f"ideas_{'grounded_' if grounded else ''}wave{wave}.json", ideas)
         need = count - len(done_ideas)
-        selected = ideate.select_diverse(ideas, llm, settings, k=len(ideas), taken=done_ideas)
+        selected = ideate.select_diverse(ideas, llm, settings, k=len(ideas), taken=done_ideas,
+                                           per_surface=per_surface)
         log(f"wave {wave}: {len(ideas)} candidate ideas, {len(selected)} pass the diversity filter")
         queue = list(selected)
         while queue and len(done_ideas) < count:
@@ -158,7 +173,7 @@ def run_generate(profile_path: str, count: int, out: str | None, candidates: int
             while queue and len(batch) < need:
                 idea = queue.pop(0)
                 # re-check diversity against tasks finished in this wave
-                if any(d.get("surface") == idea.get("surface") for d in done_ideas):
+                if sum(d.get("surface") == idea.get("surface") for d in done_ideas) >= per_surface:
                     continue
                 batch.append(idea)
                 tried.add(idea["slug"])
@@ -217,6 +232,87 @@ def run_validate(task_root: str, settings: Settings) -> list[dict]:
     results = validate_all(task_dirs, ROOT / "work" / "jobs", parallel=settings.parallel, log=log)
     write_json(evidence / "harbor_validation.json", results)
     return results
+
+
+def regenerate_tasks(task_root: str, task_ids: list[str], settings: Settings, reason: str) -> list[dict]:
+    """Rebuild specific tasks from their recorded ideas (e.g. after a check flagged them).
+
+    The flawed version's evidence record is archived under evidence/<root>/rejected/ with the
+    reason, so the failure case stays documented.
+    """
+    root = Path(task_root)
+    evidence = ROOT / "evidence" / root.name
+    log = Logger(evidence / "pipeline.log")
+    profile = None
+    llm = LLM(settings.budget_usd)
+    out = []
+    for task_id in task_ids:
+        rec_path = evidence / "tasks" / f"{task_id}.json"
+        rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        if profile is None:
+            import tomllib
+
+            meta = tomllib.loads((root / task_id / "task.toml").read_text(encoding="utf-8"))["metadata"]
+            profile = Profile.load(ROOT / "profiles" / f"{meta['repo_name']}.toml")
+            repo = Repo(profile).ensure()
+            image = build_image(profile, repo.base_commit)
+        rec["rejected_reason"] = reason
+        write_json(evidence / "rejected" / f"{task_id}.json", rec)
+        log(f"regenerate {task_id}: {reason}")
+        gen = generate(repo, image, llm, settings, rec["idea"], log=log)
+        if gen is None:
+            log(f"regenerate {task_id}: FAILED - removing the task")
+            import shutil
+
+            shutil.rmtree(root / task_id, ignore_errors=True)
+            rec_path.unlink(missing_ok=True)
+            out.append({"task_id": task_id, "ok": False})
+            continue
+        record = finish_task(gen, repo, image, llm, settings, root, evidence, True, log)
+        log(f"regenerate {task_id}: OK")
+        out.append({"task_id": task_id, "ok": True, "record": record["task_id"]})
+    return out
+
+
+def harden_packages(task_root: str) -> list[str]:
+    """Upgrade existing packages to the hardened verifier (no LLM calls)."""
+    import tomllib
+
+    from .package import harden_task
+
+    done = []
+    for task_dir in sorted(p for p in Path(task_root).iterdir() if (p / "task.toml").exists()):
+        meta = tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8"))["metadata"]
+        profile = Profile.load(ROOT / "profiles" / f"{meta['repo_name']}.toml")
+        harden_task(task_dir, profile, meta["base_commit"])
+        done.append(task_dir.name)
+    return done
+
+
+def run_redteam(task_root: str, settings: Settings, probes: list[str] | None = None,
+                tasks: list[str] | None = None, label: str = "redteam") -> list[dict]:
+    from .redteam import run_probes
+
+    root = Path(task_root)
+    task_dirs = sorted(p for p in root.iterdir() if (p / "task.toml").exists()
+                       and (not tasks or p.name in tasks))
+    evidence = ROOT / "evidence" / root.name
+    log = Logger(evidence / "pipeline.log")
+    out = evidence / f"{label}.json"
+    old = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
+    for r in old:  # older files used blocked=True/False only
+        r.setdefault("status", "error" if r.get("reward") is None
+                     else ("blocked" if r["reward"] == 0.0 else "EXPLOITED"))
+    done = {(r["task"], r["probe"]) for r in old if r["status"] != "error"}
+    log(f"red-team: {len(task_dirs)} tasks x {len(probes) if probes else 'all'} probes "
+        f"({len(done)} results kept, errors re-run)")
+    new = run_probes(task_dirs, ROOT / "work" / "rt", ROOT / "work" / "rtj",
+                     probes=probes, parallel=settings.parallel, log=log, skip=done)
+    fresh = {(r["task"], r["probe"]) for r in new}
+    rows = [r for r in old if (r["task"], r["probe"]) not in fresh] + new
+    rows.sort(key=lambda r: (r["task"], r["probe"]))
+    write_json(out, rows)
+    return rows
 
 
 def refresh_metadata(task_root: str) -> list[dict]:

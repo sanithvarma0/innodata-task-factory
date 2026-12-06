@@ -1,0 +1,5 @@
+{
+  "canaries": [
+    "tests/test_tf_async_command_callbacks.py::test_public_api_56d71bd5"
+  ]
+}

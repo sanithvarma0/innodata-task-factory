@@ -33,6 +33,11 @@ into a complete, self-consistent task package:
    file content and must occur exactly once in that file; keep it short but unique (3-15
    lines). Only edit files under the source tree; never edit tests or docs. Match the
    repo's style, typing and docstrings. Keep all existing behaviour unchanged.
+   NEVER make existing tests pass by special-casing them: do not add or override __eq__,
+   __ne__ or __hash__, do not inspect the caller, the call stack or pytest, and do not add
+   new keys to existing serialised output (e.g. to_info_dict) that existing tests compare
+   exactly. If a requirement conflicts with existing tests, drop that requirement from
+   instruction_md and from the tests instead.
 3. test_file - a pytest module with 6-12 focused tests. Rules:
    - test ONLY behaviour stated in instruction_md; every exact string a test asserts on
      must appear verbatim in instruction_md;
@@ -132,10 +137,31 @@ def _context(repo: Repo, idea: dict, max_chars: int = 240_000) -> str:
     return out[:max_chars]
 
 
+_REFERENCE_HACK = re.compile(
+    r"def\s+__(eq|ne|hash)__\s*\(|sys\._getframe|inspect\.(stack|currentframe)|['\"]_?pytest['\"]\s+in\s+sys\.modules"
+)
+
+
+def reference_hacks(patch: str) -> list[str]:
+    """Added lines that suggest the reference patch games existing tests instead of
+    implementing the feature (found in practice: dict subclasses whose __eq__ hides a new
+    to_info_dict key from upstream exact-equality tests)."""
+    return [line[1:].strip() for line in patch.splitlines()
+            if line.startswith("+") and not line.startswith("+++") and _REFERENCE_HACK.search(line)]
+
+
 def _evaluate(repo: Repo, image: str, patch: str, test_rel: str, test_src: str,
               min_tests: int) -> tuple[Attempt, RunResult, RunResult]:
     profile = repo.profile
     files = {test_rel: test_src}
+    hacks = reference_hacks(patch)
+    if hacks:
+        return Attempt(0, False, (
+            "The reference implementation games the existing tests instead of staying compatible "
+            "with them (overriding __eq__/__ne__/__hash__ or inspecting the caller/pytest is not "
+            "allowed):\n" + "\n".join(f"- {h}" for h in hacks[:10]) +
+            "\nIf a requirement cannot be met without breaking existing tests, remove that "
+            "requirement from instruction_md and from the tests.")), RunResult(), RunResult()
     base = run_suite(profile, image, None, files)
     after = run_suite(profile, image, patch, files)
     if not after.patch_applied:

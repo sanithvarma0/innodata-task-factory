@@ -1,0 +1,312 @@
+{
+  "task_id": "click-path-completion-suffixes",
+  "task_dir": "tasks\\click-8.5.1\\click-path-completion-suffixes",
+  "idea": {
+    "source_issue": {
+      "number": 2664,
+      "title": "Filter file/path completions by file suffix",
+      "url": "https://github.com/pallets/click/issues/2664",
+      "state": "closed-not-planned"
+    },
+    "slug": "path-completion-suffixes",
+    "title": "Advertise file suffix filters for Path and File shell completion",
+    "surface": "shell_completion",
+    "user_story": "Commands that accept only certain file formats want shell completion to show matching files where supported by the shell. Authors should not need to replace the whole parameter type only to attach suffix metadata.",
+    "public_api": [
+      "click.Path.__init__(..., suffixes: str | cabc.Sequence[str] | None = None, ...) -> None",
+      "click.File.__init__(mode: str = \"r\", encoding: str | None = None, errors: str | None = \"strict\", lazy: bool | None = None, atomic: bool = False, *, suffixes: str | cabc.Sequence[str] | None = None) -> None"
+    ],
+    "behaviour_rules": [
+      "suffixes=None preserves existing Path and File completion behavior.",
+      "A string suffix is normalized to a one-item tuple; a sequence is normalized to a tuple preserving order.",
+      "Each suffix must be a non-empty string starting with \".\"; otherwise the constructor raises TypeError with message \"suffixes must contain strings starting with '.'\".",
+      "Path.shell_complete and File.shell_complete return one CompletionItem with type \"file\" and a \"suffixes\" extra value equal to the normalized tuple when suffixes is configured.",
+      "Suffixes are completion metadata only; Path.convert and File.convert do not reject paths with other suffixes.",
+      "Path.to_info_dict() and File.to_info_dict() include \"suffixes\" as None or a tuple of strings.",
+      "Existing shell formatters that do not understand suffix metadata still receive a normal file completion marker and remain backward compatible."
+    ],
+    "files_to_modify": [
+      "src/click/types.py",
+      "src/click/shell_completion.py"
+    ],
+    "reference_tests": [
+      "tests/test_shell_completion.py",
+      "tests/test_types/test_Path.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Path and File can request generic file completion, but cannot communicate supported filename suffixes.",
+    "nearest_similarity": 0.432
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": false,
+      "problem": "These PRE-EXISTING tests pass at the base commit but FAIL with your patch (the implementation must stay backward compatible):\nFailing tests:\n- tests/test_info_dict.py::test_parameter[File ParamType]: failed\n- tests/test_info_dict.py::test_parameter[Path ParamType]: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n________________________ test_parameter[File ParamType] ________________________\n\nobj = <click.types.File object at 0x70a8587f35c0>\nexpect = {'encoding': None, 'mode': 'r', 'name': 'filename', 'param_type': 'File'}\n\n    @pytest.mark.parametrize(\n        (\"obj\", \"expect\"),\n        [\n            pytest.param(\n                click.types.FuncParamType(range),\n                {\"param_type\": \"Func\", \"name\": \"range\", \"func\": range},\n                id=\"Func ParamType\",\n            ),\n            pytest.param(\n                click.UNPROCESSED,\n                {\"param_type\": \"Unprocessed\", \"name\": \"text\"},\n                id=\"UNPROCESSED ParamType\",\n            ),\n            pytest.param(*STRING_PARAM_TYPE, id=\"STRING ParamType\"),\n            pytest.param(\n                click.Choice((\"a\", \"b\")),\n                {\n                    \"param_type\": \"Choice\",\n                    \"name\": \"choice\",\n                    \"choices\": (\"a\", \"b\"),\n                    \"case_sensitive\": True,\n                },\n                id=\"Choice ParamType\",\n            ),\n            pytest.param(\n                click.DateTime([\"%Y-%m-%d\"]),\n                {\"param_type\": \"DateTime\", \"name\": \"datetime\", \"formats\": [\"%Y-%m-%d\"]},\n                id=\"DateTime ParamType\",\n            ),\n            pytest.param(*INT_PARAM_TYPE, id=\"INT ParamType\"),\n            pytest.param(\n                click.IntRange(0, 10, clamp=True),\n                {\n                    \"param_type\": \"IntRange\",\n                    \"name\": \"integer range\",\n                    \"min\": 0,\n                    \"max\": 10,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": True,\n                },\n                id=\"IntRange ParamType\",\n            ),\n            pytest.param(\n                click.FLOAT, {\"param_type\": \"Float\", \"name\": \"float\"}, id=\"FLOAT ParamType\"\n            ),\n            pytest.param(\n                click.FloatRange(-0.5, 0.5),\n                {\n                    \"param_type\": \"FloatRange\",\n                    \"name\": \"float range\",\n                    \"min\": -0.5,\n                    \"max\": 0.5,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": False,\n                },\n                id=\"FloatRange ParamType\",\n            ),\n            pytest.param(*BOOL_PARAM_TYPE, id=\"Bool ParamType\"),\n            pytest.param(\n                click.UUID, {\"param_type\": \"UUID\", \"name\": \"uuid\"}, id=\"UUID ParamType\"\n            ),\n            pytest.param(\n                click.File(),\n                {\"param_type\": \"File\", \"name\": \"filename\", \"mode\": \"r\", \"encoding\": None},\n                id=\"File ParamType\",\n            ),\n            pytest.param(\n                click.Path(),\n                {\n                    \"param_type\": \"Path\",\n                    \"name\": \"path\",\n                    \"exists\": False,\n                    \"file_okay\": True,\n                    \"dir_okay\": True,\n                    \"writable\": False,\n                    \"readable\": True,\n                    \"allow_dash\": False,\n                },\n                id=\"Path ParamType\",\n            ),\n            pytest.param(\n                click.Tuple((click.STRING, click.INT)),\n                {\n                    \"param_type\": \"Tuple\",\n                    \"name\": \"<text integer>\",\n                    \"types\": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],\n                },\n                id=\"Tuple ParamType\",\n            ),\n            pytest.param(*NUMBER_OPTION, id=\"Option\"),\n            pytest.param(\n                click.Option([\"--cache/--no-cache\", \"-c/-u\"]),\n                {\n                    \"name\": \"cache\",\n                    \"param_type_name\": \"option\",\n                    \"opts\": [\"--cache\", \"-c\"],\n                    \"secondary_opts\": [\"--no-cache\", \"-u\"],\n                    \"type\": BOOL_PARAM_TYPE[1],\n                    \"required\": False,\n                    \"nargs\": 1,\n                    \"multiple\": False,\n                    \"default\": False,\n                    \"envvar\": None,\n                    \"help\": None,\n                    \"prompt\": None,\n                    \"is_flag\": True,\n                    \"flag_value\": True,\n                    \"count\": False,\n                    \"hidden\": False,\n                },\n                id=\"Flag Option\",\n            ),\n            pytest.param(*NAME_ARGUMENT, id=\"Argument\"),\n        ],\n    )\n    def test_parameter(obj, expect):\n        out = obj.to_info_dict()\n>       assert out == expect\nE       AssertionError: assert {'encoding': ...: 'File', ...} == {'encoding': ...type': 'File'}\nE         \nE         Omitting 4 identical items, use -vv to show\nE         Left contains 1 more item:\nE         {'suffixes': None}\nE         Use -v to get more diff\n\ntests/test_info_dict.py:214: AssertionError\n________________________ test_parameter[Path ParamType] ________________________\n\nobj = <click.types.Path object at 0x70a857da5dc0>\nexpect = {'allow_dash': False, 'dir_okay': True, 'exists': False, 'file_okay': True, ...}\n\n    @pytest.mark.parametrize(\n        (\"obj\", \"expect\"),\n        [\n            pytest.param(\n                click.types.FuncParamType(range),\n                {\"param_type\": \"Func\", \"name\": \"range\", \"func\": range},\n                id=\"Func ParamType\",\n            ),\n            pytest.param(\n                click.UNPROCESSED,\n                {\"param_type\": \"Unprocessed\", \"name\": \"text\"},\n                id=\"UNPROCESSED ParamType\",\n            ),\n            pytest.param(*STRING_PARAM_TYPE, id=\"STRING ParamType\"),\n            pytest.param(\n                click.Choice((\"a\", \"b\")),\n                {\n                    \"param_type\": \"Choice\",\n                    \"name\": \"choice\",\n                    \"choices\": (\"a\", \"b\"),\n                    \"case_sensitive\": True,\n                },\n                id=\"Choice ParamType\",\n            ),\n\nThese feature tests FAIL with your implementation applied (fix the implementation or the test, whichever is wrong):\nFailing tests:\n- tests/test_tf_path_completion_suffixes.py::test_file_suffix_sequence_preserves_order: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n________________________ test_parameter[File ParamType] ________________________\n\nobj = <click.types.File object at 0x70a8587f35c0>\nexpect = {'encoding': None, 'mode': 'r', 'name': 'filename', 'param_type': 'File'}\n\n    @pytest.mark.parametrize(\n        (\"obj\", \"expect\"),\n        [\n            pytest.param(\n                click.types.FuncParamType(range),\n                {\"param_type\": \"Func\", \"name\": \"range\", \"func\": range},\n                id=\"Func ParamType\",\n            ),\n            pytest.param(\n                click.UNPROCESSED,\n                {\"param_type\": \"Unprocessed\", \"name\": \"text\"},\n                id=\"UNPROCESSED ParamType\",\n            ),\n            pytest.param(*STRING_PARAM_TYPE, id=\"STRING ParamType\"),\n            pytest.param(\n                click.Choice((\"a\", \"b\")),\n                {\n                    \"param_type\": \"Choice\",\n                    \"name\": \"choice\",\n                    \"choices\": (\"a\", \"b\"),\n                    \"case_sensitive\": True,\n                },\n                id=\"Choice ParamType\",\n            ),\n            pytest.param(\n                click.DateTime([\"%Y-%m-%d\"]),\n                {\"param_type\": \"DateTime\", \"name\": \"datetime\", \"formats\": [\"%Y-%m-%d\"]},\n                id=\"DateTime ParamType\",\n            ),\n            pytest.param(*INT_PARAM_TYPE, id=\"INT ParamType\"),\n            pytest.param(\n                click.IntRange(0, 10, clamp=True),\n                {\n                    \"param_type\": \"IntRange\",\n                    \"name\": \"integer range\",\n                    \"min\": 0,\n                    \"max\": 10,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": True,\n                },\n                id=\"IntRange ParamType\",\n            ),\n            pytest.param(\n                click.FLOAT, {\"param_type\": \"Float\", \"name\": \"float\"}, id=\"FLOAT ParamType\"\n            ),\n            pytest.param(\n                click.FloatRange(-0.5, 0.5),\n                {\n                    \"param_type\": \"FloatRange\",\n                    \"name\": \"float range\",\n                    \"min\": -0.5,\n                    \"max\": 0.5,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": False,\n                },\n                id=\"FloatRange ParamType\",\n            ),\n            pytest.param(*BOOL_PARAM_TYPE, id=\"Bool ParamType\"),\n            pytest.param(\n                click.UUID, {\"param_type\": \"UUID\", \"name\": \"uuid\"}, id=\"UUID ParamType\"\n            ),\n            pytest.param(\n                click.File(),\n                {\"param_type\": \"File\", \"name\": \"filename\", \"mode\": \"r\", \"encoding\": None},\n                id=\"File ParamType\",\n            ),\n            pytest.param(\n                click.Path(),\n                {\n                    \"param_type\": \"Path\",\n                    \"name\": \"path\",\n                    \"exists\": False,\n                    \"file_okay\": True,\n                    \"dir_okay\": True,\n                    \"writable\": False,\n                    \"readable\": True,\n                    \"allow_dash\": False,\n                },\n                id=\"Path ParamType\",\n            ),\n            pytest.param(\n                click.Tuple((click.STRING, click.INT)),\n                {\n                    \"param_type\": \"Tuple\",\n                    \"name\": \"<text integer>\",\n                    \"types\": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],\n                },\n                id=\"Tuple ParamType\",\n            ),\n            pytest.param(*NUMBER_OPTION, id=\"Option\"),\n            pytest.param(\n                click.Option([\"--cache/--no-cache\", \"-c/-u\"]),\n                {\n                    \"name\": \"cache\",\n                    \"param_type_name\": \"option\",\n                    \"opts\": [\"--cache\", \"-c\"],\n                    \"secondary_opts\": [\"--no-cache\", \"-u\"],\n                    \"type\": BOOL_PARAM_TYPE[1],\n                    \"required\": False,\n                    \"nargs\": 1,\n                    \"multiple\": False,\n                    \"default\": False,\n                    \"envvar\": None,\n                    \"help\": None,\n                    \"prompt\": None,\n                    \"is_flag\": True,\n                    \"flag_value\": True,\n                    \"count\": False,\n                    \"hidden\": False,\n                },\n                id=\"Flag Option\",\n            ),\n            pytest.param(*NAME_ARGUMENT, id=\"Argument\"),\n        ],\n    )\n    def test_parameter(obj, expect):\n        out = obj.to_info_dict()\n>       assert out == expect\nE       AssertionError: assert {'encoding': ...: 'File', ...} == {'encoding': ...type': 'File'}\nE         \nE         Omitting 4 identical items, use -vv to show\nE         Left contains 1 more item:\nE         {'suffixes': None}\nE         Use -v to get more diff\n\ntests/test_info_dict.py:214: AssertionError\n________________________ test_parameter[Path ParamType] ________________________\n\nobj = <click.types.Path object at 0x70a857da5dc0>\nexpect = {'allow_dash': False, 'dir_okay': True, 'exists': False, 'file_okay': True, ...}\n\n    @pytest.mark.parametrize(\n        (\"obj\", \"expect\"),\n        [\n            pytest.param(\n                click.types.FuncParamType(range),\n                {\"param_type\": \"Func\", \"name\": \"range\", \"func\": range},\n                id=\"Func ParamType\",\n            ),\n            pytest.param(\n                click.UNPROCESSED,\n                {\"param_type\": \"Unprocessed\", \"name\": \"text\"},\n                id=\"UNPROCESSED ParamType\",\n            ),\n            pytest.param(*STRING_PARAM_TYPE, id=\"STRING ParamType\"),\n            pytest.param(\n                click.Choice((\"a\", \"b\")),\n                {\n                    \"param_type\": \"Choice\",\n                    \"name\": \"choice\",\n                    \"choices\": (\"a\", \"b\"),\n                    \"case_sensitive\": True,\n                },\n                id=\"Choice ParamType\",\n            ),",
+      "f2p": [
+        "tests/test_tf_path_completion_suffixes.py::test_configured_suffixes_are_reported_by_info_dict",
+        "tests/test_tf_path_completion_suffixes.py::test_existing_shell_formatters_keep_normal_file_marker",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[.py]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[1]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[py]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes2]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes3]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes4]",
+        "tests/test_tf_path_completion_suffixes.py::test_none_suffixes_preserve_completion_behavior_and_info_dict",
+        "tests/test_tf_path_completion_suffixes.py::test_path_suffix_string_sets_file_completion_metadata",
+        "tests/test_tf_path_completion_suffixes.py::test_path_suffixes_force_file_completion_type",
+        "tests/test_tf_path_completion_suffixes.py::test_suffixes_do_not_restrict_path_or_file_conversion"
+      ],
+      "stats": {
+        "feature_tests": 14,
+        "fail_to_pass": 13,
+        "pass_at_base": 0,
+        "failing_with_patch": 1,
+        "regressions": 2,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 1,
+      "ok": false,
+      "problem": "These feature tests FAIL with your implementation applied (fix the implementation or the test, whichever is wrong):\nFailing tests:\n- tests/test_tf_path_completion_suffixes.py::test_file_suffix_sequence_preserves_order: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n__________________ test_file_suffix_sequence_preserves_order ___________________\n\n    def test_file_suffix_sequence_preserves_order() -> None:\n        from click import File\n    \n        suffixes = [\".pyi\", \".py\", \".json\"]\n        file_type = File(suffixes=suffixes)\n        item = file_type.shell_complete(None, None, \"config\")\n    \n>       assert item.value == \"config\"\n               ^^^^^^^^^^\nE       AttributeError: 'list' object has no attribute 'value'\n\ntests/test_tf_path_completion_suffixes.py:26: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_tf_path_completion_suffixes.py::test_file_suffix_sequence_preserves_order\n1 failed, 2447 passed, 24 skipped, 31000 deselected, 1 xfailed in 25.71s",
+      "f2p": [
+        "tests/test_tf_path_completion_suffixes.py::test_configured_suffixes_are_reported_by_info_dict",
+        "tests/test_tf_path_completion_suffixes.py::test_existing_shell_formatters_keep_normal_file_marker",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[.py]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[1]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[py]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes2]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes3]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes4]",
+        "tests/test_tf_path_completion_suffixes.py::test_path_suffix_string_sets_file_completion_metadata",
+        "tests/test_tf_path_completion_suffixes.py::test_path_suffixes_force_file_completion_type",
+        "tests/test_tf_path_completion_suffixes.py::test_suffixes_do_not_restrict_path_or_file_conversion",
+        "tests/test_tf_path_completion_suffixes.py::test_suffixes_none_preserves_existing_completion_and_info_dict"
+      ],
+      "stats": {
+        "feature_tests": 14,
+        "fail_to_pass": 13,
+        "pass_at_base": 0,
+        "failing_with_patch": 1,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 2,
+      "ok": false,
+      "problem": "These PRE-EXISTING tests pass at the base commit but FAIL with your patch (the implementation must stay backward compatible):\nFailing tests:\n- tests/test_info_dict.py::test_parameter[File ParamType]: failed\n- tests/test_info_dict.py::test_parameter[Path ParamType]: failed\n\nPytest output excerpt:\n= FAILURES ===================================\n________________________ test_parameter[File ParamType] ________________________\n\nobj = <click.types.File object at 0x777d82659b20>\nexpect = {'encoding': None, 'mode': 'r', 'name': 'filename', 'param_type': 'File'}\n\n    @pytest.mark.parametrize(\n        (\"obj\", \"expect\"),\n        [\n            pytest.param(\n                click.types.FuncParamType(range),\n                {\"param_type\": \"Func\", \"name\": \"range\", \"func\": range},\n                id=\"Func ParamType\",\n            ),\n            pytest.param(\n                click.UNPROCESSED,\n                {\"param_type\": \"Unprocessed\", \"name\": \"text\"},\n                id=\"UNPROCESSED ParamType\",\n            ),\n            pytest.param(*STRING_PARAM_TYPE, id=\"STRING ParamType\"),\n            pytest.param(\n                click.Choice((\"a\", \"b\")),\n                {\n                    \"param_type\": \"Choice\",\n                    \"name\": \"choice\",\n                    \"choices\": (\"a\", \"b\"),\n                    \"case_sensitive\": True,\n                },\n                id=\"Choice ParamType\",\n            ),\n            pytest.param(\n                click.DateTime([\"%Y-%m-%d\"]),\n                {\"param_type\": \"DateTime\", \"name\": \"datetime\", \"formats\": [\"%Y-%m-%d\"]},\n                id=\"DateTime ParamType\",\n            ),\n            pytest.param(*INT_PARAM_TYPE, id=\"INT ParamType\"),\n            pytest.param(\n                click.IntRange(0, 10, clamp=True),\n                {\n                    \"param_type\": \"IntRange\",\n                    \"name\": \"integer range\",\n                    \"min\": 0,\n                    \"max\": 10,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": True,\n                },\n                id=\"IntRange ParamType\",\n            ),\n            pytest.param(\n                click.FLOAT, {\"param_type\": \"Float\", \"name\": \"float\"}, id=\"FLOAT ParamType\"\n            ),\n            pytest.param(\n                click.FloatRange(-0.5, 0.5),\n                {\n                    \"param_type\": \"FloatRange\",\n                    \"name\": \"float range\",\n                    \"min\": -0.5,\n                    \"max\": 0.5,\n                    \"min_open\": False,\n                    \"max_open\": False,\n                    \"clamp\": False,\n                },\n                id=\"FloatRange ParamType\",\n            ),\n            pytest.param(*BOOL_PARAM_TYPE, id=\"Bool ParamType\"),\n            pytest.param(\n                click.UUID, {\"param_type\": \"UUID\", \"name\": \"uuid\"}, id=\"UUID ParamType\"\n            ),\n            pytest.param(\n                click.File(),\n                {\"param_type\": \"File\", \"name\": \"filename\", \"mode\": \"r\", \"encoding\": None},\n                id=\"File ParamType\",\n            ),\n            pytest.param(\n                click.Path(),\n                {\n                    \"param_type\": \"Path\",\n                    \"name\": \"path\",\n                    \"exists\": False,\n                    \"file_okay\": True,\n                    \"dir_okay\": True,\n                    \"writable\": False,\n                    \"readable\": True,\n                    \"allow_dash\": False,\n                },\n                id=\"Path ParamType\",\n            ),\n            pytest.param(\n                click.Tuple((click.STRING, click.INT)),\n                {\n                    \"param_type\": \"Tuple\",\n                    \"name\": \"<text integer>\",\n                    \"types\": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],\n                },\n                id=\"Tuple ParamType\",\n            ),\n            pytest.param(*NUMBER_OPTION, id=\"Option\"),\n            pytest.param(\n                click.Option([\"--cache/--no-cache\", \"-c/-u\"]),\n                {\n                    \"name\": \"cache\",\n                    \"param_type_name\": \"option\",\n                    \"opts\": [\"--cache\", \"-c\"],\n                    \"secondary_opts\": [\"--no-cache\", \"-u\"],\n                    \"type\": BOOL_PARAM_TYPE[1],\n                    \"required\": False,\n                    \"nargs\": 1,\n                    \"multiple\": False,\n                    \"default\": False,\n                    \"envvar\": None,\n                    \"help\": None,\n                    \"prompt\": None,\n                    \"is_flag\": True,\n                    \"flag_value\": True,\n                    \"count\": False,\n                    \"hidden\": False,\n                },\n                id=\"Flag Option\",\n            ),\n            pytest.param(*NAME_ARGUMENT, id=\"Argument\"),\n        ],\n    )\n    def test_parameter(obj, expect):\n        out = obj.to_info_dict()\n>       assert out == expect\nE       AssertionError: assert {'encoding': ...: 'File', ...} == {'encoding': ...type': 'File'}\nE         \nE         Omitting 4 identical items, use -vv to show\nE         Left contains 1 more item:\nE         {'suffixes': None}\nE         Use -v to get more diff\n\ntests/test_info_dict.py:214: AssertionError\n________________________ test_parameter[Path ParamType] ________________________\n\nobj = <click.types.Path object at 0x777d82659be0>\nexpect = {'allow_dash': False, 'dir_okay': True, 'exists': False, 'file_okay': True, ...}\n\n    @pytest.mark.parametrize(\n        (\"obj\", \"expect\"),\n        [\n            pytest.param(\n                click.types.FuncParamType(range),\n                {\"param_type\": \"Func\", \"name\": \"range\", \"func\": range},\n                id=\"Func ParamType\",\n            ),\n            pytest.param(\n                click.UNPROCESSED,\n                {\"param_type\": \"Unprocessed\", \"name\": \"text\"},\n                id=\"UNPROCESSED ParamType\",\n            ),\n            pytest.param(*STRING_PARAM_TYPE, id=\"STRING ParamType\"),\n            pytest.param(\n                click.Choice((\"a\", \"b\")),\n                {\n                    \"param_type\": \"Choice\",\n                    \"name\": \"choice\",\n                    \"choices\": (\"a\", \"b\"),\n                    \"case_sensitive\": True,\n                },\n                id=\"Choice ParamType\",\n            ),",
+      "f2p": [
+        "tests/test_tf_path_completion_suffixes.py::test_configured_suffixes_are_reported_by_info_dict",
+        "tests/test_tf_path_completion_suffixes.py::test_existing_shell_formatters_keep_normal_file_marker",
+        "tests/test_tf_path_completion_suffixes.py::test_file_suffix_sequence_preserves_order",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[.py]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[1]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[py]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes2]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes3]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes4]",
+        "tests/test_tf_path_completion_suffixes.py::test_path_suffix_string_sets_file_completion_metadata",
+        "tests/test_tf_path_completion_suffixes.py::test_path_suffixes_force_file_completion_type",
+        "tests/test_tf_path_completion_suffixes.py::test_suffixes_do_not_restrict_path_or_file_conversion",
+        "tests/test_tf_path_completion_suffixes.py::test_suffixes_none_preserves_existing_completion_and_info_dict_value"
+      ],
+      "stats": {
+        "feature_tests": 14,
+        "fail_to_pass": 14,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 2,
+        "existing_passing": 2434
+      }
+    },
+    {
+      "round": 3,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_path_completion_suffixes.py::test_configured_suffixes_are_reported_by_info_dict",
+        "tests/test_tf_path_completion_suffixes.py::test_existing_shell_formatters_keep_normal_file_marker",
+        "tests/test_tf_path_completion_suffixes.py::test_file_suffix_sequence_preserves_order",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[.py]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[1]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[py]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes2]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes3]",
+        "tests/test_tf_path_completion_suffixes.py::test_invalid_suffixes_raise_exact_type_error[suffixes4]",
+        "tests/test_tf_path_completion_suffixes.py::test_path_suffix_string_sets_file_completion_metadata",
+        "tests/test_tf_path_completion_suffixes.py::test_path_suffixes_force_file_completion_type",
+        "tests/test_tf_path_completion_suffixes.py::test_suffixes_do_not_restrict_path_or_file_conversion",
+        "tests/test_tf_path_completion_suffixes.py::test_suffixes_none_preserves_existing_completion_and_omits_info_dict_key"
+      ],
+      "stats": {
+        "feature_tests": 14,
+        "fail_to_pass": 14,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 14,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/types.py",
+        "line": 913,
+        "operator": "is-none->is-not-none",
+        "before": "if suffixes is None:",
+        "after": "if suffixes is not None:",
+        "status": "killed",
+        "failing_tests": 12
+      },
+      {
+        "id": "M02",
+        "file": "src/click/types.py",
+        "line": 921,
+        "operator": "raise->pass",
+        "before": "raise TypeError(\"suffixes must contain strings starting with '.'\")",
+        "after": "pass",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M03",
+        "file": "src/click/types.py",
+        "line": 924,
+        "operator": "drop-not",
+        "before": "not isinstance(suffix, str) or not suffix or not suffix.startswith(\".\")",
+        "after": "isinstance(suffix, str) or not suffix or not suffix.startswith(\".\")",
+        "status": "killed",
+        "failing_tests": 8
+      },
+      {
+        "id": "M04",
+        "file": "src/click/types.py",
+        "line": 927,
+        "operator": "raise->pass",
+        "before": "raise TypeError(\"suffixes must contain strings starting with '.'\")",
+        "after": "pass",
+        "status": "killed",
+        "failing_tests": 6
+      },
+      {
+        "id": "M05",
+        "file": "src/click/types.py",
+        "line": 1002,
+        "operator": "drop-not",
+        "before": "if self.suffixes is not None:",
+        "after": "if self.suffixes is None:",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M06",
+        "file": "src/click/types.py",
+        "line": 1002,
+        "operator": "is-not-none->is-none",
+        "before": "if self.suffixes is not None:",
+        "after": "if self.suffixes is None:",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M07",
+        "file": "src/click/types.py",
+        "line": 1075,
+        "operator": "drop-not",
+        "before": "if self.suffixes is not None:",
+        "after": "if self.suffixes is None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M08",
+        "file": "src/click/types.py",
+        "line": 1075,
+        "operator": "is-not-none->is-none",
+        "before": "if self.suffixes is not None:",
+        "after": "if self.suffixes is None:",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M09",
+        "file": "src/click/types.py",
+        "line": 1186,
+        "operator": "drop-not",
+        "before": "if self.suffixes is not None:",
+        "after": "if self.suffixes is None:",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M10",
+        "file": "src/click/types.py",
+        "line": 1186,
+        "operator": "is-not-none->is-none",
+        "before": "if self.suffixes is not None:",
+        "after": "if self.suffixes is None:",
+        "status": "killed",
+        "failing_tests": 2
+      },
+      {
+        "id": "M11",
+        "file": "src/click/types.py",
+        "line": 1296,
+        "operator": "drop-not",
+        "before": "if self.suffixes is not None:",
+        "after": "if self.suffixes is None:",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M12",
+        "file": "src/click/types.py",
+        "line": 1296,
+        "operator": "is-not-none->is-none",
+        "before": "if self.suffixes is not None:",
+        "after": "if self.suffixes is None:",
+        "status": "killed",
+        "failing_tests": 3
+      }
+    ],
+    "total": 12,
+    "killed": 12,
+    "score": 1.0
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 0.929,
+    "feature_passed": 13,
+    "feature_total": 14,
+    "regressions": 0,
+    "edit_retries": 0
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [],
+    "already_defined_at_base": [
+      "FileInfoDict",
+      "coerce_path_result",
+      "resolve_lazy_flag"
+    ],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation stores suffix filters as normalized tuple metadata on existing Path and File instances, using CompletionItem's existing arbitrary metadata mechanism rather than changing the shell completion wire format. Built-in shell formatters keep emitting the established file marker, while custom or future shell integrations can inspect the suffixes metadata. Info dict output remains byte-for-byte compatible when suffixes are not configured, and adds the new key only when there is meaningful metadata to report."
+}

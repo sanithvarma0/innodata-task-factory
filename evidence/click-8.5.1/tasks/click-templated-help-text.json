@@ -1,0 +1,223 @@
+{
+  "task_id": "click-templated-help-text",
+  "task_dir": "tasks\\click-8.5.1\\click-templated-help-text",
+  "idea": {
+    "source_issue": {
+      "number": 2683,
+      "title": "feature: allow substituting command_path in command help and epilog text ",
+      "url": "https://github.com/pallets/click/issues/2683",
+      "state": "open"
+    },
+    "slug": "templated-help-text",
+    "title": "Opt-in command path placeholders in help and epilog",
+    "surface": "help_formatting",
+    "user_story": "CLI authors want examples in help and epilog text to show the actual command invocation, whether the app was run as a script or through python -m.",
+    "public_api": [
+      "click.Command(..., help_template: bool = False, help_template_vars: Mapping[str, object] | Callable[[Context], Mapping[str, object]] | None = None) -> None",
+      "click.command(..., help_template: bool = False, help_template_vars: Mapping[str, object] | Callable[[Context], Mapping[str, object]] | None = None) -> Callable[[_AnyCallable], Command]",
+      "click.Group accepts the same help_template and help_template_vars keyword arguments"
+    ],
+    "behaviour_rules": [
+      "help_template=False is the default and preserves literal percent signs and all current help and epilog rendering.",
+      "When help_template=True, Command.format_help_text and Command.format_epilog apply old-style percent mapping substitution to the help and epilog strings before wrapping.",
+      "The built-in mapping contains \"prog\", \"command_path\", and \"info_name\"; \"prog\" and \"command_path\" are both ctx.command_path, while \"info_name\" is ctx.info_name or an empty string.",
+      "If help_template_vars is a mapping, its keys extend or override the built-in mapping.",
+      "If help_template_vars is callable, it is called exactly once per help render with the current Context, and its returned mapping extends or overrides the built-in mapping.",
+      "A literal percent sign must be written as \"%%\" when help_template=True.",
+      "If formatting fails because a placeholder is missing or invalid, get_help raises UsageError with message \"Could not format help template: <reason>\".",
+      "Templating is applied before Click's existing \\b and \\f help control markers are processed."
+    ],
+    "files_to_modify": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "reference_tests": [
+      "tests/test_basic.py",
+      "tests/test_commands.py"
+    ],
+    "difficulty": "medium",
+    "why_new": "Click interpolates version option messages, but command help and epilog text are currently static strings.",
+    "nearest_similarity": 0.616
+  },
+  "attempts": [
+    {
+      "round": 0,
+      "ok": true,
+      "problem": "",
+      "f2p": [
+        "tests/test_tf_templated_help_text.py::test_command_decorator_subcommand_uses_command_path",
+        "tests/test_tf_templated_help_text.py::test_command_help_template_builtins_in_help_and_epilog",
+        "tests/test_tf_templated_help_text.py::test_help_template_false_preserves_percent_text",
+        "tests/test_tf_templated_help_text.py::test_help_template_vars_callable_called_once_per_help_render",
+        "tests/test_tf_templated_help_text.py::test_help_template_vars_mapping_overrides_builtin_values",
+        "tests/test_tf_templated_help_text.py::test_invalid_placeholder_reports_usage_error",
+        "tests/test_tf_templated_help_text.py::test_literal_percent_is_escaped_when_help_template_enabled",
+        "tests/test_tf_templated_help_text.py::test_missing_placeholder_reports_usage_error",
+        "tests/test_tf_templated_help_text.py::test_template_is_applied_before_form_feed_marker"
+      ],
+      "stats": {
+        "feature_tests": 9,
+        "fail_to_pass": 9,
+        "pass_at_base": 0,
+        "failing_with_patch": 0,
+        "regressions": 0,
+        "existing_passing": 2434
+      }
+    }
+  ],
+  "fail_to_pass": 9,
+  "pass_to_pass": 2434,
+  "review": [
+    {
+      "aligned": true,
+      "issues": [],
+      "clarity_score": 5
+    }
+  ],
+  "instruction_revised": false,
+  "mutation": {
+    "mutants": [
+      {
+        "id": "M01",
+        "file": "src/click/core.py",
+        "line": 1054,
+        "operator": "false->true",
+        "before": "help_template: bool = False,",
+        "after": "help_template: bool = True,",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M02",
+        "file": "src/click/core.py",
+        "line": 1292,
+        "operator": "drop-not",
+        "before": "if extra is not None:",
+        "after": "if extra is None:",
+        "status": "killed",
+        "failing_tests": 8
+      },
+      {
+        "id": "M03",
+        "file": "src/click/core.py",
+        "line": 1292,
+        "operator": "is-not-none->is-none",
+        "before": "if extra is not None:",
+        "after": "if extra is None:",
+        "status": "killed",
+        "failing_tests": 8
+      },
+      {
+        "id": "M04",
+        "file": "src/click/core.py",
+        "line": 1298,
+        "operator": "drop-not",
+        "before": "if not self.help_template:",
+        "after": "if self.help_template:",
+        "status": "killed",
+        "failing_tests": 9
+      },
+      {
+        "id": "M05",
+        "file": "src/click/core.py",
+        "line": 1299,
+        "operator": "return->None",
+        "before": "return text",
+        "after": "return None",
+        "status": "killed",
+        "failing_tests": 1
+      },
+      {
+        "id": "M06",
+        "file": "src/click/core.py",
+        "line": 1304,
+        "operator": "drop-not",
+        "before": "raise UsageError(f\"Could not format help template: {e}\", ctx) from e",
+        "after": "raise UsageError(f\"Could format help template: {e}\", ctx) from e",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M07",
+        "file": "src/click/core.py",
+        "line": 1304,
+        "operator": "raise->pass",
+        "before": "raise UsageError(f\"Could not format help template: {e}\", ctx) from e",
+        "after": "pass",
+        "status": "killed",
+        "failing_tests": 3
+      },
+      {
+        "id": "M08",
+        "file": "src/click/decorators.py",
+        "line": 173,
+        "operator": "false->true",
+        "before": "help_template: bool = False,",
+        "after": "help_template: bool = True,",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M09",
+        "file": "src/click/decorators.py",
+        "line": 219,
+        "operator": "drop-not",
+        "before": "not attrs and not help_template and help_template_vars is None",
+        "after": "attrs and not help_template and help_template_vars is None",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M10",
+        "file": "src/click/decorators.py",
+        "line": 228,
+        "operator": "drop-not",
+        "before": "if help_template_vars is not None:",
+        "after": "if help_template_vars is None:",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M11",
+        "file": "src/click/decorators.py",
+        "line": 311,
+        "operator": "false->true",
+        "before": "help_template: bool = False,",
+        "after": "help_template: bool = True,",
+        "status": "survived",
+        "failing_tests": 0
+      },
+      {
+        "id": "M12",
+        "file": "src/click/decorators.py",
+        "line": 330,
+        "operator": "drop-not",
+        "before": "if help_template_vars is not None:",
+        "after": "if help_template_vars is None:",
+        "status": "survived",
+        "failing_tests": 0
+      }
+    ],
+    "total": 12,
+    "killed": 6,
+    "score": 0.5
+  },
+  "calibration": {
+    "model": "gpt-5.4-mini",
+    "reward": 0.0,
+    "feature_passed": 0,
+    "feature_total": 9,
+    "regressions": 147,
+    "edit_retries": 1
+  },
+  "novelty_check": {
+    "upstream_ref": "origin/main",
+    "new_public_names": [],
+    "already_defined_at_base": [
+      "decorator",
+      "format_help"
+    ],
+    "clashes_on_upstream_main": {}
+  },
+  "generator_notes": "The implementation keeps templating opt-in and leaves the non-template path equivalent to existing formatting by routing through a no-op helper when disabled. Callable template variables are cached on the context for the duration of one `format_help` call so help and epilog share one invocation, while direct low-level formatter calls still behave independently. The decorator signatures expose the new keywords without forwarding default values to custom command classes, avoiding unnecessary compatibility breaks."
+}

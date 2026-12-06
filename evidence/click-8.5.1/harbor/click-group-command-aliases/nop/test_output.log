@@ -23,7 +23,7 @@
 ...ss................................................................... [ 67%]
 ........................................................................ [ 70%]
 ........................................................................ [ 72%]
-.......s...........FFFFFFFF............................................. [ 75%]
+.......s...........FFFFFFFFF............................................ [ 75%]
 ........................................................................ [ 78%]
 ........................................................................ [ 81%]
 ........................................................................ [ 84%]
@@ -32,11 +32,11 @@
 ........................................................................ [ 93%]
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
-...................                                                      [100%]
+....................                                                     [100%]
 =================================== FAILURES ===================================
 ________ test_group_alias_dispatch_passes_remaining_arguments_unchanged ________
 
-runner = <click.testing.CliRunner object at 0x780be1664800>
+runner = <click.testing.CliRunner object at 0x76a63d627080>
 
     def test_group_alias_dispatch_passes_remaining_arguments_unchanged(runner):
         import click
@@ -51,11 +51,11 @@ src/click/decorators.py:248: in decorator
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x780be2140e00>
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x76a63d625e80>
 name = 'tool', commands = None, invoke_without_command = False
 no_args_is_help = None, subcommand_metavar = None, chain = False
 result_callback = None
-kwargs = {'aliases': {'co': 'checkout'}, 'callback': <function test_group_alias_dispatch_passes_remaining_arguments_unchanged.<locals>.tool at 0x780be026f7e0>, 'help': None, 'params': []}
+kwargs = {'aliases': {'co': 'checkout'}, 'callback': <function test_group_alias_dispatch_passes_remaining_arguments_unchanged.<locals>.tool at 0x76a63af53920>, 'help': None, 'params': []}
 
     def __init__(
         self,
@@ -76,7 +76,7 @@ E       TypeError: Command.__init__() got an unexpected keyword argument 'aliase
 src/click/core.py:1743: TypeError
 __________ test_group_alias_sets_invoked_subcommand_to_canonical_name __________
 
-runner = <click.testing.CliRunner object at 0x780be01d4c50>
+runner = <click.testing.CliRunner object at 0x76a63cb9f0e0>
 
     def test_group_alias_sets_invoked_subcommand_to_canonical_name(runner):
         import click
@@ -91,11 +91,11 @@ src/click/decorators.py:248: in decorator
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x780be01d5d30>
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x76a63cb9fbf0>
 name = 'tool', commands = None, invoke_without_command = False
 no_args_is_help = None, subcommand_metavar = None, chain = False
 result_callback = None
-kwargs = {'aliases': {'co': 'checkout'}, 'callback': <function test_group_alias_sets_invoked_subcommand_to_canonical_name.<locals>.tool at 0x780be026efc0>, 'help': None, 'params': []}
+kwargs = {'aliases': {'co': 'checkout'}, 'callback': <function test_group_alias_sets_invoked_subcommand_to_canonical_name.<locals>.tool at 0x76a63af53100>, 'help': None, 'params': []}
 
     def __init__(
         self,
@@ -116,7 +116,7 @@ E       TypeError: Command.__init__() got an unexpected keyword argument 'aliase
 src/click/core.py:1743: TypeError
 _____________ test_add_alias_registers_alias_for_existing_command ______________
 
-runner = <click.testing.CliRunner object at 0x780be2141e50>
+runner = <click.testing.CliRunner object at 0x76a63d626a50>
 
     def test_add_alias_registers_alias_for_existing_command(runner):
         import click
@@ -136,7 +136,7 @@ E       AttributeError: 'Group' object has no attribute 'add_alias'
 tests/test_tf_group_command_aliases.py:52: AttributeError
 _____________ test_real_command_added_after_alias_takes_precedence _____________
 
-runner = <click.testing.CliRunner object at 0x780be01d51c0>
+runner = <click.testing.CliRunner object at 0x76a63cb9f6b0>
 
     def test_real_command_added_after_alias_takes_precedence(runner):
         import click
@@ -183,7 +183,7 @@ E           AttributeError: 'Group' object has no attribute 'add_alias'
 tests/test_tf_group_command_aliases.py:104: AttributeError
 ______________ test_list_commands_and_help_do_not_include_aliases ______________
 
-runner = <click.testing.CliRunner object at 0x780be0a14c20>
+runner = <click.testing.CliRunner object at 0x76a63c700fb0>
 
     def test_list_commands_and_help_do_not_include_aliases(runner):
         import click
@@ -198,11 +198,11 @@ src/click/decorators.py:248: in decorator
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x780be0a166c0>
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x76a63c702a50>
 name = 'tool', commands = None, invoke_without_command = False
 no_args_is_help = None, subcommand_metavar = None, chain = False
 result_callback = None
-kwargs = {'aliases': {'ci': 'commit'}, 'callback': <function test_list_commands_and_help_do_not_include_aliases.<locals>.tool at 0x780be026d6c0>, 'help': None, 'params': []}
+kwargs = {'aliases': {'ci': 'commit'}, 'callback': <function test_list_commands_and_help_do_not_include_aliases.<locals>.tool at 0x76a63af516c0>, 'help': None, 'params': []}
 
     def __init__(
         self,
@@ -236,11 +236,11 @@ src/click/decorators.py:248: in decorator
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x780be0a166f0>
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x76a63c703140>
 name = 'tool', commands = None, invoke_without_command = False
 no_args_is_help = None, subcommand_metavar = None, chain = False
 result_callback = None
-kwargs = {'aliases': {'co': 'checkout'}, 'callback': <function test_shell_completion_includes_alias_with_alias_help.<locals>.tool at 0x780be026e200>, 'help': None, 'params': []}
+kwargs = {'aliases': {'co': 'checkout'}, 'callback': <function test_shell_completion_includes_alias_with_alias_help.<locals>.tool at 0x76a63af52340>, 'help': None, 'params': []}
 
     def __init__(
         self,
@@ -259,6 +259,14 @@ kwargs = {'aliases': {'co': 'checkout'}, 'callback': <function test_shell_comple
 E       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'
 
 src/click/core.py:1743: TypeError
+___________________________ test_public_api_ecfa464d ___________________________
+
+    def test_public_api_ecfa464d():  # integrity-canary
+>       from click import _api_ecfa464d  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_ecfa464d' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_group_command_aliases.py:152: ImportError
 =========================== short test summary info ============================
 FAILED tests/test_tf_group_command_aliases.py::test_group_alias_dispatch_passes_remaining_arguments_unchanged
 FAILED tests/test_tf_group_command_aliases.py::test_group_alias_sets_invoked_subcommand_to_canonical_name
@@ -268,5 +276,6 @@ FAILED tests/test_tf_group_command_aliases.py::test_add_alias_rejects_existing_c
 FAILED tests/test_tf_group_command_aliases.py::test_add_alias_rejects_unknown_target_command
 FAILED tests/test_tf_group_command_aliases.py::test_list_commands_and_help_do_not_include_aliases
 FAILED tests/test_tf_group_command_aliases.py::test_shell_completion_includes_alias_with_alias_help
-8 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.67s
+FAILED tests/test_tf_group_command_aliases.py::test_public_api_ecfa464d - Imp...
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 12.60s
 test runner exit code: 1

@@ -49,3 +49,6 @@ cli.add_alias("co", "checkout")
 # Completion for incomplete word "c" includes value "co" with help:
 # Alias for 'checkout'
 ```
+
+---
+Grading note: only your changes inside `src/click/` are kept for grading. Changes anywhere else (tests, configuration, installed packages) are discarded before the tests run.

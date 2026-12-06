@@ -1,0 +1,167 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..35a85e7 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -78,9 +78,10 @@ class CompletionItem(t.Generic[_ValueT_co]):
+     :param type: Tells the shell script to provide special completion
+         support for the type. Click uses ``"dir"`` and ``"file"``.
+     :param help: String shown next to the value if supported.
+-    :param kwargs: Arbitrary metadata. The built-in implementations
+-        don't use this, but custom type completions paired with custom
+-        shell support could use it.
++    :param kwargs: Arbitrary metadata. File completions may use a
++        ``suffixes`` tuple to advertise filename suffix filters to shell
++        support that understands it. Formatters that don't understand
++        extra metadata continue to use the normal completion type.
+     """
+ 
+     __slots__ = ("value", "type", "help", "_info")
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..06ce467 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -907,9 +907,32 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++def _normalize_suffixes(
++    suffixes: str | cabc.Sequence[str] | None,
++) -> tuple[str, ...] | None:
++    if suffixes is None:
++        return None
++
++    if isinstance(suffixes, str):
++        suffixes = (suffixes,)
++    elif isinstance(suffixes, cabc.Sequence):
++        suffixes = tuple(suffixes)
++    else:
++        raise TypeError("suffixes must contain strings starting with '.'")
++
++    if any(
++        not isinstance(suffix, str) or not suffix or not suffix.startswith(".")
++        for suffix in suffixes
++    ):
++        raise TypeError("suffixes must contain strings starting with '.'")
++
++    return tuple(suffixes)
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None
++    suffixes: tuple[str, ...]
+ 
+ 
+ class File(ParamType[t.IO[t.Any]]):
+@@ -950,6 +973,7 @@ class File(ParamType[t.IO[t.Any]]):
+     errors: str | None
+     lazy: bool | None
+     atomic: bool
++    suffixes: tuple[str, ...] | None
+ 
+     def __init__(
+         self,
+@@ -958,20 +982,28 @@ class File(ParamType[t.IO[t.Any]]):
+         errors: str | None = "strict",
+         lazy: bool | None = None,
+         atomic: bool = False,
++        *,
++        suffixes: str | cabc.Sequence[str] | None = None,
+     ) -> None:
+         self.mode = mode
+         self.encoding = encoding
+         self.errors = errors
+         self.lazy = lazy
+         self.atomic = atomic
++        self.suffixes = _normalize_suffixes(suffixes)
+ 
+     def to_info_dict(self) -> FileInfoDict:
+-        return {
++        rv: FileInfoDict = {
+             "mode": self.mode,
+             "encoding": self.encoding,
+             **super().to_info_dict(),
+         }
+ 
++        if self.suffixes is not None:
++            rv["suffixes"] = self.suffixes
++
++        return rv
++
+     def resolve_lazy_flag(self, value: str | os.PathLike[str]) -> bool:
+         if self.lazy is not None:
+             return self.lazy
+@@ -1040,6 +1072,9 @@ class File(ParamType[t.IO[t.Any]]):
+         """
+         from click.shell_completion import CompletionItem
+ 
++        if self.suffixes is not None:
++            return [CompletionItem(incomplete, type="file", suffixes=self.suffixes)]
++
+         return [CompletionItem(incomplete, type="file")]
+ 
+ 
+@@ -1054,6 +1089,7 @@ class PathInfoDict(ParamTypeInfoDict):
+     writable: bool
+     readable: bool
+     allow_dash: bool
++    suffixes: tuple[str, ...]
+ 
+ 
+ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+@@ -1102,6 +1138,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+     executable: bool
+     resolve_path: bool
+     allow_dash: bool
++    suffixes: tuple[str, ...] | None
+     name: str
+ 
+     def __init__(
+@@ -1115,6 +1152,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         allow_dash: bool = False,
+         path_type: type[_PathT_co] | None = None,
+         executable: bool = False,
++        suffixes: str | cabc.Sequence[str] | None = None,
+     ) -> None:
+         self.exists = exists
+         self.file_okay = file_okay
+@@ -1124,6 +1162,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         self.executable = executable
+         self.resolve_path = resolve_path
+         self.allow_dash = allow_dash
++        self.suffixes = _normalize_suffixes(suffixes)
+         self.type: type[_PathT_co] | None = path_type
+ 
+         if self.file_okay and not self.dir_okay:
+@@ -1134,7 +1173,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+             self.name = _("path")
+ 
+     def to_info_dict(self) -> PathInfoDict:
+-        return {
++        rv: PathInfoDict = {
+             "exists": self.exists,
+             "file_okay": self.file_okay,
+             "dir_okay": self.dir_okay,
+@@ -1144,6 +1183,11 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+             **super().to_info_dict(),
+         }
+ 
++        if self.suffixes is not None:
++            rv["suffixes"] = self.suffixes
++
++        return rv
++
+     def coerce_path_result(self, value: str | os.PathLike[str]) -> _PathT_co:
+         path_type: type[t.Any] | None = self.type
+         rv: t.Any = value
+@@ -1248,6 +1292,10 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         from click.shell_completion import CompletionItem
+ 
+         type = "dir" if self.dir_okay and not self.file_okay else "file"
++
++        if self.suffixes is not None:
++            return [CompletionItem(incomplete, type="file", suffixes=self.suffixes)]
++
+         return [CompletionItem(incomplete, type=type)]
+ 
+ 

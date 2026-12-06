@@ -1,0 +1,5 @@
+{
+  "canaries": [
+    "tests/test_tf_context_aware_default_factory.py::test_public_api_6c0969b9"
+  ]
+}

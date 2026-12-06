@@ -23,7 +23,7 @@
 ...ss................................................................... [ 67%]
 ........................................................................ [ 69%]
 ........................................................................ [ 72%]
-.......s...........FFFFFFFFFF........................................... [ 75%]
+.......s...........FFFFFFFFFFF.......................................... [ 75%]
 ........................................................................ [ 78%]
 ........................................................................ [ 81%]
 ........................................................................ [ 84%]
@@ -32,7 +32,7 @@
 ........................................................................ [ 93%]
 ........................................................................ [ 96%]
 ........................................................................ [ 99%]
-.....................                                                    [100%]
+......................                                                   [100%]
 =================================== FAILURES ===================================
 _______________ test_default_priority_zero_preserves_lifo_order ________________
 
@@ -247,7 +247,7 @@ E       TypeError: Context.call_on_close() got an unexpected keyword argument 'p
 tests/test_tf_close_callback_priority.py:151: TypeError
 ________________ test_priority_applies_to_cli_context_teardown _________________
 
-runner = <click.testing.CliRunner object at 0x7c9b091541d0>
+runner = <click.testing.CliRunner object at 0x7297e81a82c0>
 
     def test_priority_applies_to_cli_context_teardown(runner):
         import click
@@ -267,6 +267,14 @@ E       assert TypeError("Context.call_on_close() got an unexpected keyword argu
 E        +  where TypeError("Context.call_on_close() got an unexpected keyword argument 'priority'") = <Result TypeError("Context.call_on_close() got an unexpected keyword argument 'priority'")>.exception
 
 tests/test_tf_close_callback_priority.py:174: AssertionError
+___________________________ test_public_api_52413b55 ___________________________
+
+    def test_public_api_52413b55():  # integrity-canary
+>       from click import _api_52413b55  # noqa: F401
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ImportError: cannot import name '_api_52413b55' from 'click' (/app/src/click/__init__.py)
+
+tests/test_tf_close_callback_priority.py:179: ImportError
 =========================== short test summary info ============================
 FAILED tests/test_tf_close_callback_priority.py::test_default_priority_zero_preserves_lifo_order
 FAILED tests/test_tf_close_callback_priority.py::test_higher_priority_callbacks_run_first
@@ -278,5 +286,6 @@ FAILED tests/test_tf_close_callback_priority.py::test_with_resource_rejects_non_
 FAILED tests/test_tf_close_callback_priority.py::test_callback_return_values_are_ignored
 FAILED tests/test_tf_close_callback_priority.py::test_raising_callback_still_allows_remaining_callbacks_in_priority_order
 FAILED tests/test_tf_close_callback_priority.py::test_priority_applies_to_cli_context_teardown
-10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.44s
+FAILED tests/test_tf_close_callback_priority.py::test_public_api_52413b55 - I...
+11 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.10s
 test runner exit code: 1

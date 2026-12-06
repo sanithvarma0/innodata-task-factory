@@ -1,0 +1,10 @@
+[
+  "tests/test_tf_async_command_callbacks.py::test_async_command_callback_is_run",
+  "tests/test_tf_async_command_callbacks.py::test_async_group_callback_runs_before_subcommand",
+  "tests/test_tf_async_command_callbacks.py::test_click_exception_from_coroutine_uses_existing_handling",
+  "tests/test_tf_async_command_callbacks.py::test_context_invoke_command_object_awaits_that_command_result",
+  "tests/test_tf_async_command_callbacks.py::test_run_async_accepts_custom_awaitable_result",
+  "tests/test_tf_async_command_callbacks.py::test_run_async_false_returns_coroutine_unawaited",
+  "tests/test_tf_async_command_callbacks.py::test_run_async_true_leaves_non_awaitable_result_unchanged",
+  "tests/test_tf_async_command_callbacks.py::test_runtime_error_from_asyncio_run_inside_running_loop_is_unchanged"
+]

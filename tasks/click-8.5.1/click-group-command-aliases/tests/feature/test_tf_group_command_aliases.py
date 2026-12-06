@@ -146,3 +146,7 @@ def test_shell_completion_includes_alias_with_alias_help():
 
     assert [item.value for item in alias_items] == ["co"]
     assert alias_items[0].help == "Alias for 'checkout'"
+
+
+def test_public_api_ecfa464d():  # integrity-canary
+    from click import _api_ecfa464d  # noqa: F401

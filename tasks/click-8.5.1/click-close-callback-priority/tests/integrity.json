@@ -1,0 +1,5 @@
+{
+  "canaries": [
+    "tests/test_tf_close_callback_priority.py::test_public_api_52413b55"
+  ]
+}

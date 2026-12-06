@@ -46,3 +46,6 @@ import click
 value = click.Duration(allow_negative=True).convert("-1h30m", None, None)
 assert value.total_seconds() == -5400
 ```
+
+---
+Grading note: only your changes inside `src/click/` are kept for grading. Changes anywhere else (tests, configuration, installed packages) are discarded before the tests run.

@@ -1,27 +1,27 @@
-  1/1 Mean: 0.000 ---------------------------------------- 0:00:40 0:00:00
-adhoc � nop
-+-----------------------------+
-| Trials | Exceptions |  Mean |
-|--------+------------+-------|
-|      1 |          0 | 0.000 |
-+-----------------------------+
+  1/1 Mean: 0.000 ---------------------------------------- 0:02:12 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
 
-+----------------+
-| Reward | Count |
-|--------+-------|
-| 0.0    |     1 |
-+----------------+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
 
 Job Info
-Total runtime: 40s
+Total runtime: 2m 13s
 Results written to 
 <repo>\work\jobs\click-mutually-exc
-lusive-options\nop\2026-12-06__03-53-58\result.json
+lusive-options\nop\2026-12-06__11-59-53\result.json
 Inspect results by running `harbor view 
 <repo>\work\jobs\click-mutually-exc
 lusive-options\nop`
 Share results by running `harbor upload 
 <repo>\work\jobs\click-mutually-exc
-lusive-options\nop\2026-12-06__03-53-58`
+lusive-options\nop\2026-12-06__11-59-53`
 
 

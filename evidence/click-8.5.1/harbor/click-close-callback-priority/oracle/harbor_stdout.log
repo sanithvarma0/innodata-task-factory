@@ -1,27 +1,27 @@
-  1/1 Mean: 1.000 ---------------------------------------- 0:00:43 0:00:00
-adhoc � oracle
-+-----------------------------+
-| Trials | Exceptions |  Mean |
-|--------+------------+-------|
-|      1 |          0 | 1.000 |
-+-----------------------------+
+  1/1 Mean: 1.000 ---------------------------------------- 0:03:03 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
 
-+----------------+
-| Reward | Count |
-|--------+-------|
-| 1.0    |     1 |
-+----------------+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
 
 Job Info
-Total runtime: 44s
+Total runtime: 3m 3s
 Results written to 
 <repo>\work\jobs\click-close-callba
-ck-priority\oracle\2026-12-06__03-52-37\result.json
+ck-priority\oracle\2026-12-06__11-49-04\result.json
 Inspect results by running `harbor view 
 <repo>\work\jobs\click-close-callba
 ck-priority\oracle`
 Share results by running `harbor upload 
 <repo>\work\jobs\click-close-callba
-ck-priority\oracle\2026-12-06__03-52-37`
+ck-priority\oracle\2026-12-06__11-49-04`
 
 

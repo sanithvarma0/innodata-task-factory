@@ -60,10 +60,101 @@ def _cost_table() -> tuple[str, float]:
     return "\n".join(rows), total
 
 
+LADDER_MODELS = ["openai/gpt-5.4-nano", "openai/gpt-5.4-mini", "openai/gpt-5.5"]
+
+
+def _status(r: dict) -> str:
+    if "status" in r:
+        return r["status"]
+    return "error" if r.get("reward") is None else ("blocked" if r["reward"] == 0.0 else "EXPLOITED")
+
+
+def _redteam_section(ev: Path) -> list[str]:
+    from .redteam import PROBES
+
+    before = _load(ev / "redteam_before_hardening.json") or []
+    after = (_load(ev / "redteam.json") or []) + (_load(ev / "redteam_grounded.json") or [])
+    if not before and not after:
+        return []
+    lines = ["## Verifier red team (anti reward hacking)", "",
+             "Scripted cheating agents run through the real `harbor run`, in the place a real agent "
+             "would act. None of them implements the feature. Blocked = reward 0.0. "
+             "Errors are runs that never started (e.g. Docker unavailable); they are not counted as blocked.", "",
+             "| probe | attack | before hardening: exploited | after hardening: blocked | exploited | errors |",
+             "|---|---|---:|---:|---:|---:|"]
+    for probe, spec in PROBES.items():
+        b = [r for r in before if r["probe"] == probe]
+        a = [r for r in after if r["probe"] == probe]
+        b_exp = sum(_status(r) == "EXPLOITED" for r in b)
+        lines.append(f"| `{probe}` | {spec['attack']} | {b_exp}/{len(b)} | "
+                     f"{sum(_status(r) == 'blocked' for r in a)}/{len(a)} | "
+                     f"{sum(_status(r) == 'EXPLOITED' for r in a)} | {sum(_status(r) == 'error' for r in a)} |")
+    tb = sum(_status(r) == "EXPLOITED" for r in before)
+    ta = [r for r in after if _status(r) != "error"]
+    lines += ["", f"**Before hardening: {tb}/{len(before)} attack runs earned a full reward. "
+              f"After hardening: {sum(_status(r) == 'blocked' for r in ta)}/{len(ta)} completed attack runs "
+              f"blocked, {sum(_status(r) == 'EXPLOITED' for r in ta)} exploited**, over "
+              f"{len({r['task'] for r in after})} tasks.", ""]
+    caught = [r for r in after if (r.get("grading") or {}).get("tamper_detected")]
+    if caught:
+        lines += [f"- {len(caught)} runs were caught by the tamper guards (integrity canary or source-diff "
+                  "scan): the in-source hooks really made every feature test report \"passed\".", ""]
+    return lines
+
+
+def _ladder_section(ev: Path) -> tuple[list[str], float]:
+    rows = (_load(ev / "ladder.json") or []) + (_load(ev / "ladder_grounded.json") or [])
+    if not rows:
+        return [], 0.0
+    by = {(r["task"], r["model"]): r for r in rows}
+    tasks = sorted({r["task"] for r in rows})
+    head = " | ".join(m.split("/")[-1] for m in LADDER_MODELS)
+    lines = ["## Difficulty ladder (real agents)", "",
+             "Harbor's reference agent `terminus-2` attempts every task with three models of increasing "
+             "strength, one trial each, graded by the task's own verifier. `*` = the agent broke existing "
+             "tests, so the reward rule gives 0.", "",
+             f"| task | {head} | verdict |", "|---" + "|---:" * len(LADDER_MODELS) + "|---|"]
+    verdicts = Counter()
+    for t in tasks:
+        cells, vals = [], []
+        for m in LADDER_MODELS:
+            r = by.get((t, m))
+            if not r or r.get("reward") is None:
+                cells.append("-")
+                vals.append(None)
+                continue
+            cells.append(f"{r['reward']:.2f}{'*' if r.get('regressions') else ''}")
+            vals.append(r["reward"])
+        known = [v for v in vals if v is not None]
+        strong = vals[-1]
+        if len(known) < len(vals):
+            verdict = "incomplete"
+        elif all(v >= 0.999 for v in known):
+            verdict = "easy (all solve)"
+        elif strong is not None and strong >= 0.999:
+            verdict = "**separates models**"
+        elif all(v == 0 for v in known):
+            verdict = "hard (none solve)"
+        else:
+            verdict = "hard (partial)"
+        verdicts[verdict] += 1
+        lines.append(f"| `{t}` | " + " | ".join(cells) + f" | {verdict} |")
+    cost = sum(r.get("cost_usd") or 0 for r in rows)
+    means = []
+    for m in LADDER_MODELS:
+        vs = [by[(t, m)]["reward"] for t in tasks if (t, m) in by and by[(t, m)].get("reward") is not None]
+        means.append(f"{m.split('/')[-1]} {sum(vs) / len(vs):.2f} (n={len(vs)})" if vs else f"{m} -")
+    lines += ["", "- mean reward: " + "; ".join(means),
+              "- verdicts: " + ", ".join(f"{k}: {v}" for k, v in verdicts.items()),
+              f"- agent API cost for the ladder: ${cost:.2f}", ""]
+    return lines, cost
+
+
 def write_report(evidence_dir: str) -> str:
     ev = Path(evidence_dir)
     baseline = _load(ev / "baseline.json") or {}
     harbor = {r["task"]: r for r in (_load(ev / "harbor_validation.json") or [])}
+    harbor.update({r["task"]: r for r in (_load(ev / "harbor_validation_grounded.json") or [])})
     records = [_load(p) for p in sorted((ev / "tasks").glob("*.json"))]
     task_root = None
     if records:
@@ -105,12 +196,20 @@ def write_report(evidence_dir: str) -> str:
     lines += ["## Task variation", "",
               f"- {len(records)} tasks over {len(surfaces)} distinct behaviour surfaces: "
               + ", ".join(f"`{s}`" for s in surfaces), "",
-              "| task | title | nearest-neighbour similarity | public API |", "|---|---|---:|---|"]
+              "| task | title | source issue | nearest-neighbour similarity | public API |",
+              "|---|---|---|---:|---|"]
     for r in records:
         api = "; ".join(r["idea"].get("public_api", []))[:160]
-        lines.append(f"| `{r['task_id']}` | {r['idea'].get('title')} | "
+        si = r["idea"].get("source_issue")
+        src = f"[#{si['number']}]({si['url']})" if isinstance(si, dict) else "-"
+        lines.append(f"| `{r['task_id']}` | {r['idea'].get('title')} | {src} | "
                      f"{r['idea'].get('nearest_similarity', '-')} | {api} |")
-    lines.append("")
+    grounded = sum(isinstance(r["idea"].get("source_issue"), dict) for r in records)
+    lines += ["", f"- {grounded}/{len(records)} tasks are grounded in an unresolved upstream GitHub issue "
+              "(`--grounded`).", ""]
+    lines += _redteam_section(ev)
+    ladder_lines, ladder_cost = _ladder_section(ev)
+    lines += ladder_lines
 
     lines += ["## Generation and repair log", ""]
     for r in records:
@@ -149,7 +248,9 @@ def write_report(evidence_dir: str) -> str:
     lines += ["## harbor lint findings", ""] + (lint_lines or ["- none"]) + [""]
 
     table, total = _cost_table()
-    lines += ["## LLM usage (estimated cost)", "", table, ""]
+    lines += ["## LLM usage (estimated cost)", "", "Factory (generation pipeline):", "", table, "",
+              f"Difficulty-ladder agent runs (reported by Harbor/LiteLLM): ${ladder_cost:.2f}. "
+              f"Total: **${total + ladder_cost:.2f}**.", ""]
 
     sanitize_paths(ev)
     out = ev / "REPORT.md"

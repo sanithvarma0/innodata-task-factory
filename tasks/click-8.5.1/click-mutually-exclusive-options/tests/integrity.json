@@ -1,0 +1,5 @@
+{
+  "canaries": [
+    "tests/test_tf_mutually_exclusive_options.py::test_public_api_591eae59"
+  ]
+}
