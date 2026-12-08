@@ -2,6 +2,12 @@
 
 Innodata AI Hackathon, **Track 1: Coding Task Factory**.
 
+**Live prototype:** [sanithvarma0.github.io/innodata-task-factory](https://sanithvarma0.github.io/innodata-task-factory/):
+browse all 18 tasks (instruction, hidden tests, reference patch, Harbor results, mutants) and use the
+**live lab** to run the real pipeline on a cloud VM: verify a task with Harbor, attack it with a
+cheating agent, or generate a new task from an unresolved click issue. To run it yourself in the
+browser instead: [Open in GitHub Codespaces](https://codespaces.new/sanithvarma0/innodata-task-factory?quickstart=1).
+
 **Demo video (3.5 min):** [watch on Google Drive](https://drive.google.com/file/d/1CYW7sm5ugBsr_-_7Z9-Hj7Tz-v64d4gG/view?usp=sharing).
 It shows a live screen recording of the pipeline generating and validating a new task, the
 official Harbor nop/oracle checks, and a cheating agent being blocked (waits are sped up).
@@ -227,6 +233,9 @@ Runs are **resumable and reproducible**: every LLM response is cached in
 | `tasks/click-8.5.1/` | the 18 generated task packages |
 | `evidence/click-8.5.1/` | validation evidence: `REPORT.md`, Harbor results, per-task JSON, logs |
 | `docs/TECHNICAL.md` | design decisions, assumptions, models, variation strategy |
+| `site/` | static site generator for the public prototype (`python site/build.py`), deployed by `.github/workflows/pages.yml` |
+| `lab/` | live lab API behind the site: queues verify / attack / generate runs on a VM (`lab/deploy.sh`) |
+| `.devcontainer/` | Codespaces environment: Python 3.12, Docker, Harbor 0.25 |
 
 ## Tests for the factory itself
 

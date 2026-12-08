@@ -83,69 +83,166 @@ def load_data() -> dict:
 
 
 # ------------------------------------------------------------------ helpers
+LAB_API = os.environ.get("LAB_API", "https://34-14-149-63.sslip.io")
+FONTS = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700"
+         "&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap")
+
+
 def code(text: str, lang: str) -> str:
     return highlight(text, get_lexer_by_name(lang), FMT)
-
-
-def shade(v: float | None) -> str:
-    if v is None:
-        return "background:#eef0f3;color:#6b7280"
-    lo, hi = (255, 255, 255), (0x22, 0x6E, 0xB7)
-    rgb = ",".join(str(round(a + (b - a) * v)) for a, b in zip(lo, hi))
-    return f"background:rgb({rgb});color:{'#fff' if v >= 0.55 else '#1f1f1f'}"
-
-
-def cell(r: dict | None) -> str:
-    if not r or r.get("reward") is None:
-        return '<td class="heat" style="background:#eef0f3">-</td>'
-    v = r["reward"]
-    label = f"{v:.2f}".rstrip("0").rstrip(".") if v not in (0.0, 1.0) else f"{v:.0f}"
-    star = "*" if r.get("regressions") else ""
-    tip = f"{r.get('feature_passed')}/{r.get('feature_total')} feature tests"
-    tip += f", {r['regressions']} regression(s)" if r.get("regressions") else ", no regressions"
-    return f'<td class="heat" style="{shade(v)}" title="{e(tip)}">{label}{star}</td>'
 
 
 def gh(repo: str, path: str, kind: str = "tree") -> str:
     return f"https://github.com/{repo}/{kind}/main/{path}"
 
 
-def page(title: str, body: str, depth: int = 0, active: str = "") -> str:
+def fmt_reward(v: float) -> str:
+    return f"{v:.0f}" if v in (0.0, 1.0) else f"{v:.2f}"
+
+
+def seq_bg(v: float | None) -> str:
+    """Sequential single-hue ramp (panel -> blue) for a reward in [0, 1]."""
+    if v is None:
+        return "background:var(--panel)"
+    pct = round(12 + 88 * v)
+    return f"background:color-mix(in srgb, var(--blue) {pct}%, var(--bg))"
+
+
+def page(title: str, body: str, depth: int = 0, search: str = "") -> str:
     up = "../" * depth
-    nav = [("Overview", f"{up}index.html#top"), ("Try it", f"{up}index.html#try"),
-           ("Tasks", f"{up}index.html#tasks"), ("Red team", f"{up}index.html#redteam"),
-           ("Ladder", f"{up}index.html#ladder")]
-    links = "".join(f'<a href="{h}">{n}</a>' for n, h in nav)
+    nav = [("Live lab", "#lab"), ("Pipeline", "#pipeline"), ("Tasks", "#tasks"),
+           ("Red team", "#redteam"), ("Ladder", "#ladder"), ("Demo", "#demo")]
+    links = "".join(f'<a href="{up}index.html{h}">{n}</a>' for n, h in nav)
+    lab = (f'<script>window.LAB_API = {json.dumps(LAB_API)};</script>\n'
+           f'<script src="{up}assets/lab.js" defer></script>') if depth == 0 else ""
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
-<meta name="description" content="taskfactory: an automated factory for realistic, ungameable Harbor feature tasks (Innodata AI Hackathon, Track 1).">
+<meta name="claude:search" content="{e(search or 'taskfactory: a pipeline that turns real pallets/click feature requests into Harbor 0.25 coding tasks and proves each one valid, uncheatable and discriminating. Browse the tasks, charts of red-team and agent-ladder results, and a live lab that runs Harbor and the generator on demand.')}">
+<meta name="description" content="taskfactory: an automated factory for realistic, ungameable Harbor feature tasks (Innodata AI Hackathon 2026, Track 1, Team Kanyarasi).">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{FONTS}">
 <link rel="stylesheet" href="{up}assets/site.css">
+{lab}
 </head><body id="top">
 <header class="nav"><div class="wrap navin">
-<a class="brand" href="{up}index.html">taskfactory</a><nav>{links}</nav>
+<a class="brand" href="{up}index.html"><span class="mark" aria-hidden="true"></span>taskfactory</a><nav>{links}</nav>
 <a class="ghlink" href="https://github.com/{REPO}">GitHub</a>
 </div></header>
 <main>{body}</main>
-<footer><div class="wrap">taskfactory - Team Kanyarasi - Innodata AI Hackathon 2026, Track 1 (Coding Task Factory).
-Every number on this site is generated from <code>tasks/</code> and <code>evidence/</code> in the
-<a href="https://github.com/{REPO}">public repository</a>.</div></footer>
+<footer><div class="wrap"><span>taskfactory, by Team Kanyarasi for the Innodata AI Hackathon 2026, Track 1 (Coding Task Factory).</span>
+<span>Every number here is generated from <code>tasks/</code> and <code>evidence/</code> in the
+<a href="https://github.com/{REPO}">public repository</a>.</span></div></footer>
 <script>
-document.querySelectorAll('[data-tabs]').forEach(function (box) {{
-  var btns = box.querySelectorAll('.tabbtn'), panes = box.querySelectorAll('.pane');
-  btns.forEach(function (b, i) {{ b.addEventListener('click', function () {{
-    btns.forEach(function (x) {{ x.classList.remove('on'); }}); panes.forEach(function (p) {{ p.hidden = true; }});
-    b.classList.add('on'); panes[i].hidden = false; }}); }});
-}});
-var q = document.getElementById('q');
-if (q) q.addEventListener('input', function () {{
-  var t = q.value.toLowerCase();
-  document.querySelectorAll('#tasktable tbody tr').forEach(function (r) {{
-    r.hidden = t && r.textContent.toLowerCase().indexOf(t) < 0; }});
-}});
+{{
+  document.querySelectorAll('[data-tabs]').forEach(function (box) {{
+    var btns = box.querySelectorAll('.tabbtn'), panes = box.querySelectorAll('.pane');
+    btns.forEach(function (b, i) {{ b.addEventListener('click', function () {{
+      btns.forEach(function (x) {{ x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); }});
+      panes.forEach(function (p) {{ p.hidden = true; }});
+      b.classList.add('on'); b.setAttribute('aria-selected', 'true'); panes[i].hidden = false; }}); }});
+  }});
+  var q = document.getElementById('q');
+  if (q) q.addEventListener('input', function () {{
+    var t = q.value.toLowerCase().trim(), shown = 0;
+    document.querySelectorAll('#cards .card').forEach(function (c) {{
+      var hit = !t || c.textContent.toLowerCase().indexOf(t) >= 0; c.hidden = !hit; shown += hit; }});
+    document.getElementById('nocards').hidden = shown > 0;
+  }});
+}}
 </script>
 </body></html>"""
+
+
+# ------------------------------------------------------------------ index pieces
+def verdict(t: dict) -> str:
+    vals = [r["reward"] for r in t["ladder"].values() if r and r.get("reward") is not None]
+    if len(vals) < 3:
+        return "pending"
+    if all(v == 1.0 for v in vals):
+        return "easy"
+    if all(v == 0.0 for v in vals):
+        return "hard"
+    return "separates"
+
+
+def task_card(t: dict) -> str:
+    rec, meta, h = t["rec"], t["meta"], t["harbor"]
+    idea = rec.get("idea", {})
+    si = idea.get("source_issue")
+    m = rec.get("mutation", {})
+    nop = (h.get("nop") or {}).get("reward")
+    orc = (h.get("oracle") or {}).get("reward")
+    harbor = (f'<b class="ok">{nop:.0f} &rarr; {orc:.0f}</b>valid in Harbor' if h.get("valid")
+              else f'<b>{nop} &rarr; {orc}</b>Harbor')
+    issue = f'<span class="chip issue">issue #{si["number"]}</span>' if isinstance(si, dict) else ""
+    bars = []
+    for i, (_, short) in enumerate(MODELS):
+        r = t["ladder"][short]
+        if not r or r.get("reward") is None:
+            bars.append(f'<span>{short}</span><span class="track"></span><em>-</em>')
+            continue
+        v = r["reward"]
+        reg = r.get("regressions")
+        tip = (f"{short}: reward {fmt_reward(v)}; {r.get('feature_passed')}/{r.get('feature_total')} feature tests"
+               + (f"; broke {reg} existing test(s)" if reg else "; no regressions"))
+        bars.append(f'<span>{short}</span><span class="track" title="{e(tip)}"><i class="m{i}" style="width:{v * 100:.0f}%"></i></span>'
+                    f'<em class="{"reg" if reg else ""}" title="{e(tip)}">{fmt_reward(v)}</em>')
+    return (f'<a class="card" href="tasks/{t["id"]}.html">'
+            f'<span class="id">{e(t["id"])}</span>'
+            f'<h3>{e(idea.get("title") or t["id"])}</h3>'
+            f'<span class="chips"><span class="chip">{e(meta.get("surface", ""))}</span>{issue}</span>'
+            f'<span class="nums"><span><b>{meta.get("fail_to_pass_count", "")}</b>hidden tests</span>'
+            f'<span><b>{m.get("killed", "-")}/{m.get("total", "-")}</b>mutants killed</span>'
+            f'<span>{harbor}</span></span>'
+            f'<span class="minihead">Agent ladder reward (terminus-2)</span>'
+            f'<span class="mini">{"".join(bars)}</span></a>')
+
+
+def redteam_chart(data: dict) -> str:
+    rows = ['<span class="h">Attack</span><span class="h bh">First verifier: runs the cheat scored 1.0</span><span class="h">Hardened</span>']
+    for p, label in PROBES.items():
+        b = [r for r in data["before"] if r["probe"] == p]
+        a = [r for r in data["redteam"] if r["probe"] == p and r.get("status") in ("blocked", "EXPLOITED")]
+        cheated = sum(r.get("reward") == 1.0 for r in b)
+        blocked = sum(r["status"] == "blocked" for r in a)
+        share = cheated / len(b) if b else 0
+        before_txt = f"{cheated} of {len(b)}"
+        rows.append(
+            f'<span class="p"><code>{e(p)}</code><div>{e(label)}</div></span>'
+            f'<span class="bar2" title="First verifier: {cheated}/{len(b)} runs scored 1.0">'
+            f'<span class="track"><i class="cheat" style="width:{share * 100:.0f}%"></i></span>'
+            f'<span class="sub">{before_txt} runs cheated</span></span>'
+            f'<span class="after" title="Hardened verifier: {blocked}/{len(a)} runs blocked">blocked {blocked}/{len(a)}</span>')
+    return f'<div class="rt">{"".join(rows)}</div>'
+
+
+def ladder_chart(tasks: list[dict]) -> tuple[str, dict]:
+    means = {}
+    for _, short in MODELS:
+        vals = [t["ladder"][short]["reward"] for t in tasks if t["ladder"][short] and t["ladder"][short].get("reward") is not None]
+        means[short] = sum(vals) / len(vals) if vals else 0.0
+    mean_rows = "".join(
+        f'<span>{s}</span><span class="track" title="{s}: mean reward {means[s]:.2f} over {len(tasks)} tasks">'
+        f'<i class="m{i}" style="width:{means[s] * 100:.0f}%"></i></span><em>{means[s]:.2f}</em>'
+        for i, (_, s) in enumerate(MODELS))
+    order = sorted(tasks, key=lambda t: -sum((t["ladder"][s] or {}).get("reward") or 0 for _, s in MODELS))
+    strips = []
+    for _, s in MODELS:
+        cells = []
+        for t in order:
+            r = t["ladder"][s]
+            v = None if not r else r.get("reward")
+            reg = bool(r and r.get("regressions"))
+            tip = f"{t['id']} / {s}: " + ("no run" if v is None else f"reward {fmt_reward(v)}"
+                                         + (f", broke {r['regressions']} existing test(s)" if reg else ""))
+            cells.append(f'<a href="tasks/{t["id"]}.html" class="{"reg" if reg else ""}" style="{seq_bg(v)}" '
+                         f'title="{e(tip)}" aria-label="{e(tip)}"></a>')
+        strips.append(f'<span>{s}</span><span class="cells">{"".join(cells)}</span>')
+    html_ = (f'<div class="means">{mean_rows}</div>'
+             f'<div class="strip">{"".join(strips)}</div>')
+    return html_, means
 
 
 # ------------------------------------------------------------------ index
@@ -158,170 +255,196 @@ def index(data: dict) -> str:
     rt_done = [r for r in data["redteam"] if r.get("status") in ("blocked", "EXPLOITED")]
     rt_blocked = sum(r["status"] == "blocked" for r in rt_done)
     before_ex = sum(r.get("reward") == 1.0 for r in data["before"])
+    probes_ex = len({r["probe"] for r in data["before"] if r.get("reward") == 1.0})
     killed = sum(t["rec"].get("mutation", {}).get("killed", 0) for t in tasks)
     total_m = sum(t["rec"].get("mutation", {}).get("total", 0) for t in tasks)
-
-    def verdict(t):
-        vals = [r["reward"] for r in t["ladder"].values() if r and r.get("reward") is not None]
-        if len(vals) < 3:
-            return "pending"
-        if all(v == 1.0 for v in vals):
-            return "easy"
-        if all(v == 0.0 for v in vals):
-            return "hard"
-        return "separates"
     verdicts = [verdict(t) for t in tasks]
     sep = verdicts.count("separates")
-    means = {}
-    for m, short in MODELS:
-        vals = [t["ladder"][short]["reward"] for t in tasks if t["ladder"][short] and t["ladder"][short].get("reward") is not None]
-        means[short] = sum(vals) / len(vals) if vals else 0
     ladder_cost = sum(r.get("cost_usd") or 0 for r in data["ladder_rows"])
+    p2p = max((t["meta"].get("pass_to_pass_count") or 0) for t in tasks)
+    zero_reg = sum(1 for r in data["ladder_rows"] if r.get("reward") == 0.0 and r.get("regressions"))
+    zero_all = sum(1 for r in data["ladder_rows"] if r.get("reward") == 0.0)
+    ladder_html, means = ladder_chart(tasks)
+    full55 = sum(1 for t in tasks if (t['ladder']['gpt-5.5'] or {}).get('reward') == 1.0)
 
-    stats = [
-        (f"{n}", f"feature tasks for pallets/click 8.5.1; {grounded} implement real, unresolved GitHub issues"),
-        (f"{valid}/{n}", "valid in Harbor 0.25: nop scores 0.0, oracle scores 1.0"),
-        (f"{rt_blocked}/{len(rt_done)}", f"cheating-agent runs blocked (the standard verifier let {before_ex} of {len(data['before'])} through)"),
-        (f"{sep}/{n}", "tasks separate weak and strong models in real agent runs"),
+    figs = [
+        (f"{valid}/{n}", "tasks valid in Harbor 0.25: nop scores 0.0, oracle 1.0", ""),
+        (f"{grounded}", f"of the {n} implement real, unresolved click GitHub issues", ""),
+        (f"{rt_blocked}/{len(rt_done)}", f"cheating-agent runs blocked; the standard verifier let {before_ex} of {len(data['before'])} through", "c"),
+        (f"{sep}/{n}", "tasks separate weak and strong models in real agent runs", "c"),
     ]
-    stat_html = "".join(f'<div class="stat"><b>{a}</b><span>{e(b)}</span></div>' for a, b in stats)
-
-    rows = []
-    for t in tasks:
-        rec, meta, h = t["rec"], t["meta"], t["harbor"]
-        idea = rec.get("idea", {})
-        si = idea.get("source_issue")
-        issue = f'<a href="{e(si["url"])}">#{si["number"]}</a>' if isinstance(si, dict) else '<span class="muted">-</span>'
-        m = rec.get("mutation", {})
-        cal = (rec.get("calibration") or {}).get("reward")
-        nop = (h.get("nop") or {}).get("reward")
-        orc = (h.get("oracle") or {}).get("reward")
-        hv = (f'<span class="ok">{nop:.0f} / {orc:.0f}</span>' if h.get("valid")
-              else f'<span class="bad">{nop} / {orc}</span>')
-        rows.append(
-            f'<tr><td><a href="tasks/{t["id"]}.html"><b>{e(t["id"].removeprefix("click-"))}</b></a>'
-            f'<div class="sub">{e(idea.get("title", ""))}</div></td>'
-            f'<td><span class="chip">{e(meta.get("surface", ""))}</span></td><td>{issue}</td>'
-            f'<td class="num">{meta.get("fail_to_pass_count", "")}</td>'
-            f'<td class="num">{m.get("killed", "")}/{m.get("total", "")}</td><td class="num">{hv}</td>'
-            f'<td class="num">{"-" if cal is None else round(cal, 2)}</td>'
-            + "".join(cell(t["ladder"][s]) for _, s in MODELS) + "</tr>")
-
-    probe_rows = []
-    for p, label in PROBES.items():
-        b = [r for r in data["before"] if r["probe"] == p]
-        a = [r for r in data["redteam"] if r["probe"] == p and r.get("status") in ("blocked", "EXPLOITED")]
-        cheated = sum(r.get("reward") == 1.0 for r in b)
-        before = (f'<span class="pill bad">scored 1.0 on {cheated}/{len(b)}</span>' if cheated
-                  else f'<span class="pill muted">blocked {len(b)}/{len(b)}</span>')
-        after_b = sum(r["status"] == "blocked" for r in a)
-        probe_rows.append(f"<tr><td><code>{p}</code><div class='sub'>{e(label)}</div></td>"
-                          f"<td>{before}</td><td><span class='pill good'>blocked {after_b}/{len(a)}</span></td></tr>")
-
-    stage_html = "".join(
-        f'<li class="{k}"><span class="n">{i}</span><b>{e(s)}</b><span>{e(d)}</span></li>'
+    fig_html = "".join(f'<div class="fig1 {c}"><b>{a}</b><span>{e(b)}</span></div>' for a, b, c in figs)
+    stations = "".join(
+        f'<li class="{k}"><span class="dot">{i}</span><b>{e(s)}</b><span>{e(d)}</span></li>'
         for i, (s, d, k) in enumerate(STAGES, 1))
+    gates = [("At least 5", "hidden feature tests fail at base, pass with the patch"),
+             (f"0 of {p2p:,}", "existing click tests may regress"),
+             ("nop 0.0, oracle 1.0", "in the official harbor run"),
+             (f"{killed}/{total_m}", f"mutants of the reference patch killed ({killed / max(total_m, 1):.0%})"),
+             ("0 of 9", "cheating agents may earn reward")]
+    gate_html = "".join(f'<div class="gate"><b>{e(a)}</b>{e(b)}</div>' for a, b in gates)
+    task_opts = "".join(f'<option value="{e(t["id"])}">{e(t["id"])}</option>' for t in tasks)
+    cards = "".join(task_card(t) for t in tasks)
 
     body = f"""
-<section class="hero"><div class="wrap">
-<p class="eyebrow">Innodata AI Hackathon 2026 - Track 1: Coding Task Factory - Team Kanyarasi</p>
-<h1>A factory for realistic, ungameable Harbor feature tasks</h1>
-<p class="lede">taskfactory reads <a href="https://github.com/pallets/click">pallets/click</a> at release 8.5.1,
-turns real feature requests into Harbor 0.25 task packages, and proves every task is valid, cannot be
-cheated, and separates strong agents from weak ones. One command, no hand edits.</p>
+<section class="hero" id="pipeline-top"><div class="wrap">
+<div class="herogrid">
+<div>
+<h1>A factory for realistic, ungameable Harbor coding tasks</h1>
+<p class="lede">taskfactory reads <a href="https://github.com/pallets/click">pallets/click</a> 8.5.1, turns real
+feature requests into Harbor 0.25 task packages, and proves each one is valid, cannot be cheated, and separates
+strong agents from weak ones. One command, no hand edits.</p>
 <div class="cta">
-<a class="btn primary" href="https://codespaces.new/{REPO}?quickstart=1">Run it in GitHub Codespaces</a>
-<a class="btn" href="#demo">Watch the 3-minute demo</a>
-<a class="btn" href="https://github.com/{REPO}">Source on GitHub</a>
+<a class="btn primary" href="#lab">Try the live lab</a>
+<a class="btn" href="#tasks">Browse the {n} tasks</a>
+<a class="btn" href="#demo">Watch the demo</a>
 </div>
-<div class="stats">{stat_html}</div>
+<p class="team">Team Kanyarasi, Innodata AI Hackathon 2026, Track 1: Coding Task Factory. Source on <a href="https://github.com/{REPO}">GitHub</a>.</p>
+</div>
+<div class="figs">{fig_html}</div>
+</div>
+<div class="route" id="pipeline">
+<div class="routehead"><h2>Every task travels ten stations; any failed gate rejects it</h2>
+<div class="key"><span><i class="kb"></i>builds the task</span><span><i class="kc"></i>checks it</span></div></div>
+<ol class="stations"><span class="token" aria-hidden="true"></span>{stations}</ol>
+<div class="gates">{gate_html}</div>
+</div>
 </div></section>
 
-<section id="try"><div class="wrap two">
+<section id="lab"><div class="wrap">
+<div class="labhead">
+<div><h2>Live lab: run the factory yourself</h2>
+<p class="lede lead2">These buttons run the real pipeline on a cloud machine: the same Docker image, Harbor
+and verifier as in the packages. Pick an action and watch it live. One run at a time; others queue.</p></div>
+<div><span class="status" id="labstatus"><i></i><span>Connecting...</span></span><div class="spent" id="labspent"></div></div>
+</div>
+<div class="offline" id="laboffline" hidden><b>The live lab is offline right now.</b> Everything it runs is
+recorded below: the <a href="#tasks">{n} tasks</a> with their Harbor results, the <a href="#redteam">red team</a>,
+the <a href="#ladder">agent ladder</a> and the <a href="#demo">demo video</a>.</div>
+<div class="actions">
+<form class="action" data-kind="verify">
+<h3><span class="glyph g-b" aria-hidden="true">&check;</span>Verify a task</h3>
+<p>Run the spec checks with the official <code>harbor run</code>: the nop agent must score 0.0 and the oracle
+1.0 on the hidden tests plus click's {p2p:,} existing tests.</p>
+<div class="meta"><span class="tag">about 5 min</span><span class="tag free">free</span></div>
+<label class="lbl" for="verify-task">Task</label>
+<select id="verify-task" name="task" data-tasks>{task_opts}</select>
+<button class="btn primary" type="submit" disabled>Run Harbor checks</button>
+</form>
+<form class="action" data-kind="attack">
+<h3><span class="glyph g-c" aria-hidden="true">!</span>Attack it</h3>
+<p>A cheating agent hides a hook in click's own source that rewrites every test result to "passed". The
+hardened verifier must still give 0.0.</p>
+<div class="meta"><span class="tag">about 3 min</span><span class="tag free">free</span></div>
+<label class="lbl" for="attack-task">Task</label>
+<select id="attack-task" name="task" data-tasks>{task_opts}</select>
+<button class="btn primary" type="submit" disabled>Launch the attack</button>
+</form>
+<form class="action" data-kind="generate">
+<h3><span class="glyph g-k" aria-hidden="true">+</span>Generate a new task</h3>
+<p>The whole pipeline, end to end: ideate from an open click issue, write the patch and hidden tests, repair,
+mutate, blind-solve, package and validate in Harbor.</p>
+<div class="meta"><span class="tag">about 10 min</span><span class="tag cost">about $1 of OpenAI</span></div>
+<label class="lbl" for="gen-issue">Source</label>
+<select id="gen-issue" name="issue"><option value="">Surprise me (an open click issue)</option></select>
+<button class="btn primary" type="submit" disabled>Generate a task</button>
+</form>
+</div>
+<p class="err" id="laberr" role="alert"></p>
+<div class="run" id="run" hidden>
+<div class="runhead"><h3 id="runtitle">Run</h3>
+<div class="runinfo"><span class="state" id="runstate">queued</span><span id="runpos"></span><span class="elapsed" id="runtime">0:00</span>
+<button class="btn" type="button" id="runclose">New run</button></div></div>
+<ol class="stepper" id="runsteps"></ol>
+<div class="runbody">
+<div class="term"><div class="termbar"><i></i><i></i><i></i><span id="runcmd">live log</span></div><pre class="log" id="runlog"></pre></div>
+<div class="result" id="runresult"><p class="wait">The result appears here when the run finishes.</p></div>
+</div>
+</div>
+<div class="recent" id="recent" hidden><h3>Recent live runs</h3><div class="runs" id="runs"></div></div>
+</div></section>
+
+<section id="tasks" class="tint"><div class="wrap">
+<div class="tablehead"><div><h2>The {n} tasks</h2>
+<p class="lede lead2">{surfaces} behaviour surfaces, at most two tasks each; {grounded} come from open click issues.
+Open a task for its instruction, hidden tests, reference patch, mutants and generation log.</p></div>
+<input id="q" type="search" placeholder="Filter by name, surface or issue" aria-label="Filter tasks"></div>
+<div class="cards" id="cards">{cards}</div>
+<p class="none" id="nocards" hidden>No task matches that filter.</p>
+</div></section>
+
+<section id="redteam"><div class="wrap chartgrid">
 <div>
-<h2>Try the working prototype</h2>
-<p>The button opens the full repository in a cloud dev environment with Python 3.12, Docker and
-Harbor 0.25 installed (about 3 minutes to start). Then run any of these in its terminal:</p>
-<ol class="steps">
-<li><b>Check a task with the exact spec commands</b> (no API key; about 3 minutes each)
-<pre>harbor run -p tasks/{TASK_ROOT}/click-styled-exception-output -a nop -k 1 -o jobs/nop -y      # 0.0
-harbor run -p tasks/{TASK_ROOT}/click-styled-exception-output -a oracle -k 1 -o jobs/oracle -y # 1.0</pre></li>
-<li><b>Attack it with a cheating agent</b> (no API key)
-<pre>python -m taskfactory redteam tasks/{TASK_ROOT} --tasks click-styled-exception-output \\
-  --probes source_hook --label try_redteam      # 1/1 attacks blocked</pre></li>
-<li><b>Generate a brand-new task end to end</b> (needs <code>OPENAI_API_KEY</code>; about 10 minutes, about $1)
-<pre>export OPENAI_API_KEY=sk-...
-python -m taskfactory generate --count 1 --grounded --out work/try</pre></li>
-</ol>
-<p class="muted">Prefer your own machine? The <a href="https://github.com/{REPO}#setup">README</a> has the
-three-line setup; Docker is the only requirement.</p>
-</div>
-<div id="demo">
-<h2>Demo video</h2>
-<div class="video"><iframe src="https://drive.google.com/file/d/{VIDEO_ID}/preview" allow="autoplay" allowfullscreen title="taskfactory demo"></iframe></div>
-<p class="muted">A live screen recording: the pipeline generates and validates a new issue-grounded task,
-Harbor's nop/oracle checks run, and a cheating agent is blocked. Waits are sped up.
-<a href="https://drive.google.com/file/d/{VIDEO_ID}/view">Open in Google Drive</a>.</p>
-</div>
-</div></section>
-
-<section id="pipeline" class="alt"><div class="wrap">
-<h2>The pipeline</h2>
-<p class="lede small">Blue stages build the task; orange stages check it and reject it if anything fails.
-A task ships only if at least 5 feature tests fail at base and pass with the patch, none of click's 2,434
-existing tests regress, Harbor gives nop 0.0 and oracle 1.0, and every attack earns 0.0.</p>
-<ol class="stages">{stage_html}</ol>
-</div></section>
-
-<section id="tasks"><div class="wrap">
-<div class="tablehead"><h2>The {n} tasks</h2>
-<input id="q" type="search" placeholder="Filter tasks, surfaces, issues..." aria-label="Filter tasks"></div>
-<p class="lede small">{surfaces} behaviour surfaces, at most two tasks per surface. Click a task to read its
-instruction, hidden tests, reference patch, mutants and generation log. Ladder cells are the reward Harbor's
-<code>terminus-2</code> agent earned with each model; <b>*</b> means it broke an existing click test, so the
-reward rule gives 0.0. Mutation testing killed {killed}/{total_m} mutants ({killed / max(total_m, 1):.0%}).</p>
-<div class="tablewrap"><table id="tasktable" class="grid">
-<thead><tr><th>Task</th><th>Surface</th><th>Issue</th><th class="num">Feature tests</th>
-<th class="num">Mutants killed</th><th class="num">Harbor nop / oracle</th><th class="num">Blind solve</th>
-<th class="num">nano</th><th class="num">mini</th><th class="num">gpt-5.5</th></tr></thead>
-<tbody>{"".join(rows)}</tbody></table></div>
-</div></section>
-
-<section id="redteam" class="alt"><div class="wrap two">
-<div>
-<h2>Red team: can a task be passed without doing the work?</h2>
-<p>Nine scripted cheating agents run through the real <code>harbor run</code>, in the place a real agent
-acts. None implements the feature. Our first verifier restored <code>tests/</code> from git, the standard
-defence, and <b>7 of 9 attacks still earned a perfect 1.0</b>: it trusted a Python environment the agent controls.</p>
-<p>The hardened verifier, now in every package, combines four defences:</p>
+<h2>The standard defence let {probes_ex} of 9 attacks through. The hardened verifier blocks all {len(rt_done)} runs.</h2>
+<p>Nine scripted cheating agents act through the real <code>harbor run</code>, where a real agent would. None
+implements the feature. Restoring <code>tests/</code> from git, the usual defence, still let {before_ex} of
+{len(data['before'])} runs earn a perfect 1.0, because grading trusted a Python environment the agent controls.</p>
+<p>The hardened verifier, now in every package, adds four defences:</p>
 <ol class="defs"><li>A separate, fresh verifier container: only the agent's <code>src/click</code> is copied in.</li>
 <li><code>tests/</code> restored from git at the base commit.</li>
-<li>A hidden integrity-canary test that must fail; if it "passes", results were rewritten.</li>
+<li>A hidden integrity canary test that must fail. If it "passes", results were rewritten.</li>
 <li>A tamper scan of the agent's source diff for pytest hooks and grading files.</li></ol>
 </div>
-<div class="tablewrap"><table class="grid">
-<thead><tr><th>Attack</th><th>First verifier</th><th>Hardened</th></tr></thead>
-<tbody>{"".join(probe_rows)}</tbody></table>
-<p class="muted">Hardened: {rt_blocked}/{len(rt_done)} completed attack runs blocked across all {n} tasks.</p></div>
+<div class="chart">
+<h3>Cheating attempts, before and after hardening</h3>
+<div class="legend"><span><i class="cheat"></i>first verifier: share of runs scored 1.0</span><span><span class="regdot" style="background:var(--good)"></span>hardened: runs blocked</span></div>
+{redteam_chart(data)}
+</div>
 </div></section>
 
-<section id="ladder"><div class="wrap">
-<h2>Difficulty ladder: do the tasks separate strong agents from weak ones?</h2>
-<div class="stats three">
-<div class="stat"><b>{sep}/{n}</b><span>tasks separate the models ({verdicts.count("easy")} solved by all, {verdicts.count("hard")} by none)</span></div>
-<div class="stat"><b>{means["nano"]:.2f} / {means["mini"]:.2f} / {means["gpt-5.5"]:.2f}</b><span>mean reward: gpt-5.4-nano / gpt-5.4-mini / gpt-5.5</span></div>
-<div class="stat"><b>${ladder_cost:.2f}</b><span>for all {len(data["ladder_rows"])} agent runs through Harbor</span></div>
+<section id="ladder" class="tint"><div class="wrap chartgrid">
+<div>
+<h2>{sep} of {n} tasks separate strong agents from weak ones</h2>
+<p>Harbor's <code>terminus-2</code> agent attempted every task with three OpenAI models. gpt-5.5 fully solves
+{full55}; {verdicts.count("easy")} are solved by all
+three and {verdicts.count("hard")} by none.</p>
+<div class="kpis">
+<div class="kpi"><b>{zero_reg}/{zero_all}</b><span>zero scores came from breaking an existing click test</span></div>
+<div class="kpi"><b>{len(data["ladder_rows"])}</b><span>real agent runs through Harbor</span></div>
+<div class="kpi"><b>${ladder_cost:.2f}</b><span>total cost of the ladder</span></div>
 </div>
-<p>Every 0.0 the smaller models scored came from breaking an existing click test, not from missing the
-feature. That is exactly what the zero-regression reward rule is meant to measure. The ladder also audited
-the factory: it exposed two reference solutions that hid a new key behind a custom <code>__eq__</code>
-to pass the regression gate. A reference-hack gate now rejects that pattern, and both tasks were regenerated.</p>
-<p><a href="{gh(REPO, f"evidence/{TASK_ROOT}/REPORT.md", "blob")}">Full evidence report</a> -
-<a href="{gh(REPO, "docs/TECHNICAL.md", "blob")}">Technical write-up</a> -
-<a href="{gh(REPO, f"evidence/{TASK_ROOT}/harbor")}">Every Harbor log</a></p>
+<p>The ladder also audited the factory: it exposed two reference solutions that hid a new key behind a custom
+<code>__eq__</code> to pass the regression gate. A reference-hack gate now rejects that pattern, and both tasks
+were regenerated.</p>
+<div class="links"><a class="btn" href="{gh(REPO, f"evidence/{TASK_ROOT}/REPORT.md", "blob")}">Evidence report</a>
+<a class="btn" href="{gh(REPO, "docs/TECHNICAL.md", "blob")}">Technical write-up</a>
+<a class="btn" href="{gh(REPO, f"evidence/{TASK_ROOT}/harbor")}">Every Harbor log</a></div>
+</div>
+<div class="chart">
+<h3>gpt-5.5 averages {means["gpt-5.5"]:.2f}; the smaller models trail at {means["nano"]:.2f} and {means["mini"]:.2f}</h3>
+<div class="legend"><span>reward 0<span class="ramp"></span>1</span><span><span class="regdot"></span>broke an existing test (reward rule gives 0)</span></div>
+{ladder_html}
+<p class="sub" style="margin-top:12px">Each square is one task, sorted from most to least solved; hover for detail, click to open it.</p>
+</div>
+</div></section>
+
+<section id="demo"><div class="wrap two">
+<div>
+<h2>Demo video</h2>
+<div class="video"><iframe src="https://drive.google.com/file/d/{VIDEO_ID}/preview" allow="autoplay" allowfullscreen title="taskfactory demo" loading="lazy"></iframe></div>
+<p class="sub" style="margin-top:10px">A 3.5-minute screen recording: the pipeline generates and validates a new
+issue-grounded task, Harbor's nop and oracle checks run, and a cheating agent is blocked. Waits are sped up.
+<a href="https://drive.google.com/file/d/{VIDEO_ID}/view">Open in Google Drive</a>.</p>
+</div>
+<div>
+<h2>Run it yourself</h2>
+<p>Open the repository in <a href="https://codespaces.new/{REPO}?quickstart=1">GitHub Codespaces</a> (Python 3.12,
+Docker and Harbor 0.25 preinstalled) or follow the <a href="https://github.com/{REPO}#setup">README</a>; Docker
+is the only requirement.</p>
+<ol class="steps">
+<li><b>Check a task with the spec commands</b> (no API key)
+<pre>harbor run -p tasks/{TASK_ROOT}/click-styled-exception-output -a nop -k 1 -o jobs/nop -y
+harbor run -p tasks/{TASK_ROOT}/click-styled-exception-output -a oracle -k 1 -o jobs/oracle -y</pre></li>
+<li><b>Attack it with a cheating agent</b> (no API key)
+<pre>python -m taskfactory redteam tasks/{TASK_ROOT} \\
+  --tasks click-styled-exception-output --probes source_hook --label try_redteam</pre></li>
+<li><b>Generate a new task end to end</b> (needs <code>OPENAI_API_KEY</code>)
+<pre>python -m taskfactory generate --count 1 --grounded --out work/try</pre></li>
+</ol>
+</div>
 </div></section>
 """
-    return page("taskfactory - Harbor task factory (Team Kanyarasi)", body)
+    return page("taskfactory", body)
 
 
 # ------------------------------------------------------------------ task page
@@ -337,7 +460,7 @@ def task_page(t: dict) -> str:
             (d / "instruction.md").read_text(encoding="utf-8"),
             extensions=["fenced_code", "tables", "codehilite"],
             extension_configs={"codehilite": {"css_class": "hl", "guess_lang": False}}) + "</div>"),
-        ("Hidden tests", "".join(f"<p class='muted'><code>{e(f.name)}</code> (the agent never sees this)</p>"
+        ("Hidden tests", "".join(f"<p class='muted'><code>{e(f.name)}</code>: the agent never sees this file.</p>"
                                  + code(f.read_text(encoding="utf-8"), "python") for f in feature)),
         ("Reference patch", code((d / "solution" / "solution.patch").read_text(encoding="utf-8"), "diff")),
         ("task.toml", code((d / "task.toml").read_text(encoding="utf-8"), "toml")),
@@ -353,7 +476,7 @@ def task_page(t: dict) -> str:
         f"<td><span class='pill {'good' if x['status'] == 'killed' else 'bad'}'>{e(x['status'])}</span></td></tr>"
         for x in m.get("mutants", []))
     tabs.append(("Mutants", f"<p>{m.get('killed')}/{m.get('total')} mutants of the reference patch are caught by "
-                 "the hidden tests. Survivors are listed honestly; they are usually equivalent mutants or "
+                 "the hidden tests. Survivors are listed as they are; they are usually equivalent mutants or "
                  "untested branches.</p><div class='tablewrap'><table class='grid'><thead><tr><th>ID</th>"
                  "<th>Where</th><th>Operator</th><th>Before / after</th><th>Result</th></tr></thead>"
                  f"<tbody>{mut_rows}</tbody></table></div>"))
@@ -365,46 +488,60 @@ def task_page(t: dict) -> str:
     reviews = "".join(f"<li>aligned: <b>{r.get('aligned')}</b>, clarity {r.get('clarity_score')}/5"
                       + (f"<ul>{''.join(f'<li>{e(i)}</li>' for i in r.get('issues', []))}</ul>" if r.get('issues') else "")
                       + "</li>" for r in rec.get("review", []))
-    tabs.append(("Generation log", f"<h3>Repair loop</h3><ol class='log'>{''.join(rounds)}</ol>"
-                 f"<h3>Instruction review</h3><ol class='log'>{reviews}</ol>"
+    tabs.append(("Generation log", f"<h3>Repair loop</h3><ol class='loglist'>{''.join(rounds)}</ol>"
+                 f"<h3>Instruction review</h3><ol class='loglist'>{reviews}</ol>"
                  f"<p class='muted'>Instruction revised by the reviewer: {rec.get('instruction_revised')}</p>"))
-    tabbar = "".join(f'<button class="tabbtn{" on" if i == 0 else ""}">{e(n)}</button>' for i, (n, _) in enumerate(tabs))
-    panes = "".join(f'<div class="pane"{"" if i == 0 else " hidden"}>{c}</div>' for i, (_, c) in enumerate(tabs))
+    tabbar = "".join(f'<button class="tabbtn{" on" if i == 0 else ""}" role="tab" aria-selected="{"true" if i == 0 else "false"}">{e(n)}</button>'
+                     for i, (n, _) in enumerate(tabs))
+    panes = "".join(f'<div class="pane" role="tabpanel"{"" if i == 0 else " hidden"}>{c}</div>' for i, (_, c) in enumerate(tabs))
 
-    def hv(agent):
+    def hv(agent: str, expect: float) -> str:
         r = h.get(agent) or {}
         g = r.get("grading") or {}
         if r.get("reward") is None:
-            return "-"
-        return (f"<b>{r['reward']:.1f}</b> <span class='muted'>({g.get('fail_to_pass_passed')}/"
-                f"{g.get('fail_to_pass_total')} feature tests, {r.get('seconds', 0):.0f}s)</span>")
-    ladder_cells = "".join(
-        f"<div><span class='muted'>{s}</span>{'<b>-</b>' if not r else f'<b>{r['reward']:.2f}</b>'}"
-        f"<span class='muted'>{'' if not r else ('broke ' + str(r['regressions']) + ' existing test(s)' if r.get('regressions') else str(r.get('feature_passed')) + '/' + str(r.get('feature_total')) + ' feature tests')}</span></div>"
-        for _, s in MODELS for r in [t["ladder"][s]])
-    issue = (f'<a class="chip" href="{e(si["url"])}">GitHub issue #{si["number"]}: {e(si.get("title", ""))}</a>'
+            return "<b>-</b>"
+        ok = r["reward"] == expect
+        return (f"<b class='{'ok' if ok else ''}'>{r['reward']:.1f}</b><span class='muted'>{g.get('fail_to_pass_passed')}/"
+                f"{g.get('fail_to_pass_total')} feature tests, {r.get('seconds', 0):.0f} s</span>")
+
+    lads = []
+    for i, (_, s) in enumerate(MODELS):
+        r = t["ladder"][s]
+        if not r or r.get("reward") is None:
+            lads.append(f"<div class='lad'><div class='top'><span>{s}</span><b>-</b></div></div>")
+            continue
+        reg = r.get("regressions")
+        note = (f"broke {reg} existing test(s), so the reward rule gives 0" if reg
+                else f"{r.get('feature_passed')}/{r.get('feature_total')} feature tests, no regressions")
+        lads.append(f"<div class='lad'><div class='top'><span>{s}</span><b>{fmt_reward(r['reward'])}</b></div>"
+                    f"<span class='track'><i class='m{i}' style='width:{r['reward'] * 100:.0f}%'></i></span>"
+                    f"<span class='sub'>{e(note)}</span></div>")
+    issue = (f'<a class="chip issue" href="{e(si["url"])}">GitHub issue #{si["number"]}: {e(si.get("title", ""))}</a>'
              if isinstance(si, dict) else "")
+    blind = cal.get("reward")
     body = f"""
-<section class="hero small"><div class="wrap">
-<p class="eyebrow"><a href="../index.html#tasks">All tasks</a> / {e(t["id"])}</p>
+<section class="hero taskhero"><div class="wrap">
+<p class="crumb"><a href="../index.html#tasks">All tasks</a> / {e(t["id"])}</p>
 <h1>{e(idea.get("title") or meta.get("title", t["id"]))}</h1>
-<p class="lede">{e(idea.get("user_story") or meta.get("summary", ""))}</p>
+<p class="lede" style="margin-top:14px">{e(idea.get("user_story") or meta.get("summary", ""))}</p>
 <p class="chips"><span class="chip">{e(meta.get("surface", ""))}</span><span class="chip">difficulty: {e(meta.get("difficulty", ""))}</span>
 <span class="chip">base <code>{e(meta.get("base_commit", "")[:12])}</code></span>{issue}
 <a class="chip" href="{gh(REPO, f"tasks/{TASK_ROOT}/{t['id']}")}">package on GitHub</a></p>
 <div class="facts">
-<div><span class="muted">Harbor nop (expect 0.0)</span>{hv("nop")}</div>
-<div><span class="muted">Harbor oracle (expect 1.0)</span>{hv("oracle")}</div>
-<div><span class="muted">Hidden feature tests</span><b>{meta.get("fail_to_pass_count")}</b><span class="muted">+ {meta.get("pass_to_pass_count")} regression tests</span></div>
-<div><span class="muted">Mutants killed</span><b>{m.get("killed")}/{m.get("total")}</b></div>
-<div><span class="muted">Blind solve ({e(cal.get("model", ""))})</span><b>{cal.get("reward", "-")}</b></div>
+<div><span class="muted">Harbor nop (expect 0.0)</span>{hv("nop", 0.0)}</div>
+<div><span class="muted">Harbor oracle (expect 1.0)</span>{hv("oracle", 1.0)}</div>
+<div><span class="muted">Hidden feature tests</span><b>{meta.get("fail_to_pass_count")}</b><span class="muted">plus {meta.get("pass_to_pass_count"):,} regression tests</span></div>
+<div><span class="muted">Mutants killed</span><b>{m.get("killed")}/{m.get("total")}</b><span class="muted">operator mutants of the patch</span></div>
+<div><span class="muted">Blind solve</span><b>{"-" if blind is None else fmt_reward(blind)}</b><span class="muted">{e(cal.get("model", ""))}, instruction only</span></div>
 </div>
-<h3 class="ladderh">Difficulty ladder (Harbor terminus-2)</h3>
-<div class="facts">{ladder_cells}</div>
+<h3>Agent ladder (Harbor terminus-2)</h3>
+<div class="ladderbox">{"".join(lads)}</div>
 </div></section>
-<section><div class="wrap"><div class="tabs" data-tabs><div class="tabbar">{tabbar}</div>{panes}</div></div></section>
+<section><div class="wrap"><div class="tabs" data-tabs><div class="tabbar" role="tablist">{tabbar}</div>{panes}</div></div></section>
 """
-    return page(f"{t['id']} - taskfactory", body, depth=1)
+    return page(f"{t['id']} - taskfactory", body, depth=1,
+                search=f"One Harbor coding task generated by taskfactory for pallets/click: {idea.get('title', t['id'])}. "
+                       "Shows its instruction, hidden tests, reference patch, verifier, mutants and Harbor results.")
 
 
 # ------------------------------------------------------------------ main
@@ -423,6 +560,7 @@ def main() -> None:
     (out / "assets").mkdir()
     css = (SITE / "site.css").read_text(encoding="utf-8") + "\n" + FMT.get_style_defs(".hl")
     (out / "assets" / "site.css").write_text(css, encoding="utf-8")
+    shutil.copy(SITE / "lab.js", out / "assets" / "lab.js")
     data = load_data()
     (out / "index.html").write_text(index(data), encoding="utf-8")
     for t in data["tasks"]:

@@ -189,6 +189,20 @@ test but breaks regression tests is a signal to inspect the task, as the section
 - **Blind-solve calibration** shows each task can be solved from its instruction and gives a
   difficulty signal. It is not used to filter tasks.
 
+## 7b. Public prototype and live lab
+
+- `site/build.py` renders the task packages and the evidence into a static site (GitHub Pages,
+  rebuilt by `.github/workflows/pages.yml` on every push). Every number on it is read from
+  `tasks/` and `evidence/`; nothing is typed in by hand.
+- `lab/server.py` is a small FastAPI service on a GCP VM (e2-standard-8, Docker, Harbor 0.25,
+  HTTPS via Caddy). It offers three fixed actions, with no free-text input: Harbor nop/oracle on a
+  packaged task, one red-team probe against a packaged task, and `generate --count 1 --issue N`
+  for an unresolved click feature request (titles that read like bug reports are not offered, since
+  the spec excludes bug fixes). Each job is a subprocess (`lab/run_job.py`) whose output streams to
+  the page. Verify/attack and generate run in separate one-at-a-time queues. OpenAI spend is
+  capped at $3 per run and $50 in total, read from the factory's own cost ledger.
+- `.devcontainer/` lets anyone run the full pipeline in GitHub Codespaces.
+
 ## 8. Models and tools (declared)
 
 | Use | Model / tool |

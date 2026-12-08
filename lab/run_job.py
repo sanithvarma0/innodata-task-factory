@@ -30,7 +30,8 @@ ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07")
 
 
 def say(msg: str = "") -> None:
-    print(msg, flush=True)
+    # paths relative to the repo: the public log should not show the VM's home folder
+    print(msg.replace(str(ROOT) + os.sep, "").replace(str(ROOT), "."), flush=True)
 
 
 def stage(name: str, state: str) -> None:
@@ -191,7 +192,7 @@ def generate(spec: dict, job_dir: Path) -> dict:
     say("")
     cmd = [sys.executable, "-u", "-m", "taskfactory", "generate", "--count", "1", "--issue", str(issue),
            "--candidates", "4", "--out", str(out)]
-    say("$ " + " ".join(cmd[2:]).replace(str(job_dir), "<job>"))
+    say("$ python " + " ".join(cmd[2:]).replace(str(job_dir), "<job>"))
     proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace", bufsize=1)
     current = None
