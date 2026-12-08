@@ -115,7 +115,7 @@ def finish_task(gen: Generated, repo: Repo, image: str, llm: LLM, settings: Sett
 
 def run_generate(profile_path: str, count: int, out: str | None, candidates: int,
                  calibrate: bool, harbor: bool, settings: Settings, grounded: bool = False,
-                 per_surface: int = 1) -> dict:
+                 per_surface: int = 1, issue: int | None = None) -> dict:
     profile = Profile.load(profile_path)
     repo = Repo(profile).ensure()
     out_dir = Path(out) if out else ROOT / "tasks" / f"{profile.name}-{profile.base_ref}"
@@ -147,6 +147,10 @@ def run_generate(profile_path: str, count: int, out: str | None, candidates: int
 
         used = {i["source_issue"]["number"] for i in done_ideas if isinstance(i.get("source_issue"), dict)}
         issues = [i for i in candidate_issues(profile) if i["number"] not in used]
+        if issue is not None:
+            issues = [i for i in issues if i["number"] == issue]
+            if not issues:
+                raise SystemExit(f"issue #{issue} is not among the unresolved candidate issues")
         save_snapshot(issues, evidence / "issues_candidates.json")
         log(f"grounding: {len(issues)} unresolved upstream issues offered to ideation")
 

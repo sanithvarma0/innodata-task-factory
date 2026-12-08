@@ -23,6 +23,8 @@ def main() -> None:
     g.add_argument("--grounded", action="store_true",
                    help="anchor every idea to a real unresolved upstream GitHub issue")
     g.add_argument("--per-surface", type=int, default=1, help="max tasks per behaviour surface")
+    g.add_argument("--issue", type=int, default=None,
+                   help="ground the run in this one upstream issue number (implies --grounded)")
 
     v = sub.add_parser("validate", help="run the Harbor nop/oracle matrix on a task folder")
     v.add_argument("task_root")
@@ -63,7 +65,8 @@ def main() -> None:
 
         summary = run_generate(args.profile, args.count, args.out, args.candidates,
                                calibrate=not args.no_calibrate, harbor=not args.no_harbor,
-                               settings=settings, grounded=args.grounded, per_surface=args.per_surface)
+                               settings=settings, grounded=args.grounded or args.issue is not None,
+                               per_surface=args.per_surface, issue=args.issue)
         print(json.dumps(summary, indent=2))
     elif args.cmd == "validate":
         from .pipeline import run_validate
