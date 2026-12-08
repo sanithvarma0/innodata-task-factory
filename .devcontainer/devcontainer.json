@@ -1,0 +1,22 @@
+{
+  // Codespaces / Dev Containers: Python 3.12 + Docker (in-container daemon) + Harbor 0.25.
+  // Harbor and the pipeline bind-mount local folders into task containers, so the daemon must run
+  // inside this container (docker-in-docker), not on a remote host.
+  "name": "taskfactory",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+  "postCreateCommand": "git config --global core.autocrlf false && pip install --disable-pip-version-check -q -r requirements.txt",
+  "secrets": {
+    "OPENAI_API_KEY": {
+      "description": "Optional. Only needed to generate new tasks or run the difficulty ladder; checking tasks and the red team need no key."
+    }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": [".devcontainer/TRY_IT.md"] },
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}

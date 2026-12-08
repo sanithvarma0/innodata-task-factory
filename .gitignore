@@ -10,3 +10,4 @@ docs/*.docx
 docs/*.pptx
 # local agent notes (contain local paths)
 CLAUDE.md
+_site/

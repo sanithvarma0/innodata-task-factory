@@ -119,7 +119,9 @@ def run_generate(profile_path: str, count: int, out: str | None, candidates: int
     profile = Profile.load(profile_path)
     repo = Repo(profile).ensure()
     out_dir = Path(out) if out else ROOT / "tasks" / f"{profile.name}-{profile.base_ref}"
-    evidence = ROOT / "evidence" / f"{profile.name}-{profile.base_ref}"
+    # A custom --out (an experiment) keeps its evidence beside it, so the committed evidence stays intact.
+    evidence = (ROOT / "evidence" / f"{profile.name}-{profile.base_ref}" if not out
+                else out_dir.parent / f"{out_dir.name}_evidence")
     log = Logger(evidence / "pipeline.log")
     llm = LLM(settings.budget_usd)
     started = time.time()
