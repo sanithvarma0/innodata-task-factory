@@ -33,7 +33,7 @@ RUNS = Path(os.environ.get("LAB_RUNS", ROOT / "lab" / "runs"))
 TASKS = ROOT / "tasks" / "click-8.5.1"
 CAP_USD = float(os.environ.get("LAB_CAP_USD", "50"))
 RUN_CAP_USD = float(os.environ.get("LAB_RUN_CAP_USD", "3"))
-MAX_QUEUE = int(os.environ.get("LAB_MAX_QUEUE", "6"))
+MAX_QUEUE = int(os.environ.get("LAB_MAX_QUEUE", "8"))
 LANE = {"verify": "check", "attack": "check", "generate": "generate"}
 STAGES = {
     "verify": ["harbor nop", "harbor oracle"],
@@ -243,8 +243,9 @@ async def create(request: Request) -> dict:
         waiting = [j for j in JOBS.values() if LANE[j["kind"]] == lane and j["state"] in ("queued", "running")]
         if len(waiting) >= MAX_QUEUE:
             raise HTTPException(429, "the queue is full; please try again in a few minutes")
-        if any(j.get("ip") == ip for j in waiting):
-            raise HTTPException(429, "you already have a run in this queue; wait for it to finish")
+        # Judges in one room may share an IP, so only the paid lane is limited per address.
+        if lane == "generate" and sum(j.get("ip") == ip for j in waiting) >= 2:
+            raise HTTPException(429, "your network already has two generation runs queued; wait for one to finish")
         jid = time.strftime("%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
         job = {"id": jid, "kind": kind, "task": task, "issue": issue, "probe": body.get("probe"),
                "state": "queued", "created": time.time(), "started": None, "finished": None, "stage": None,
