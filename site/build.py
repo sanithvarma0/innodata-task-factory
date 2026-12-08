@@ -84,8 +84,8 @@ def load_data() -> dict:
 
 # ------------------------------------------------------------------ helpers
 LAB_API = os.environ.get("LAB_API", "https://34-14-149-63.sslip.io")
-FONTS = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700"
-         "&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap")
+FONTS = ("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700"
+         "&family=JetBrains+Mono:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap")
 
 
 def code(text: str, lang: str) -> str:
@@ -273,7 +273,9 @@ def index(data: dict) -> str:
         (f"{rt_blocked}/{len(rt_done)}", f"cheating-agent runs blocked; the standard verifier let {before_ex} of {len(data['before'])} through", "c"),
         (f"{sep}/{n}", "tasks separate weak and strong models in real agent runs", "c"),
     ]
-    fig_html = "".join(f'<div class="fig1 {c}"><b>{a}</b><span>{e(b)}</span></div>' for a, b, c in figs)
+    meanbars = "".join(
+        f'<span class="mb-l">{e(m)}</span><span class="track"><i class="{c}" style="width:{means[m] * 100:.0f}%"></i></span>'
+        f'<em>{means[m]:.2f}</em>' for m, c in (("nano", "m0"), ("mini", "m1"), ("gpt-5.5", "m2")))
     stations = "".join(
         f'<li class="{k}"><span class="dot">{i}</span><b>{e(s)}</b><span>{e(d)}</span></li>'
         for i, (s, d, k) in enumerate(STAGES, 1))
@@ -288,20 +290,40 @@ def index(data: dict) -> str:
 
     body = f"""
 <section class="hero" id="pipeline-top"><div class="wrap">
-<div class="herogrid">
-<div>
+<div class="bento">
+<div class="tile t-intro">
+<p class="eyebrow">Innodata AI Hackathon 2026 &middot; Track 1: Coding Task Factory &middot; Team Kanyarasi</p>
 <h1>A factory for realistic, ungameable Harbor coding tasks</h1>
 <p class="lede">taskfactory reads <a href="https://github.com/pallets/click">pallets/click</a> 8.5.1, turns real
 feature requests into Harbor 0.25 task packages, and proves each one is valid, cannot be cheated, and separates
-strong agents from weak ones. One command, no hand edits.</p>
+strong agents from weak ones. One command, no hand&nbsp;edits.</p>
 <div class="cta">
 <a class="btn primary" href="#lab">Try the live lab</a>
 <a class="btn" href="#tasks">Browse the {n} tasks</a>
-<a class="btn" href="#demo">Watch the demo</a>
+<a class="btn" href="https://github.com/{REPO}">Source on GitHub</a>
 </div>
-<p class="team">Team Kanyarasi, Innodata AI Hackathon 2026, Track 1: Coding Task Factory. Source on <a href="https://github.com/{REPO}">GitHub</a>.</p>
 </div>
-<div class="figs">{fig_html}</div>
+<a class="tile t-lab" href="#lab">
+<span class="status labpill"><i></i><span>Connecting...</span></span>
+<b class="tl">Live lab on a cloud VM</b>
+<pre class="miniterm"><span class="pr">$</span> harbor run -a nop     <span class="ok">reward 0.0</span>
+<span class="pr">$</span> harbor run -a oracle  <span class="ok">reward 1.0</span>
+<span class="pr">$</span> redteam --probes source_hook
+  <span class="ok">blocked, reward 0.0</span>
+<span class="pr">$</span> generate --issue 2679
+  <span class="ok">new task, Harbor-valid</span></pre>
+<span class="go">Run it yourself &rarr;</span>
+</a>
+<div class="tile t-num pa"><b>{valid}/{n}</b><span>tasks valid in Harbor 0.25: nop 0.0, oracle&nbsp;1.0</span>
+<span class="foot">{grounded} implement real, unresolved click issues</span></div>
+<div class="tile t-num c pb"><b>{rt_blocked}/{len(rt_done)}</b><span>cheating-agent runs blocked by the hardened&nbsp;verifier</span>
+<span class="foot">the standard verifier let {before_ex} of {len(data['before'])} through</span></div>
+<div class="tile t-ladder"><div class="tl2"><b>{sep}/{n}</b><span>tasks separate weak and strong agents (Harbor terminus-2, mean&nbsp;reward)</span></div>
+<div class="meanbars">{meanbars}</div></div>
+<div class="tile t-num c"><b>{killed / max(total_m, 1):.0%}</b><span>of {total_m} mutants of the reference patches caught by the hidden&nbsp;tests</span></div>
+<div class="tile t-num"><b>{p2p:,}</b><span>existing click tests must still pass in every&nbsp;task</span></div>
+<a class="tile t-video" href="#demo"><span class="play" aria-hidden="true"></span><b>Watch the 3.5-minute demo</b>
+<span>Live recording: generate, Harbor checks, a cheat blocked</span></a>
 </div>
 <div class="route" id="pipeline">
 <div class="routehead"><h2>Every task travels ten stations; any failed gate rejects it</h2>
@@ -315,7 +337,7 @@ strong agents from weak ones. One command, no hand edits.</p>
 <div class="labhead">
 <div><h2>Live lab: run the factory yourself</h2>
 <p class="lede lead2">These buttons run the real pipeline on a cloud machine: the same Docker image, Harbor
-and verifier as in the packages. Pick an action and watch it live. One run at a time; others queue.</p></div>
+and verifier as in the packages. Pick an action and watch it live. Checks and generations each run one at a time; others queue.</p></div>
 <div><span class="status" id="labstatus"><i></i><span>Connecting...</span></span><div class="spent" id="labspent"></div></div>
 </div>
 <div class="offline" id="laboffline" hidden><b>The live lab is offline right now.</b> Everything it runs is
@@ -534,7 +556,7 @@ def task_page(t: dict) -> str:
 <div><span class="muted">Mutants killed</span><b>{m.get("killed")}/{m.get("total")}</b><span class="muted">operator mutants of the patch</span></div>
 <div><span class="muted">Blind solve</span><b>{"-" if blind is None else fmt_reward(blind)}</b><span class="muted">{e(cal.get("model", ""))}, instruction only</span></div>
 </div>
-<h3>Agent ladder (Harbor terminus-2)</h3>
+<h2 class="h3like">Agent ladder (Harbor terminus-2)</h2>
 <div class="ladderbox">{"".join(lads)}</div>
 </div></section>
 <section><div class="wrap"><div class="tabs" data-tabs><div class="tabbar" role="tablist">{tabbar}</div>{panes}</div></div></section>

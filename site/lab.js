@@ -33,9 +33,14 @@
     pill.className = 'status ' + (online ? 'on' : 'off');
     let txt = 'Offline';
     if (online) {
-      txt = st.busy ? `Live: 1 running${st.queue ? `, ${st.queue} queued` : ''}` : 'Live: idle, ready';
+      const n = Array.isArray(st.running) ? st.running.length : (st.busy ? 1 : 0);
+      txt = n ? `Live: ${n} running${st.queue ? `, ${st.queue} queued` : ''}` : 'Live: idle, ready';
     }
     pill.querySelector('span').textContent = txt;
+    document.querySelectorAll('.labpill').forEach((el) => {
+      el.className = 'status labpill ' + (online ? 'on' : 'off');
+      el.querySelector('span').textContent = online ? txt : 'Lab offline: recorded results below';
+    });
     $('labspent').textContent = online && st.cap_usd ? `OpenAI spend $${Number(st.spent_usd || 0).toFixed(2)} of a $${Number(st.cap_usd).toFixed(0)} cap` : '';
     $('laboffline').hidden = online;
     document.querySelectorAll('#lab form.action button').forEach((b) => { b.disabled = !online; });
